@@ -26,7 +26,10 @@ editor background. The others:
   group, with `[terminal]` from the scheme's own terminal colors (or ghostty's theme of the same
   name) and `[syntax]` and `[diff]` from its highlight groups: Doom One
   (`NTBBloodbath/doom-one.nvim`), Gruber Darker (`blazkowolf/gruber-darker.nvim`), Oxide
-  (`oxidescheme/nvim`) and Alabaster (`tonsky/sublime-scheme-alabaster`), the one light palette.
+  (`oxidescheme/nvim`), two ports of VS Code's default theme, Dark 2026 (`D0nw0r/dark2026.nvim`;
+  its terminal is VS Code's own, through ghostty's Dark 2026) and VS Code Dark 2026
+  (`lewisblackburn/vscode-dark-2026`: UI colors from the theme JSON, a terminal in the syntax
+  colors), and Alabaster (`tonsky/sublime-scheme-alabaster`), the one light palette.
   Alabaster's `warning` is derived: the scheme's orange is a highlight fill, unreadable as text.
 - Deep Blue, Deep Blue Night and Deep Blue Flat (`kinqert/deep-blue-theme`): `theme
   import-vscode`, then corrected by hand where the importer fell back to VS Code's defaults. The

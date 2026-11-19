@@ -69,6 +69,7 @@ Every later change uses these two checks, so run them once now.
 	  alabaster
 	  cassette
 	* colibri
+	  dark2026
 	  deep-blue
 	  deep-blue-flat
 	  deep-blue-night
@@ -76,6 +77,7 @@ Every later change uses these two checks, so run them once now.
 	  gruber-darker
 	  oxide
 	  tokyo-night
+	  vscode-dark-2026
 	```
 
 2. Switch to Tokyo Night:
