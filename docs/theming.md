@@ -26,6 +26,12 @@ headings and keycap legends, blue normal/focus accent distinct from cyan HUD chr
 links, and exact `solarized.vim` syntax groups. Templates apply `|legible` where needed so all
 text stays at WCAG AA (4.5:1) contrast on its surface.
 
+**Alchemist** (dark): faithful port of [`habamax/vim-alchemist`](https://github.com/habamax/vim-alchemist)
+(`colortemplate/alchemist.colortemplate`, by Maxim Kim). Mid-contrast charcoal grounds (darkest
+gutter/chrome, charcoal editor canvas, raised cursor line, slate popups/splits), muted teal HUD
+chrome, warm gold keywords and focus signal, apricot cursor, sky-blue functions and selections,
+sage strings, terracotta constants, lavender types, and brick errors.
+
 ## Keycaps
 
 An optional `[keycaps]` table gives the keybinding cheatsheet (`mango-keys`) its keycap colors, as
@@ -96,28 +102,28 @@ Which apps use each role (generated from the templates):
 | role / word | used by |
 |---|---|
 | `accent` | btop, claude, firefox, ghostty, gtk, helix, lazygit, pi, qutebrowser, theme, vim |
-| `ansi0` | ghostty |
-| `ansi1` | fastfetch, ghostty |
-| `ansi10` | ghostty, helix, mousepad |
-| `ansi11` | ghostty, helix |
-| `ansi12` | ghostty, helix, mousepad, vim |
-| `ansi13` | claude, ghostty, helix, mousepad, pi |
-| `ansi14` | ghostty, mousepad |
-| `ansi15` | ghostty |
-| `ansi2` | ghostty, helix, vim |
-| `ansi3` | ghostty, helix |
-| `ansi4` | ghostty, helix, vim |
-| `ansi5` | ghostty, helix, vim |
-| `ansi6` | ghostty, helix, vim |
-| `ansi7` | ghostty |
-| `ansi8` | ghostty |
-| `ansi9` | ghostty, helix |
+| `ansi0` | ghostty, vscodium |
+| `ansi1` | fastfetch, ghostty, vscodium |
+| `ansi10` | ghostty, helix, mousepad, vscodium |
+| `ansi11` | ghostty, helix, vscodium |
+| `ansi12` | ghostty, helix, mousepad, vim, vscodium |
+| `ansi13` | claude, ghostty, helix, mousepad, pi, vscodium |
+| `ansi14` | ghostty, mousepad, vscodium |
+| `ansi15` | ghostty, vscodium |
+| `ansi2` | ghostty, helix, vim, vscodium |
+| `ansi3` | ghostty, helix, vscodium |
+| `ansi4` | ghostty, helix, vim, vscodium |
+| `ansi5` | ghostty, helix, vim, vscodium |
+| `ansi6` | ghostty, helix, vim, vscodium |
+| `ansi7` | ghostty, vscodium |
+| `ansi8` | ghostty, vscodium |
+| `ansi9` | ghostty, helix, vscodium |
 | `badge` | lazygit, mousepad, mpv, theme |
 | `bg_desktop` | firefox, gtk, helix, hyprlock, imv, mango, mousepad, mpv, qutebrowser, theme, vim |
 | `bg_hover` | claude, firefox, helix, lazygit, mousepad, theme, vim |
 | `bg_surface` | claude, firefox, gtk, helix, mousepad, qutebrowser, theme, vim |
-| `bg_widget` | btop, claude, firefox, gtk, helix, imv, mpv, pi, qutebrowser, theme, vim |
-| `border_hairline` | firefox, pi, qutebrowser, theme |
+| `bg_widget` | btop, claude, firefox, gtk, helix, imv, mpv, pi, qutebrowser, theme, vim, vscodium |
+| `border_hairline` | firefox, pi, qutebrowser, theme, vscodium |
 | `border_inactive` | claude, fastfetch, firefox, ghostty, helix, lazygit, mousepad, pi, theme, vim |
 | `diff_add` | git, helix, mousepad, pi, vim |
 | `diff_change` | helix, mousepad, vim |
@@ -127,7 +133,7 @@ Which apps use each role (generated from the templates):
 | `fg_disabled` | btop, claude, helix, mousepad, qutebrowser, theme, vim |
 | `fg_editor` | gtk, helix, mousepad, pi, theme, vim |
 | `fg_muted` | btop, claude, helix, mousepad, pi, qutebrowser, theme, vim |
-| `fg_secondary` | btop, claude, firefox, helix, lazygit, mousepad, pi, qutebrowser, theme, vim |
+| `fg_secondary` | btop, claude, firefox, helix, lazygit, mousepad, pi, qutebrowser, theme, vim, vscodium |
 | `fg_text` | btop, claude, fastfetch, firefox, gtk, helix, imv, mousepad, mpv, pi, qutebrowser, theme, vim |
 | `git_email` | git |
 | `git_name` | git |
@@ -139,12 +145,12 @@ Which apps use each role (generated from the templates):
 | `key_legend` | theme |
 | `key_mod` | theme |
 | `link` | btop, claude, ghostty, lazygit, mousepad, mpv, pi, qutebrowser, theme, vim |
-| `name` | btop, claude, fastfetch, firefox, ghostty, greeter, gtk, helix, hyprlock, mango, mousepad, mpv, qutebrowser, swaync, swayosd, theme, vim, walker, waybar, wlogout |
+| `name` | btop, claude, fastfetch, firefox, ghostty, greeter, gtk, helix, hyprlock, mango, mousepad, mpv, qutebrowser, swaync, swayosd, theme, vim, vscodium, walker, waybar, wlogout |
 | `prefer_dark` | gtk |
 | `repo` | runner-up |
 | `selection_bg` | btop, firefox, ghostty, gtk, helix, mousepad, qutebrowser, theme, vim, waybar |
 | `selection_fg` | btop, firefox, ghostty, gtk, helix, mousepad, qutebrowser, theme, vim, waybar |
-| `shadow` | mango, theme |
+| `shadow` | mango, theme, vscodium |
 | `slug` | fastfetch, firefox, ghostty, greeter, gtk, hyprlock, mango, mousepad, mpv, pi, swaync, swayosd, theme, walker, waybar, wlogout |
 | `success` | btop, claude, fastfetch, gtk, mpv, pi, qutebrowser, theme, vim |
 | `syn_boolean` | helix, mousepad, vim |
@@ -159,10 +165,10 @@ Which apps use each role (generated from the templates):
 | `syn_special` | fastfetch, helix, mousepad, vim |
 | `syn_string` | helix, mousepad, pi, vim |
 | `syn_type` | helix, mousepad, pi, vim |
-| `term_bg` | btop, claude, fastfetch, ghostty, helix, pi, theme, vim |
-| `term_cursor` | ghostty, mousepad, theme |
-| `term_fg` | ghostty, theme |
-| `variant` | claude, lazygit, pi, qutebrowser, theme, vim |
+| `term_bg` | btop, claude, fastfetch, ghostty, helix, pi, theme, vim, vscodium |
+| `term_cursor` | ghostty, mousepad, theme, vscodium |
+| `term_fg` | ghostty, theme, vscodium |
+| `variant` | claude, lazygit, pi, qutebrowser, theme, vim, vscodium |
 | `vp_bar` | ghostty, greeter, hyprlock, mango, swaync, swayosd, theme, walker, waybar, wlogout |
 | `vp_clut0` | theme, waybar |
 | `vp_clut1` | theme, waybar |
@@ -246,7 +252,8 @@ Missing tiers are derived with `mix`. Or copy `moonfly.toml` and edit by hand.
 | zsh, vim | terminal ANSI colors (Ghostty) | at once (Ghostty reloads) |
 | helix | `themes/palette.toml` rendered (syntax from the `syn_*` roles, interface from the roles), selected as `theme = "palette"` | at once (`helix/reload.sh`: SIGUSR1, helix's `:config-reload`) |
 | Claude Code | `~/.claude/themes/mango.json` (linked), selected in the linked `settings.json` | next session (`claude/reload.sh` says so while one runs) |
-| Pi | one theme per palette, `~/.pi/agent/themes/<slug>.json` (linked); `pi/setup.sh` selects `moonfly` | at once (Pi hot-reloads its theme files) |
+| Pi | one theme per palette, `~/.pi/agent/themes/<slug>.json` (linked); `pi/setup.sh` selects `moonfly` | at once (`pi/reload.sh` switches `settings.json`; Pi hot-reloads) |
+| VSCodium | `~/.vscode-oss/extensions/habamax.alchemist-0.0.1/themes/<slug>-color-theme.json` (linked); `package.json` registers Alchemist | window reload (`vscodium/reload.sh` says so while it runs) |
 
 To theme a new app: add `NAME.tmpl` in its folder, the output to its `.gitignore`, an include
 line in its config, and a `reload.sh`: one that reloads it live, or, for an app that reads its colors

@@ -1,0 +1,27 @@
+{
+	"name": "alchemist",
+	"displayName": "Alchemist",
+	"description": "Dark mid-contrast colorscheme ported 1:1 from habamax/vim-alchemist.",
+	"version": "0.0.1",
+	"publisher": "habamax",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/habamax/vim-alchemist"
+	},
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Themes"
+	],
+	"contributes": {
+		"themes": [
+			{
+				"id": "Alchemist",
+				"label": "Alchemist",
+				"uiTheme": "vs-dark",
+				"path": "./themes/alchemist-color-theme.json"
+			}
+		]
+	}
+}

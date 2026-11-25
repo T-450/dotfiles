@@ -6,7 +6,7 @@ Pi comes from AUR (`pi-coding-agent-bin`, the release binary), so LazyPi doesn't
 
 Instructions: `~/.pi/agent/APPEND_SYSTEM.md` links to `claude/.claude/CLAUDE.md`, so Pi and Claude Code follow the same global rules; `~/.pi/agent/AGENTS.md` stays the compound plugin's file.
 
-Themes: `{palette}.json.tmpl` renders once per palette into `~/.pi/agent/themes/` (`moonfly`, `solarized-light`). `setup.sh` sets Pi's `theme` to `moonfly`; Pi hot-reloads it, and another palette's theme is one `/settings` pick away.
+Themes: `{palette}.json.tmpl` renders once per palette into `~/.pi/agent/themes/` (`alchemist`, `moonfly`, `solarized-light`, `space`, `space-light`). `setup.sh` sets Pi's `theme` to `moonfly`, and `reload.sh` switches it to the active palette on `theme set`; Pi hot-reloads it, and any other palette's theme is one `/settings` pick away.
 
 Look: Claude Code's, from `pi-claude-code-ui` (pinned; `setup.sh` installs it after the catalog). Consecutive tool calls fold into one line (`Read 2 files, ran 1 shell command`; Ctrl+O expands), edits show a syntax-highlighted diff with word-level marks, finished thinking collapses to `Thought for Ns`, prompts carry a `❯`, and the spinner names what runs. Bash rows show a label the model writes with each call (`bashIntent: model`, a few output tokens per call; `/cc-tools intent off` turns it off). `setup.sh` sets `terminalTheme: false` before the extension first loads, because it would otherwise switch Pi to its `system` theme over the palette pair, plus `themeAdaptive: true` so its diffs, connectors and spinner take the pair's colors, and `quietStartup: "header"` so a session opens on Pi's header without the list of every loaded resource.
 
@@ -38,4 +38,6 @@ Key: Pi reads the Anthropic key from `$ANTHROPIC_API` (`auth.json`: `"key": "!pr
 - `pi/.pi/agent/themes/{palette}.json.tmpl` → `pi/.pi/agent/themes/{palette}.json`: `accent`, `ansi13`, `bg_widget`, `border_hairline`, `border_inactive`, `diff_add`, `diff_remove`, `error`, `fg_bright`, `fg_editor`, `fg_muted`, `fg_secondary`, `fg_text`, `link`, `slug`, `success`, `syn_comment`, `syn_function`, `syn_keyword`, `syn_number`, `syn_operator`, `syn_string`, `syn_type`, `term_bg`, `variant`, `warning`
 
 **`setup.sh`** (run by `install.sh --setup`): Pi's extensions (the LazyPi catalog), its theme pair (the repo's palettes, rendered into ~/.pi/agent/themes) and its Anthropic key source. Pi writes settings.json and auth.json itself (/settings, /login, pi install), so the repo sets only these keys in them.
+
+**`reload.sh`** (run by `theme set`): switch Pi's active theme to the new palette; Pi hot-reloads settings.json.
 <!-- end generated -->
