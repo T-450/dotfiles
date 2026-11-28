@@ -1,0 +1,3 @@
+waydroid            # Android container on Wayland (uses linux-zen's binderfs; D-Bus activates waydroid-container.service)
+python-pyclip       # host <-> Waydroid clipboard sharing (through wl-clipboard)
+waydroid-script-git # waydroid-extras: installs libhoudini ARM translation for x86_64 Intel CPUs
