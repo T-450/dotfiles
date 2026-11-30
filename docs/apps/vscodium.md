@@ -4,7 +4,7 @@ VSCodium: VS Code without Microsoft branding or telemetry (`codium`), with a 1:1
 
 ## Theme
 
-`habamax.alchemist-0.0.1` is linked into `~/.vscode-oss/extensions/` and contributes the **Alchemist** color theme (`./themes/alchemist-color-theme.json`), rendered per palette from `{palette}-color-theme.json.tmpl` so its colors always come directly from `theme/palettes/alchemist.toml` regardless of which desktop palette is active. Select **Alchemist** via `Preferences: Color Theme` (`Ctrl+K Ctrl+T`).
+`habamax.alchemist-0.0.1` is linked into `~/.vscode-oss/extensions/` and contributes the **Alchemist** color theme (`./themes/alchemist-color-theme.json`), rendered per palette from `{palette}-color-theme.json.tmpl` so its colors always come directly from `theme/palettes/alchemist.toml` regardless of which desktop palette is active. Types and function/method definitions and built-ins are styled in bold (both TextMate and semantic tokens), while ordinary function/method calls stay unbolded in default foreground. Select **Alchemist** via `Preferences: Color Theme` (`Ctrl+K Ctrl+T`).
 
 ## Reference
 

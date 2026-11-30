@@ -473,21 +473,23 @@
 		"number": "{{ansi9}}",
 		"boolean": "{{ansi9}}",
 		"enumMember": "{{ansi9}}",
-		"type": "{{ansi13}}",
-		"class": "{{ansi13}}",
-		"struct": "{{ansi13}}",
-		"interface": "{{ansi13}}",
-		"enum": "{{ansi13}}",
-		"typeParameter": "{{ansi13}}",
+		"type": { "foreground": "{{ansi13}}", "bold": true },
+		"class": { "foreground": "{{ansi13}}", "bold": true },
+		"struct": { "foreground": "{{ansi13}}", "bold": true },
+		"interface": { "foreground": "{{ansi13}}", "bold": true },
+		"enum": { "foreground": "{{ansi13}}", "bold": true },
+		"typeParameter": { "foreground": "{{ansi13}}", "bold": true },
 		"namespace": "{{ansi14}}",
-		"macro": "{{ansi6}}",
-		"decorator": "{{ansi6}}",
-		"function.declaration": "{{ansi12}}",
-		"method.declaration": "{{ansi12}}",
-		"function.defaultLibrary": "{{ansi12}}",
-		"method.defaultLibrary": "{{ansi12}}",
-		"function": "{{term_fg}}",
-		"method": "{{term_fg}}",
+		"macro": { "foreground": "{{ansi6}}", "bold": false },
+		"decorator": { "foreground": "{{ansi6}}", "bold": false },
+		"function.declaration": { "foreground": "{{ansi12}}", "bold": true },
+		"method.declaration": { "foreground": "{{ansi12}}", "bold": true },
+		"function.definition": { "foreground": "{{ansi12}}", "bold": true },
+		"method.definition": { "foreground": "{{ansi12}}", "bold": true },
+		"function.defaultLibrary": { "foreground": "{{ansi12}}", "bold": true },
+		"method.defaultLibrary": { "foreground": "{{ansi12}}", "bold": true },
+		"function": { "foreground": "{{term_fg}}", "bold": false },
+		"method": { "foreground": "{{term_fg}}", "bold": false },
 		"variable": "{{term_fg}}",
 		"variable.defaultLibrary": "{{ansi4}}",
 		"parameter": "{{term_fg}}",
@@ -642,7 +644,8 @@
 				"punctuation.definition.keyword.css"
 			],
 			"settings": {
-				"foreground": "{{ansi6}}"
+				"foreground": "{{ansi6}}",
+				"fontStyle": ""
 			}
 		},
 		{
@@ -662,7 +665,8 @@
 				"meta.type.annotation entity.name.type"
 			],
 			"settings": {
-				"foreground": "{{ansi13}}"
+				"foreground": "{{ansi13}}",
+				"fontStyle": "bold"
 			}
 		},
 		{
@@ -674,7 +678,8 @@
 				"meta.definition.method entity.name.function"
 			],
 			"settings": {
-				"foreground": "{{ansi12}}"
+				"foreground": "{{ansi12}}",
+				"fontStyle": "bold"
 			}
 		},
 		{
@@ -684,7 +689,8 @@
 				"variable.function"
 			],
 			"settings": {
-				"foreground": "{{term_fg}}"
+				"foreground": "{{term_fg}}",
+				"fontStyle": ""
 			}
 		},
 		{
@@ -700,7 +706,8 @@
 				"support.variable"
 			],
 			"settings": {
-				"foreground": "{{ansi4}}"
+				"foreground": "{{ansi4}}",
+				"fontStyle": ""
 			}
 		},
 		{
