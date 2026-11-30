@@ -113,7 +113,7 @@ Which apps use each role (generated from the templates):
 | `ansi11` | ghostty, helix, vscodium |
 | `ansi12` | ghostty, helix, mousepad, vim, vscodium |
 | `ansi13` | claude, ghostty, helix, mousepad, pi, vscodium |
-| `ansi14` | ghostty, mousepad, vscodium |
+| `ansi14` | ghostty, helix, mousepad, vscodium |
 | `ansi15` | ghostty, vscodium |
 | `ansi2` | ghostty, helix, vim, vscodium |
 | `ansi3` | ghostty, helix, vscodium |
@@ -123,12 +123,12 @@ Which apps use each role (generated from the templates):
 | `ansi7` | ghostty, vscodium |
 | `ansi8` | ghostty, vscodium |
 | `ansi9` | ghostty, helix, vscodium |
-| `badge` | lazygit, mousepad, mpv, theme |
+| `badge` | helix, lazygit, mousepad, mpv, theme |
 | `bg_desktop` | firefox, gtk, helix, hyprlock, imv, mango, mousepad, mpv, qutebrowser, theme, vim |
 | `bg_hover` | claude, firefox, helix, lazygit, mousepad, theme, vim |
 | `bg_surface` | claude, firefox, gtk, helix, mousepad, qutebrowser, theme, vim |
 | `bg_widget` | btop, claude, firefox, gtk, helix, imv, mpv, pi, qutebrowser, theme, vim, vscodium |
-| `border_hairline` | firefox, pi, qutebrowser, theme, vscodium |
+| `border_hairline` | firefox, helix, pi, qutebrowser, theme, vscodium |
 | `border_inactive` | claude, fastfetch, firefox, ghostty, helix, lazygit, mousepad, pi, theme, vim |
 | `diff_add` | git, helix, mousepad, pi, vim |
 | `diff_change` | helix, mousepad, vim |
@@ -149,14 +149,14 @@ Which apps use each role (generated from the templates):
 | `key_frame` | theme |
 | `key_legend` | theme |
 | `key_mod` | theme |
-| `link` | btop, claude, ghostty, lazygit, mousepad, mpv, pi, qutebrowser, theme, vim |
+| `link` | btop, claude, ghostty, helix, lazygit, mousepad, mpv, pi, qutebrowser, theme, vim |
 | `name` | btop, claude, fastfetch, firefox, ghostty, greeter, gtk, helix, hyprlock, mango, mousepad, mpv, qutebrowser, swaync, swayosd, theme, vim, vscodium, walker, waybar, wlogout |
 | `prefer_dark` | gtk |
 | `repo` | runner-up |
 | `selection_bg` | btop, firefox, ghostty, gtk, helix, mousepad, qutebrowser, theme, vim, waybar |
 | `selection_fg` | btop, firefox, ghostty, gtk, helix, mousepad, qutebrowser, theme, vim, waybar |
 | `shadow` | mango, theme, vscodium |
-| `slug` | fastfetch, firefox, ghostty, greeter, gtk, hyprlock, mango, mousepad, mpv, pi, swaync, swayosd, theme, walker, waybar, wlogout |
+| `slug` | fastfetch, firefox, ghostty, greeter, gtk, helix, hyprlock, mango, mousepad, mpv, pi, swaync, swayosd, theme, walker, waybar, wlogout |
 | `success` | btop, claude, fastfetch, gtk, mpv, pi, qutebrowser, theme, vim |
 | `syn_boolean` | helix, mousepad, vim |
 | `syn_comment` | helix, mousepad, pi, vim |
@@ -171,7 +171,7 @@ Which apps use each role (generated from the templates):
 | `syn_string` | helix, mousepad, pi, vim |
 | `syn_type` | helix, mousepad, pi, vim |
 | `term_bg` | btop, claude, fastfetch, ghostty, helix, pi, theme, vim, vscodium |
-| `term_cursor` | ghostty, mousepad, theme, vscodium |
+| `term_cursor` | ghostty, helix, mousepad, theme, vscodium |
 | `term_fg` | ghostty, theme, vscodium |
 | `variant` | claude, lazygit, pi, qutebrowser, theme, vim, vscodium |
 | `vp_bar` | ghostty, greeter, hyprlock, mango, swaync, swayosd, theme, walker, waybar, wlogout |

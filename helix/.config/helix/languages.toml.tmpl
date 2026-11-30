@@ -1,13 +1,54 @@
-# Language servers the toolchain installs (mise/.config/mise/config.toml, clang/, helix/packages).
-# Helix's built-in lists name more servers than are installed; naming ours keeps --health clean.
+# Language servers and formatters the toolchain installs (mise/.config/mise/config.toml, clang/,
+# helix/packages). Helix's built-in lists name more servers than are installed; naming ours keeps
+# --health clean and enables auto-format on save for code languages (markdown stays manual).
+
+[language-server.clangd]
+command = "clangd"
+args = ["--background-index", "--clang-tidy", "--completion-style=detailed", "--header-insertion=iwyu"]
+
+[language-server.rust-analyzer.config]
+check = { command = "clippy" }
+cargo = { allFeatures = true }
+procMacro = { enable = true }
+
+[language-server.rust-analyzer.config.inlayHints]
+bindingModeHints = { enable = false }
+closingBraceHints = { minLines = 10 }
+parameterHints = { enable = true }
+typeHints = { enable = true }
+
 [language-server.roslyn-language-server]
 command = "roslyn-language-server"
 args = ["--stdio", "--autoLoadProjects"]
+
+[language-server.roslyn-language-server.config."csharp|inlay_hints"]
+csharp_enable_inlay_hints_for_implicit_object_creation = true
+csharp_enable_inlay_hints_for_implicit_variable_types = true
+csharp_enable_inlay_hints_for_lambda_parameter_types = true
+csharp_enable_inlay_hints_for_types = true
+dotnet_enable_inlay_hints_for_indexer_parameters = true
+dotnet_enable_inlay_hints_for_literal_parameters = true
+dotnet_enable_inlay_hints_for_object_creation_parameters = true
+dotnet_enable_inlay_hints_for_other_parameters = true
+dotnet_enable_inlay_hints_for_parameters = true
 
 # TypeScript 7 ships no tsserver, so typescript-language-server runs TypeScript 6's, which mise
 # installs next to 7 (mise/.config/mise/config.toml); `6` is mise's alias for the locked 6.x
 [language-server.typescript-language-server.config.tsserver]
 path = "{{home}}/.local/share/mise/installs/npm-typescript/6/node_modules/typescript/lib"
+
+# Angular Language Server: resolves project-local node_modules first, falling back to mise's TS 6
+# and @angular/language-server 22. Starts only in Angular workspaces (`angular.json`).
+[language-server.angular-language-server]
+command = "ngserver"
+args = [
+  "--stdio",
+  "--tsProbeLocations",
+  ".,{{home}}/.local/share/mise/installs/npm-typescript/6/node_modules",
+  "--ngProbeLocations",
+  ".,{{home}}/.local/share/mise/installs/npm-angular-language-server/22/node_modules",
+]
+required-root-patterns = ["angular.json"]
 
 [language-server.biome]
 command = "biome"
@@ -17,44 +58,100 @@ args = ["lsp-proxy"]
 command = "steel-language-server"
 
 [[language]]
+name = "c"
+auto-format = true
+
+[[language]]
+name = "cpp"
+auto-format = true
+
+[[language]]
+name = "rust"
+auto-format = true
+
+[[language]]
+name = "go"
+auto-format = true
+
+[[language]]
+name = "zig"
+auto-format = true
+
+[[language]]
 name = "python"
 language-servers = ["ty", "ruff"]
+auto-format = true
 
 [[language]]
 name = "typescript"
-language-servers = [{ name = "typescript-language-server", except-features = ["format"] }, "biome"]
+language-servers = [
+  { name = "typescript-language-server", except-features = ["format"] },
+  { name = "angular-language-server", except-features = ["format"] },
+  "biome",
+]
+auto-format = true
 
 [[language]]
 name = "tsx"
 language-servers = [{ name = "typescript-language-server", except-features = ["format"] }, "biome"]
+auto-format = true
 
 [[language]]
 name = "javascript"
 language-servers = [{ name = "typescript-language-server", except-features = ["format"] }, "biome"]
+auto-format = true
 
 [[language]]
 name = "jsx"
 language-servers = [{ name = "typescript-language-server", except-features = ["format"] }, "biome"]
+auto-format = true
 
 [[language]]
 name = "json"
 language-servers = [{ name = "vscode-json-language-server", except-features = ["format"] }, "biome"]
+auto-format = true
 
 [[language]]
 name = "jsonc"
 language-servers = [{ name = "vscode-json-language-server", except-features = ["format"] }, "biome"]
+auto-format = true
+
+[[language]]
+name = "html"
+language-servers = [
+  { name = "vscode-html-language-server", except-features = ["format"] },
+  { name = "angular-language-server", except-features = ["format"] },
+]
+auto-format = true
+formatter = { command = "prettier", args = ["--parser", "html"] }
+
+[[language]]
+name = "css"
+language-servers = [{ name = "vscode-css-language-server", except-features = ["format"] }]
+auto-format = true
+formatter = { command = "prettier", args = ["--parser", "css"] }
+
+[[language]]
+name = "scss"
+language-servers = [{ name = "vscode-css-language-server", except-features = ["format"] }]
+auto-format = true
+formatter = { command = "prettier", args = ["--parser", "scss"] }
 
 [[language]]
 name = "c-sharp"
-language-servers = ["roslyn-language-server"]
+language-servers = [{ name = "roslyn-language-server", except-features = ["format"] }]
+auto-format = true
+formatter = { command = "csharpier", args = ["format", "--write-stdout"] }
 
 [[language]]
 name = "toml"
 language-servers = ["tombi"]
+auto-format = true
 
 [[language]]
 name = "yaml"
 language-servers = ["yaml-language-server"]
+auto-format = true
 
 [[language]]
 name = "cmake"
@@ -72,3 +169,16 @@ formatter = { command = "prettier", args = ["--parser", "markdown", "--prose-wra
 [[language]]
 name = "scheme"
 language-servers = ["steel-language-server"]
+
+# xit.hx Git status/diff buffer syntax (grammar compiled by helix/setup.sh)
+[[language]]
+name = "xit"
+scope = "source.xit"
+file-types = []
+grammar = "xit"
+comment-token = "#"
+indent = { tab-width = 2, unit = "  " }
+
+[[grammar]]
+name = "xit"
+source = { path = "{{home}}/.local/share/steel/cogs/xit/grammar/xit" }

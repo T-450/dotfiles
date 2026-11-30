@@ -1,0 +1,207 @@
+# {{name}}: per-palette helix theme rendered by `theme` from theme/palettes/{{slug}}.toml (select
+# as "{{slug}}"; config.toml defaults to "alchemist" for 1:1 habamax/vim-alchemist fidelity, while
+# "palette" tracks `theme set`). Bold types and function/method definitions match VSCodium's
+# Alchemist port; operators and punctuation stay calm foreground; gutter uses bg_desktop beside
+# term_bg; cursor and active line number follow term_cursor.
+
+# --- syntax ---
+"comment" = { fg = "syn-comment", modifiers = ["italic"] }
+"comment.block.documentation" = { fg = "info", modifiers = ["italic"] }
+"comment.line.documentation" = { fg = "info", modifiers = ["italic"] }
+"keyword" = "syn-keyword"
+"keyword.control" = "syn-keyword"
+"keyword.directive" = "syn-preproc"
+"keyword.storage" = "syn-keyword"
+"keyword.storage.modifier" = "syn-keyword"
+"keyword.operator" = "syn-keyword"
+"operator" = "syn-operator"
+"punctuation" = "syn-operator"
+"punctuation.delimiter" = "syn-operator"
+"punctuation.bracket" = "syn-operator"
+"punctuation.special" = "syn-special"
+"type" = { fg = "syn-type", modifiers = ["bold"] }
+"type.builtin" = { fg = "syn-type", modifiers = ["bold"] }
+"type.enum.variant" = "syn-constant"
+"constructor" = { fg = "syn-type", modifiers = ["bold"] }
+"namespace" = "syn-type"
+"module" = "syn-type"
+"function" = { fg = "syn-function", modifiers = ["bold"] }
+"function.method" = { fg = "syn-function", modifiers = ["bold"] }
+"function.macro" = { fg = "syn-preproc", modifiers = ["bold"] }
+"function.builtin" = { fg = "syn-function", modifiers = ["bold"] }
+"function.special" = "syn-special"
+"string" = "syn-string"
+"string.regexp" = "syn-special"
+"string.special" = "syn-special"
+"string.special.path" = "info"
+"string.special.url" = { fg = "link", modifiers = ["underlined"] }
+"constant" = "syn-constant"
+"constant.builtin" = "syn-constant"
+"constant.builtin.boolean" = "syn-boolean"
+"constant.numeric" = "syn-number"
+"constant.character" = "syn-string"
+"constant.character.escape" = "syn-special"
+"variable" = "text"
+"variable.builtin" = { fg = "syn-keyword", modifiers = ["italic"] }
+"variable.parameter" = "text"
+"variable.other.member" = "text"
+"attribute" = "syn-preproc"
+"label" = "syn-keyword"
+"special" = "syn-special"
+"tag" = "syn-keyword"
+"tag.attribute" = "syn-type"
+
+"markup.heading" = { fg = "bright", modifiers = ["bold"] }
+"markup.heading.1" = { fg = "yellow-light", modifiers = ["bold"] }
+"markup.heading.2" = { fg = "sky", modifiers = ["bold"] }
+"markup.heading.3" = { fg = "lilac", modifiers = ["bold"] }
+"markup.heading.4" = { fg = "mint-light", modifiers = ["bold"] }
+"markup.heading.5" = { fg = "cyan-light", modifiers = ["bold"] }
+"markup.heading.6" = { fg = "pink", modifiers = ["bold"] }
+"markup.list" = "syn-keyword"
+"markup.list.checked" = "diff-add"
+"markup.list.unchecked" = "muted"
+"markup.bold" = { modifiers = ["bold"] }
+"markup.italic" = { modifiers = ["italic"] }
+"markup.strikethrough" = { modifiers = ["crossed_out"] }
+"markup.link.url" = { fg = "link", modifiers = ["underlined"] }
+"markup.link.text" = "sky"
+"markup.quote" = { fg = "muted", modifiers = ["italic"] }
+"markup.raw" = "syn-string"
+"markup.raw.inline" = { fg = "syn-string", bg = "desktop" }
+"markup.raw.block" = "syn-string"
+
+"diff.plus" = "diff-add"
+"diff.plus.gutter" = "diff-add"
+"diff.minus" = "diff-remove"
+"diff.minus.gutter" = "diff-remove"
+"diff.delta" = "diff-change"
+"diff.delta.gutter" = "diff-change"
+
+# --- diagnostics ---
+"error" = "error"
+"warning" = "warning"
+"info" = "info"
+"hint" = "muted"
+"diagnostic.error" = { underline = { color = "error", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "warning", style = "curl" } }
+"diagnostic.info" = { underline = { color = "info", style = "curl" } }
+"diagnostic.hint" = { underline = { color = "muted", style = "curl" } }
+"diagnostic.unnecessary" = { modifiers = ["dim"] }
+"diagnostic.deprecated" = { modifiers = ["crossed_out"] }
+
+# --- interface ---
+# ui.background's fg is the default for cells nothing else styles: the picker's borders
+"ui.background" = { fg = "border", bg = "ground" }
+"ui.background.separator" = "border"
+"ui.text" = "text"
+"ui.text.focus" = { fg = "accent-ink", bg = "accent", modifiers = ["bold"] }
+"ui.text.inactive" = "muted"
+"ui.text.info" = "text"
+"ui.text.directory" = "info"
+"ui.cursor" = { fg = "secondary-ink", bg = "secondary" }
+"ui.cursor.primary" = { fg = "cursor-ink", bg = "cursor" }
+"ui.cursor.primary.insert" = { fg = "mint-ink", bg = "mint-light" }
+"ui.cursor.primary.select" = { fg = "selection-text", bg = "selection" }
+"ui.cursor.match" = { fg = "bright", bg = "hover", modifiers = ["bold"] }
+"ui.cursorline.primary" = { bg = "cursorline" }
+"ui.cursorline.secondary" = { bg = "cursorline-dim" }
+"ui.selection" = { bg = "selection-dim" }
+"ui.selection.primary" = { fg = "selection-text", bg = "selection" }
+"ui.highlight" = { bg = "widget" }
+"ui.highlight.frameline" = { bg = "hover" }
+"ui.linenr" = "disabled"
+"ui.linenr.selected" = { fg = "cursor", modifiers = ["bold"] }
+"ui.gutter" = { bg = "desktop" }
+"ui.gutter.selected" = { bg = "cursorline" }
+"ui.statusline" = { fg = "ui-text", bg = "desktop" }
+"ui.statusline.inactive" = { fg = "muted", bg = "desktop" }
+"ui.statusline.normal" = { fg = "badge-ink", bg = "badge", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "mint-ink", bg = "mint-light", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "accent-ink", bg = "accent", modifiers = ["bold"] }
+"ui.statusline.separator" = "border"
+"ui.bufferline" = { fg = "muted", bg = "desktop" }
+"ui.bufferline.active" = { fg = "bright", bg = "ground", underline = { color = "cursor", style = "line" }, modifiers = ["bold"] }
+"ui.bufferline.background" = { bg = "desktop" }
+"ui.popup" = { fg = "ui-text", bg = "widget" }
+"ui.popup.info" = { fg = "ui-text", bg = "widget" }
+"ui.popup.border" = "border"
+"ui.help" = { fg = "ui-text", bg = "widget" }
+"ui.menu" = { fg = "ui-text", bg = "widget" }
+"ui.menu.selected" = { fg = "accent-ink", bg = "accent", modifiers = ["bold"] }
+"ui.menu.scroll" = { fg = "secondary", bg = "desktop" }
+"ui.picker.header" = { fg = "info", modifiers = ["bold"] }
+"ui.picker.header.column" = "muted"
+"ui.picker.header.column.active" = { fg = "bright", modifiers = ["bold"] }
+"ui.window" = "border"
+"ui.virtual" = "disabled"
+"ui.virtual.whitespace" = "hairline"
+"ui.virtual.indent-guide" = "hairline"
+"ui.virtual.ruler" = { bg = "desktop" }
+"ui.virtual.wrap" = "disabled"
+"ui.virtual.inlay-hint" = { fg = "muted", bg = "desktop", modifiers = ["italic"] }
+"ui.virtual.jump-label" = { fg = "cursor", modifiers = ["bold"] }
+"ui.debug.breakpoint" = "error"
+"ui.debug.active" = "cursor"
+"tabstop" = { bg = "hover" }
+
+# nested brackets: matches VSCodium Alchemist's 6 bracket tiers (ansi11, 12, 13, 10, 14, 9)
+rainbow = ["yellow-light", "sky", "lilac", "mint-light", "cyan-light", "pink"]
+
+[palette]
+ground = "{{term_bg}}"
+desktop = "{{bg_desktop}}"
+surface = "{{bg_surface}}"
+cursorline = "{{bg_widget|mix:term_bg:0.35}}"
+cursorline-dim = "{{bg_widget|mix:term_bg:0.65}}"
+widget = "{{bg_widget}}"
+hover = "{{bg_hover}}"
+hairline = "{{border_hairline|mix:fg_muted:0.35}}"
+border = "{{border_inactive}}"
+disabled = "{{fg_disabled}}"
+muted = "{{fg_muted|legible:term_bg}}"
+secondary = "{{fg_secondary|legible:term_bg}}"
+secondary-ink = "{{fg_secondary|legible:term_bg|ink}}"
+text = "{{fg_editor}}"
+ui-text = "{{fg_text}}"
+bright = "{{fg_bright}}"
+accent = "{{accent}}"
+accent-ink = "{{accent|ink}}"
+badge = "{{badge}}"
+badge-ink = "{{badge|ink}}"
+cursor = "{{term_cursor}}"
+cursor-ink = "{{term_cursor|ink}}"
+link = "{{link|legible:term_bg}}"
+selection = "{{selection_bg}}"
+selection-dim = "{{selection_bg|mix:term_bg:0.75}}"
+selection-text = "{{selection_fg}}"
+error = "{{error|legible:term_bg}}"
+warning = "{{warning|legible:term_bg}}"
+purple = "{{ansi5|legible:term_bg}}"
+purple-ink = "{{ansi5|legible:term_bg|ink}}"
+lilac = "{{ansi13|legible:term_bg}}"
+blue = "{{ansi4|legible:term_bg}}"
+sky = "{{ansi12|legible:term_bg}}"
+cyan = "{{ansi6|legible:term_bg}}"
+cyan-light = "{{ansi14|legible:term_bg}}"
+mint = "{{ansi2|legible:term_bg}}"
+mint-light = "{{ansi10|legible:term_bg}}"
+mint-ink = "{{ansi10|legible:term_bg|ink}}"
+yellow = "{{ansi3|legible:term_bg}}"
+yellow-light = "{{ansi11|legible:term_bg}}"
+pink = "{{ansi9|legible:term_bg}}"
+syn-keyword = "{{syn_keyword|legible:term_bg}}"
+syn-preproc = "{{syn_preproc|legible:term_bg}}"
+syn-type = "{{syn_type|legible:term_bg}}"
+syn-function = "{{syn_function|legible:term_bg}}"
+syn-string = "{{syn_string|legible:term_bg}}"
+syn-constant = "{{syn_constant|legible:term_bg}}"
+syn-number = "{{syn_number|legible:term_bg}}"
+syn-boolean = "{{syn_boolean|legible:term_bg}}"
+syn-special = "{{syn_special|legible:term_bg}}"
+syn-operator = "{{syn_operator|legible:term_bg}}"
+syn-comment = "{{syn_comment|legible:term_bg}}"
+diff-add = "{{diff_add|legible:term_bg}}"
+diff-remove = "{{diff_remove|legible:term_bg}}"
+diff-change = "{{diff_change|legible:term_bg}}"
+info = "{{info|legible:term_bg}}"
