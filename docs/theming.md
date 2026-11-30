@@ -26,6 +26,11 @@ headings and keycap legends, blue normal/focus accent distinct from cyan HUD chr
 links, and exact `solarized.vim` syntax groups. Templates apply `|legible` where needed so all
 text stays at WCAG AA (4.5:1) contrast on its surface.
 
+**Dark 2026** (dark) and **VS Code Dark 2026** (dark): two ports of VS Code's "2026 Dark" default
+theme. Dark 2026 (`D0nw0r/dark2026.nvim`) pairs the nvim scheme's roles with ghostty's Dark 2026
+terminal (VS Code's own default ANSI slots). VS Code Dark 2026 (`lewisblackburn/vscode-dark-2026`)
+takes its UI keys from the theme JSON and maps the syntax colors onto its terminal palette.
+
 **Alchemist** (dark): faithful port of [`habamax/vim-alchemist`](https://github.com/habamax/vim-alchemist)
 (`colortemplate/alchemist.colortemplate`, by Maxim Kim). Mid-contrast charcoal grounds (darkest
 gutter/chrome, charcoal editor canvas, raised cursor line, slate popups/splits), muted teal HUD

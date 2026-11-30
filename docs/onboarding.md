@@ -66,8 +66,13 @@ Every later change uses these two checks, so run them once now.
 	```
 
 	```
+	  alchemist
+	  dark2026
 	* moonfly
 	  solarized-light
+	  space
+	  space-light
+	  vscode-dark-2026
 	```
 
 2. Switch to Solarized Light:

@@ -1,0 +1,64 @@
+# Dark 2026: D0nw0r/dark2026.nvim (colors/dark2026.lua, dark), a port of VS Code's "2026 Dark"
+# default theme (microsoft/vscode extensions/theme-defaults/themes/2026-dark.json). MIT license.
+# The comment on each role is the dark2026 palette name and the highlight group it comes from;
+# "derived" marks a tier the scheme doesn't have. [terminal] is ghostty's Dark 2026, which is VS
+# Code's own terminal (the theme sets no ANSI colors, so VS Code's defaults apply); [syntax] and
+# [diff] are the scheme's highlight mapping, so every editor reads like it.
+
+[meta]
+name = "Dark 2026"
+variant = "dark"
+source = "https://github.com/D0nw0r/dark2026.nvim"
+
+[colors]
+bg_desktop      = "#121314"  # bg (Normal: the editor, the darkest shade)
+bg_surface      = "#191a1b"  # bg_alt (StatusLine, TabLine: sidebar, status, panel)
+bg_widget       = "#202122"  # bg_menu (Pmenu, NormalFloat)
+bg_hover        = "#262728"  # bg_widget (widget hover)
+border_hairline = "#2a2b2c"  # border (WinSeparator)
+border_inactive = "#333536"  # border_alt (FloatBorder)
+fg_text         = "#bfbfbf"  # fg_alt (FloatTitle, CursorLineNr)
+fg_editor       = "#bbbebf"  # fg (Normal)
+fg_secondary    = "#8c8c8c"  # fg_dim (StatusLine, Conceal)
+fg_muted        = "#707070"  # derived: fg_dim halfway to fg_muted
+fg_bright       = "#ffffff"  # white (IncSearch, CurSearch)
+fg_disabled     = "#555555"  # fg_muted (LineNr, NonText)
+accent          = "#3994bc"  # accent (CurSearch, MoreMsg, TabLineSel)
+badge           = "#d2a8ff"  # func (Function)
+selection_bg    = "#276782"  # bg_select (Visual, Search)
+selection_fg    = "#bbbebf"  # fg (Search)
+link            = "#48a0c7"  # accent_alt (Directory, MatchParen)
+error           = "#f44747"  # err (ErrorMsg, DiagnosticError)
+warning         = "#cd9731"  # warn (WarningMsg, DiagnosticWarn)
+success         = "#7ee787"  # diff_add_fg (GitSignsAdd)
+info            = "#6796e6"  # info (DiagnosticInfo)
+shadow          = "#000000"  # (constant)
+
+[terminal]
+fg     = "#cccccc"
+bg     = "#191a1b"
+cursor = "#bfbfbf"
+ansi = [
+	"#000000", "#cd3131", "#0dbc79", "#e5e510", "#2472c8", "#bc3fbc", "#11a8cd", "#e5e5e5",
+	"#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#e5e5e5",
+]
+
+[diff]
+# GitSignsAdd, GitSignsDelete, GitSignsChange
+add    = "#7ee787"  # diff_add_fg
+remove = "#ffa198"  # diff_del_fg
+change = "#cd9731"  # warn
+
+[syntax]
+keyword    = "#ff7b72"  # keyword: Keyword, Statement
+preproc    = "#ff7b72"  # preproc: PreProc
+type       = "#4ec9b0"  # type: Type
+function   = "#d2a8ff"  # func: Function
+identifier = "#bbbebf"  # variable: Identifier
+string     = "#a5d6ff"  # string: String
+constant   = "#79c0ff"  # constant: @constant
+number     = "#79c0ff"  # number: Number
+boolean    = "#79c0ff"  # constant: Boolean
+special    = "#ffa657"  # annotation: Special
+operator   = "#ff7b72"  # operator: Operator
+comment    = "#8b949e"  # comment: Comment
