@@ -10,7 +10,7 @@ VSCodium: VS Code without Microsoft branding or telemetry (`codium`), with a 1:1
 
 `.config/VSCodium/User/keybindings.json` fills the gaps in `jasew.vscode-helix-emulation` (`0.6.x`) and brings VSCodium in line with [helix](helix.md). Because VS Code intercepts chord prefixes before the extension's `type` handler sees them, `keybindings.json` owns the full `space` leader (preserving all 12 built-in `space` bindings and fixing `space g` from breakpoints to Source Control) and leaves `g`, `z`, `m`, `[`, `]` and `0–9` untouched in editors so stateful motions (`gg`, `ge`, `]f`, `[f`, `miw`, `zt`/`zc`/`zb`, counts) keep working.
 
-**`super+shift+/`** (`helix-keys`) opens a searchable cheatsheet of these bindings plus the extension's built-in motions in Walker's `--dmenu` overlay (falls back to `rofi -dmenu` when `walker` is absent; `helix-keys --print` writes the rows to stdout). It reads `~/.config/VSCodium/User/keybindings.json` dynamically so future edits stay in sync.
+**`super+shift+/`** (`helix-keys`) opens a searchable cheatsheet in Walker's `--dmenu` overlay (falls back to `rofi -dmenu` when `walker` is absent; `helix-keys --print` writes the rows to stdout), leading with beginner `[WORKFLOW]` recipes for navigating and refactoring large repositories, followed by the bindings read dynamically from `~/.config/VSCodium/User/keybindings.json` and the extension's built-in motions.
 
 | Context | Keys | Does |
 |---|---|---|

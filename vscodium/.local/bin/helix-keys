@@ -141,6 +141,28 @@ BUILTIN_ROWS = [
 	("/ ? n N *", "[SEARCH]", "Search forward / backward / next / prev / search selection"),
 ]
 
+# Beginner step-by-step workflows for navigating and editing large repositories.
+WORKFLOW_ROWS = [
+	("SPC f -> type", "[WORKFLOW]", "Find file fast in large repo (fuzzy path, C-j/k pick)"),
+	("SPC / -> query", "[WORKFLOW]", "Global grep across repo (filter with Files to Include)"),
+	("SPC S -> symbol", "[WORKFLOW]", "Jump to any class, type or function across workspace"),
+	("SPC s / [f ]f", "[WORKFLOW]", "Browse file outline or hop between functions"),
+	("gd / gr -> C-o", "[WORKFLOW]", "Trace definition or callers, then jump back (C-i fwd)"),
+	("C-w f -> C-h/l", "[WORKFLOW]", "Open definition in split beside file & switch panes"),
+	("SPC e -> l -> Esc", "[WORKFLOW]", "Reveal file in Explorer, browse siblings, Esc back"),
+	("SPC b / ga", "[WORKFLOW]", "Switch open buffers (SPC b) or flip previous file (ga)"),
+	("SPC r -> name", "[WORKFLOW]", "Safe semantic LSP rename across every file in repo"),
+	("A-d ... -> c", "[WORKFLOW]", "Multi-cursor: add next match (A-d, skip A-m), c edit"),
+	("x/v -> s -> c", "[WORKFLOW]", "Select region (or % file), s regex inside, c/d all"),
+	("]d -> SPC a", "[WORKFLOW]", "Hop to next error across files (]D in file) & quick-fix"),
+	("SPC g / ]g [g", "[WORKFLOW]", "Review git changes in SCM or step diff hunks in file"),
+	("SPC z F -> z f", "[WORKFLOW]", "Fold all blocks to scan big file, toggle one (z f/o)"),
+	("C-w v -> SPC f", "[WORKFLOW]", "Compare two files in split (C-h/l switch, SPC q close)"),
+	("v -> SPC y / p", "[WORKFLOW]", "Select text, yank to system clipboard (y) or paste (p)"),
+	("miw -> ms\" / mr", "[WORKFLOW]", "Select word/object, surround (ms), replace (mr), del (md)"),
+	("Esc -> , -> ;", "[WORKFLOW]", "Panic reset: normal mode, keep 1 cursor (,), collapse (;)"),
+]
+
 
 def fmt_token(tok: str) -> str:
 	tok = tok.lower()
@@ -215,7 +237,7 @@ def load_user_rows() -> list[tuple[str, str, str]]:
 
 
 def format_rows() -> str:
-	all_rows = load_user_rows() + BUILTIN_ROWS
+	all_rows = WORKFLOW_ROWS + load_user_rows() + BUILTIN_ROWS
 	return "\n".join(f"{k:<18} {g:<11} {d}" for k, g, d in all_rows) + "\n"
 
 
@@ -225,7 +247,7 @@ def main() -> int:
 		sys.stdout.write(text)
 		return 0
 	if shutil.which("walker"):
-		cmd = ["walker", "--dmenu", "-p", "HELIX KEYS", "--width", "780", "--maxheight", "540"]
+		cmd = ["walker", "--dmenu", "-p", "HELIX KEYS", "--width", "860", "--maxheight", "560"]
 	elif shutil.which("rofi"):
 		cmd = ["rofi", "-dmenu", "-i", "-p", "HELIX KEYS"]
 	else:
