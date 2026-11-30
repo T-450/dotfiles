@@ -60,6 +60,11 @@ version = "10.0.403"
 backend = "core:dotnet"
 specifiers = ["10"]
 
+[[tools."dotnet:csharpier"]]
+version = "1.4.2"
+backend = "dotnet:csharpier"
+specifiers = ["1"]
+
 [[tools."dotnet:roslyn-language-server"]]
 version = "5.13.0-1.26514.10"
 backend = "dotnet:roslyn-language-server"
@@ -95,6 +100,17 @@ specifiers = ["0.12"]
 checksum = "sha256:fae7bf87e114b0748fef5aa8c464b8413a2022925a2a61821bae5e2a9a7fdda2"
 url = "https://github.com/neocmakelsp/neocmakelsp/releases/download/v0.12.0/neocmakelsp-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/neocmakelsp/neocmakelsp/releases/assets/700594594"
+
+[[tools."github:thomasschafer/scooter"]]
+version = "0.10.0"
+backend = "github:thomasschafer/scooter"
+specifiers = ["0"]
+
+[tools."github:thomasschafer/scooter"."platforms.linux-x64"]
+checksum = "sha256:9cee6b97cfc1c7afd663244fb6a06c32a5fe14f999f7cc88407ae2dc7fbd2464"
+checksum_source = "mise-versions"
+url = "https://github.com/thomasschafer/scooter/releases/download/v0.10.0/scooter-v0.10.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/thomasschafer/scooter/releases/assets/629669618"
 
 [[tools.go]]
 version = "1.27.3"
@@ -194,6 +210,12 @@ specifiers = ["26"]
 [tools.node."platforms.linux-x64"]
 checksum = "sha256:5848553868b402d3fabb5b09270649977780a390f832155721025a08b5104455"
 url = "https://nodejs.org/dist/v26.13.0/node-v26.13.0-linux-x64.tar.gz"
+
+[[tools."npm:@angular/language-server"]]
+version = "22.3.0"
+aube = { path = "locks/npm-angular-language-server/22.3.0", digest = "sha256:e975c915305a33002e7f805bf6e8c80444b7dcb48342afb69541c66bab9e408a" }
+backend = "npm:@angular/language-server"
+specifiers = ["22"]
 
 [[tools."npm:@devcontainers/cli"]]
 version = "0.90.0"

@@ -30,8 +30,9 @@ bun = "latest"
 # 7 is first on PATH (tsc); 6 is the tsserver typescript-language-server runs (TS 7 ships none)
 "npm:typescript" = ["7", "6"]
 "npm:typescript-language-server" = "6"
+"npm:@angular/language-server" = "22"
 biome = "2"
-"npm:vscode-langservers-extracted" = "4"      # vscode-json-language-server
+"npm:vscode-langservers-extracted" = "4"      # vscode-json/html/css-language-server
 # Python: uv owns interpreters per project; no global python (the system's stays /usr/bin/python3)
 uv = "0.13"
 ruff = "0.17"
@@ -43,6 +44,7 @@ zls = "0.17"
 dotnet = "10"
 # only prerelease-shaped versions exist (prereleases are off by default): pin, bump by hand
 "dotnet:roslyn-language-server" = "5.13.0-1.26514.10"
+"dotnet:csharpier" = "1"
 "github:Samsung/netcoredbg" = "3"
 # Java: OpenJDK's own builds are patched only until the next feature release (March, September)
 java = "openjdk-27"
@@ -65,5 +67,6 @@ rumdl = "0"                                   # markdown linter, markdownlint's 
 marksman = "latest"                           # versions are dates
 # Containers: devcontainer up/exec on rootless podman (podman/: the docker command and DOCKER_HOST)
 "npm:@devcontainers/cli" = "0"
+"github:thomasschafer/scooter" = "0"           # interactive project-wide find & replace (helix space t s)
 just = "latest"
 aspire = "latest"

@@ -1,0 +1,40 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@angular/language-server':
+        specifier: 22.3.0
+        version: 22.3.0
+
+packages:
+
+  '@angular/language-server@22.3.0':
+    resolution: {integrity: sha512-bcaOt2G2OuxVV/w0GvKCaeQvAFYJGwq2nlZwAUf31Zy9PQQHRbhGamPnYCFbNmma0wsLXCkrwyZtXn6p/vwhpg==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    hasBin: true
+
+  '@angular/language-service@22.3.0':
+    resolution: {integrity: sha512-ozBNwjuEuPv0Z23Qw6WrdOJj7gBX14OLn1oPZtbaaqGWT4ovoC8FhBStBcf9rjhzSmNWqU12ziOkeZNCJn5l6g==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+snapshots:
+
+  '@angular/language-server@22.3.0':
+    dependencies:
+      '@angular/language-service': 22.3.0
+      typescript: 6.0.3
+
+  '@angular/language-service@22.3.0': {}
+
+  typescript@6.0.3: {}
