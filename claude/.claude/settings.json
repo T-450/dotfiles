@@ -3,6 +3,7 @@
     "CLAUDE_CODE_SHELL": "/usr/bin/bash",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -15,7 +16,9 @@
       }
     ]
   },
-  "model": "opus",
+  "worktree": {
+    "baseRef": "fresh"
+  },
   "enabledPlugins": {
     "superpowers@anthropic-plugin-directory": true,
     "research-superpowers@anthropic-plugin-directory": false,
@@ -74,7 +77,7 @@
   },
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "medium",
+      "effortLevel": "xhigh",
       "autoCompactWindow": 400000
     }
   },
