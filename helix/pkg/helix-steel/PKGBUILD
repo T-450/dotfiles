@@ -1,41 +1,37 @@
-# Helix as gj1118's fork (github.com/gj1118/helix): upstream helix plus merged pull requests (a
-# sidebar file tree, icons, inline git blame, breadcrumbs, folding, a command-line popup, ...).
-# Neither Arch nor the AUR packages it, and its file tree came after its last release (26.09.02),
-# so this builds a pinned master commit from source, the way Arch builds helix: the commit's
-# tarball (checked by SHA-256), cargo with the locked dependencies, and helix's build script, which
-# fetches every tree-sitter grammar at the git revision languages.toml pins and compiles it.
+# Helix with the Steel plugin/event system (github.com/mattwparas/helix, branch steel-event-system):
+# upstream helix master plus the embedded Steel Scheme interpreter (PR #8675). Neither Arch nor the
+# AUR ships a pinned /usr/bin/helix package for it (AUR's helix-steel-git tracks unpinned HEAD and
+# installs /usr/bin/hx), so this builds a pinned steel-event-system commit from source the way Arch
+# builds helix: the commit's tarball (checked by SHA-256), cargo with the locked dependencies, and
+# helix's build script, which fetches every tree-sitter grammar at the git revision languages.toml
+# pins and compiles it.
 # Installed in Arch's helix layout: /usr/lib/<pkg>/hx beside runtime/, which helix finds next to
 # its resolved path, and /usr/bin/helix a link. The desktop file and completions are renamed
-# hx -> helix, as Arch does. explorer-shift-keys.patch makes the file tree's uppercase keys (G, H,
-# R, A) work: it ignored every key that carried SHIFT, which a typed uppercase letter does. To move
-# to another commit: _commit, pkgver (26.09.02.r<commits since the tag>.g<short hash>) and the
-# tarball's sha256sum together; drop the patch once the fork has the fix (proposed as
-# github.com/gj1118/helix/pull/104; the patch then fails to apply).
-pkgname=helix-gj1118
-_commit=2610b17609de15a1f1a944a6f16a1ffd5160fa2e
-pkgver=26.09.02.r57.g2610b17
+# hx -> helix, as Arch does. To move to another commit: update _commit, pkgver (YYYYMMDD.g<short>)
+# and the tarball's sha256sums together, then check `helix --health` and config.toml.
+pkgname=helix-steel
+_commit=8c381ba3783046fe75c5fef7df6966711c1ff860
+pkgver=20261120.g8c381ba378
 pkgrel=1
-pkgdesc="A post-modern modal text editor (gj1118's fork: file tree, blame, breadcrumbs, folding)"
+pkgdesc="A post-modern modal text editor (upstream + Steel plugin system)"
 arch=(x86_64)
-url='https://github.com/gj1118/helix'
+url='https://github.com/mattwparas/helix'
 license=(MPL-2.0)
 depends=(glibc libgcc libstdc++ hicolor-icon-theme)
+optdepends=('steel: Steel REPL, forge package manager, cargo-steel-lib and steel-language-server')
 makedepends=(cargo git)
 provides=(helix)
 conflicts=(helix)
-# !lto as in Arch's helix (makepkg's LTO flags for the grammars' C); !debug: no helix-gj1118-debug
+# !lto as in Arch's helix (makepkg's LTO flags for the grammars' C); !debug: no helix-steel-debug
 options=(!lto !debug)
-source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz"
-	explorer-shift-keys.patch)
-sha256sums=('71b343068b6dbc7e9af75747b4816e8fffefc648892072acb53b20f6e88e0e64'
-	'671924d5181b3dcd94aeae4e0cf2a591fc249448fba02e0896dd0869c041c57c')
+source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
+sha256sums=('2ba20700946f152c46ec8df1daa4f35c5c422f350e5950ee9a25d165548ee4bb')
 
 prepare() {
 	cd "helix-$_commit"
-	patch -Np1 -i ../explorer-shift-keys.patch
-	# the fork pins rust 1.90.0 for rustup; its own release deletes this file and builds with the
-	# toolchain at hand, as does this (pacman's cargo, or rustup's when it comes first in PATH)
-	rm rust-toolchain.toml
+	# upstream pins rust 1.90.0 for rustup; build with the toolchain at hand (pacman's cargo, or
+	# rustup's when it comes first in PATH)
+	rm -f rust-toolchain.toml
 	cargo fetch --locked --target "$(rustc --print host-tuple)"
 }
 
@@ -43,7 +39,7 @@ build() {
 	cd "helix-$_commit"
 	# the grammars' compiled asserts keep their source paths; this keeps the build directory out
 	export CFLAGS+=" -ffile-prefix-map=$srcdir=." CXXFLAGS+=" -ffile-prefix-map=$srcdir=."
-	cargo build --frozen --release
+	cargo build --frozen --release --features steel,git
 }
 
 package() {

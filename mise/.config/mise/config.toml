@@ -59,8 +59,8 @@ shellcheck = "0.11"
 shfmt = "3"
 tombi = "1"
 "npm:yaml-language-server" = "2"
-yamlfmt = "0"                                 # yaml formatter (helix-gj1118 formats yaml with it)
-"npm:prettier" = "3"                          # markdown formatter (helix-gj1118 formats markdown with it)
+yamlfmt = "0"                                 # yaml formatter (helix formats yaml with it)
+"npm:prettier" = "3"                          # markdown formatter (helix formats markdown with it)
 rumdl = "0"                                   # markdown linter, markdownlint's rules (vim's space m)
 marksman = "latest"                           # versions are dates
 # Containers: devcontainer up/exec on rootless podman (podman/: the docker command and DOCKER_HOST)

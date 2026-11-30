@@ -110,7 +110,7 @@ install_packages() {
 			ver=$(awk -F' = ' '/^\tepoch = /{e=$2":"} /^\tpkgver = /{v=$2} /^\tpkgrel = /{r=$2} END{print e v "-" r}' <<<"$info")
 			[[ $(pacman -Q "$name" 2>/dev/null) == "$name $ver" ]] && continue
 			# on disk, as yay builds in ~/.cache/yay: /tmp is RAM (half of it, and a per-user quota),
-			# which a build like helix-gj1118's (grammar sources and cargo's output, several GB)
+			# which a build like helix-steel's (grammar sources and cargo's output, several GB)
 			# outgrows on a small machine
 			mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}"
 			build=$(mktemp -d -p "${XDG_CACHE_HOME:-$HOME/.cache}" makepkg.XXXXXX)
