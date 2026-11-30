@@ -611,9 +611,11 @@ def prune_stale_palette_outputs(root):
     Match only prefix+slug+suffix in that template's directory. A .tmpl is the source,
     never an output, and a symlink is not a regular file.
     """
+    all_templates = templates()
+    keep = {root / out for _, out, _ in all_templates}
     live = set(palette_names())
     seen = set()
-    for tmpl, _, palette in templates():
+    for tmpl, _, palette in all_templates:
         if palette is None or tmpl in seen:
             continue
         seen.add(tmpl)
@@ -626,7 +628,7 @@ def prune_stale_palette_outputs(root):
             continue
         for child in parent.iterdir():
             n = child.name
-            if n.endswith(".tmpl") or not n.startswith(prefix):
+            if child in keep or n.endswith(".tmpl") or not n.startswith(prefix):
                 continue
             rest = n[len(prefix):]
             if suffix:
