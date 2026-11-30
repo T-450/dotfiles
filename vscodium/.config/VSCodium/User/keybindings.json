@@ -1,0 +1,457 @@
+[
+  {
+    "key": "ctrl+h",
+    "command": "workbench.action.navigateLeft",
+    "when": "!extension.helixKeymap.insertMode && !extension.helixKeymap.searchMode && !extension.helixKeymap.selectMode && !inputFocus && !terminalFocus && !inQuickOpen && !suggestWidgetVisible"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "workbench.action.navigateDown",
+    "when": "!extension.helixKeymap.insertMode && !extension.helixKeymap.searchMode && !extension.helixKeymap.selectMode && !inputFocus && !terminalFocus && !inQuickOpen && !suggestWidgetVisible"
+  },
+  {
+    "key": "ctrl+k",
+    "command": "workbench.action.navigateUp",
+    "when": "!extension.helixKeymap.insertMode && !extension.helixKeymap.searchMode && !extension.helixKeymap.selectMode && !inputFocus && !terminalFocus && !inQuickOpen && !suggestWidgetVisible"
+  },
+  {
+    "key": "ctrl+l",
+    "command": "workbench.action.navigateRight",
+    "when": "!extension.helixKeymap.insertMode && !extension.helixKeymap.searchMode && !extension.helixKeymap.selectMode && !inputFocus && !terminalFocus && !inQuickOpen && !suggestWidgetVisible"
+  },
+  {
+    "key": "ctrl+n",
+    "command": "workbench.action.quickOpenSelectNext",
+    "when": "inQuickOpen"
+  },
+  {
+    "key": "ctrl+p",
+    "command": "workbench.action.quickOpenSelectPrevious",
+    "when": "inQuickOpen"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "workbench.action.quickOpenSelectNext",
+    "when": "inQuickOpen"
+  },
+  {
+    "key": "ctrl+k",
+    "command": "workbench.action.quickOpenSelectPrevious",
+    "when": "inQuickOpen"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "selectNextSuggestion",
+    "when": "suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus"
+  },
+  {
+    "key": "ctrl+k",
+    "command": "selectPrevSuggestion",
+    "when": "suggestWidgetMultipleSuggestions && suggestWidgetVisible && textInputFocus"
+  },
+  {
+    "key": "ctrl+j",
+    "command": "selectNextCodeAction",
+    "when": "codeActionMenuVisible"
+  },
+  {
+    "key": "ctrl+k",
+    "command": "selectPrevCodeAction",
+    "when": "codeActionMenuVisible"
+  },
+  {
+    "key": "shift+4",
+    "command": "cursorLineEnd",
+    "when": "editorTextFocus && extension.helixKeymap.normalMode"
+  },
+  {
+    "key": "shift+4",
+    "command": "cursorLineEndSelect",
+    "when": "editorTextFocus && extension.helixKeymap.visualMode"
+  },
+  {
+    "key": "shift+6",
+    "command": "cursorHome",
+    "when": "editorTextFocus && extension.helixKeymap.normalMode"
+  },
+  {
+    "key": "shift+6",
+    "command": "cursorHomeSelect",
+    "when": "editorTextFocus && extension.helixKeymap.visualMode"
+  },
+  {
+    "key": "shift+;",
+    "command": "workbench.action.showCommands",
+    "when": "editorTextFocus && extension.helixKeymap.normalMode"
+  },
+  {
+    "key": "alt+h",
+    "command": "workbench.action.previousEditor",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "alt+l",
+    "command": "workbench.action.nextEditor",
+    "when": "!terminalFocus"
+  },
+  {
+    "key": "space f",
+    "command": "workbench.action.quickOpen",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space shift+f",
+    "command": "workbench.action.quickOpen",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space b",
+    "command": "workbench.action.showAllEditorsByMostRecentlyUsed",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space '",
+    "command": "workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space e",
+    "command": "workbench.files.action.showActiveFileInExplorer",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space e",
+    "command": "workbench.view.explorer",
+    "when": "!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings"
+  },
+  {
+    "key": "space x",
+    "command": "workbench.action.toggleSidebarVisibility",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space g",
+    "command": "workbench.view.scm",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space shift+g",
+    "command": "workbench.view.debug",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space /",
+    "command": "workbench.action.findInFiles",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space shift+/",
+    "command": "workbench.action.showCommands",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space o",
+    "command": "actions.find",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space q",
+    "command": "workbench.action.closeActiveEditor",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space shift+q",
+    "command": "workbench.action.closeAllEditors",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space n",
+    "command": "workbench.action.files.newUntitledFile",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space w",
+    "command": "extension.helixKeymap.enterWindowMode",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space k",
+    "command": "editor.action.showHover",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space s",
+    "command": "workbench.action.gotoSymbol",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space shift+s",
+    "command": "workbench.action.showAllSymbols",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space d",
+    "command": "workbench.actions.view.problems",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space shift+d",
+    "command": "workbench.actions.view.problems",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space r",
+    "command": "editor.action.rename",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space a",
+    "command": "editor.action.quickFix",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space h",
+    "command": "editor.action.selectHighlights",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space c",
+    "command": "editor.action.commentLine",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space shift+c",
+    "command": "editor.action.blockComment",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space y",
+    "command": "editor.action.clipboardCopyAction",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space p",
+    "command": "editor.action.clipboardPasteAction",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space shift+p",
+    "command": "editor.action.clipboardPasteAction",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l a",
+    "command": "editor.action.quickFix",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l r",
+    "command": "editor.action.rename",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l f",
+    "command": "editor.action.formatDocument",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l s",
+    "command": "workbench.action.gotoSymbol",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l shift+s",
+    "command": "workbench.action.showAllSymbols",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space l d",
+    "command": "workbench.actions.view.problems",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space l shift+d",
+    "command": "workbench.actions.view.problems",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space l h",
+    "command": "editor.action.triggerParameterHints",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l i",
+    "command": "editor.action.goToImplementation",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space l shift+r",
+    "command": "workbench.action.restartExtensionHost",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space u w",
+    "command": "editor.action.toggleWordWrap",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space u z",
+    "command": "editor.action.toggleRenderWhitespace",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space u m",
+    "command": "editor.action.toggleMinimap",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space u b",
+    "command": "workbench.action.toggleSidebarVisibility",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space u p",
+    "command": "workbench.action.togglePanel",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space t t",
+    "command": "workbench.action.terminal.toggleTerminal",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space t n",
+    "command": "workbench.action.terminal.new",
+    "when": "(editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)) || (!editorTextFocus && !inputFocus && !terminalFocus && !inQuickOpen && !inSettingsEditor && !inKeybindings)"
+  },
+  {
+    "key": "space z f",
+    "command": "editor.toggleFold",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space z shift+f",
+    "command": "editor.foldAll",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "space z o",
+    "command": "editor.unfoldAll",
+    "when": "editorTextFocus && (extension.helixKeymap.normalMode || extension.helixKeymap.visualMode)"
+  },
+  {
+    "key": "j",
+    "command": "list.focusDown",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "k",
+    "command": "list.focusUp",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "h",
+    "command": "list.collapse",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "l",
+    "command": "list.expand",
+    "when": "listFocus && !inputFocus && (!filesExplorerFocus || explorerResourceIsFolder)"
+  },
+  {
+    "key": "l",
+    "command": "list.select",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus && !explorerResourceIsFolder"
+  },
+  {
+    "key": "o",
+    "command": "list.select",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "g g",
+    "command": "list.focusFirst",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "shift+g",
+    "command": "list.focusLast",
+    "when": "listFocus && !inputFocus"
+  },
+  {
+    "key": "/",
+    "command": "list.find",
+    "when": "listFocus && listSupportsFind && !inputFocus"
+  },
+  {
+    "key": "a",
+    "command": "explorer.newFile",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "shift+a",
+    "command": "explorer.newFolder",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "r",
+    "command": "renameFile",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "d",
+    "command": "deleteFile",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "y",
+    "command": "filesExplorer.copy",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "x",
+    "command": "filesExplorer.cut",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "p",
+    "command": "filesExplorer.paste",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "c",
+    "command": "copyRelativeFilePath",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "shift+c",
+    "command": "copyFilePath",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "s",
+    "command": "explorer.openToSide",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "shift+r",
+    "command": "workbench.files.action.refreshFilesExplorer",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "shift+w",
+    "command": "workbench.files.action.collapseExplorerFolders",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "q",
+    "command": "workbench.action.toggleSidebarVisibility",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus"
+  },
+  {
+    "key": "escape",
+    "command": "workbench.action.focusActiveEditorGroup",
+    "when": "explorerViewletVisible && filesExplorerFocus && !inputFocus && !treeFindOpen"
+  }
+]

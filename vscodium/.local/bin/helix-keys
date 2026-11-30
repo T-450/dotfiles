@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""helix-keys [--print]: searchable Helix + VSCodium keybindings cheatsheet in Walker (--dmenu)."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KEYBINDINGS = Path(
+	os.environ.get("HELIX_KEYS_FILE", Path.home() / ".config/VSCodium/User/keybindings.json")
+)
+
+SHIFT_MAP = {
+	"4": "$",
+	"5": "%",
+	"6": "^",
+	";": ":",
+	"/": "?",
+}
+
+DESCRIPTIONS = {
+	"workbench.action.navigateLeft": "Focus pane left (split / sidebar)",
+	"workbench.action.navigateDown": "Focus pane below (split / panel)",
+	"workbench.action.navigateUp": "Focus pane above (split / panel)",
+	"workbench.action.navigateRight": "Focus pane right (split / sidebar)",
+	"workbench.action.quickOpenSelectNext": "Next item in Quick Open",
+	"workbench.action.quickOpenSelectPrevious": "Previous item in Quick Open",
+	"selectNextSuggestion": "Next autocomplete suggestion",
+	"selectPrevSuggestion": "Previous autocomplete suggestion",
+	"selectNextCodeAction": "Next code action",
+	"selectPrevCodeAction": "Previous code action",
+	"cursorLineEnd": "Line end (extends in visual)",
+	"cursorLineEndSelect": "Extend selection to line end",
+	"cursorHome": "First non-blank (extends in visual)",
+	"cursorHomeSelect": "Extend selection to first non-blank",
+	"workbench.action.showCommands": "Command palette",
+	"workbench.action.previousEditor": "Previous tab / buffer",
+	"workbench.action.nextEditor": "Next tab / buffer",
+	"workbench.action.quickOpen": "File picker (Quick Open)",
+	"workbench.action.showAllEditorsByMostRecentlyUsed": "Buffer / open editor picker",
+	"workbench.action.quickOpenPreviousRecentlyUsedEditorInGroup": "Recent editors in group",
+	"workbench.files.action.showActiveFileInExplorer": "Reveal active file in Explorer",
+	"workbench.view.explorer": "Focus File Explorer",
+	"workbench.action.toggleSidebarVisibility": "Toggle sidebar file tree",
+	"workbench.view.scm": "Source Control (changed files)",
+	"workbench.view.debug": "Debug view",
+	"workbench.action.findInFiles": "Global search in workspace",
+	"actions.find": "Search within current file",
+	"workbench.action.closeActiveEditor": "Close active tab / split",
+	"workbench.action.closeAllEditors": "Close all tabs",
+	"workbench.action.files.newUntitledFile": "New untitled buffer",
+	"extension.helixKeymap.enterWindowMode": "Window mode (v s h j k l q o H L n b m*)",
+	"editor.action.showHover": "Symbol hover docs",
+	"workbench.action.gotoSymbol": "Document symbol picker",
+	"workbench.action.showAllSymbols": "Workspace symbol picker",
+	"workbench.actions.view.problems": "Diagnostics / Problems panel",
+	"editor.action.rename": "Rename symbol",
+	"editor.action.quickFix": "Code action / quick fix",
+	"editor.action.selectHighlights": "Select symbol references / highlights",
+	"editor.action.commentLine": "Toggle line comment",
+	"editor.action.blockComment": "Toggle block comment",
+	"editor.action.clipboardCopyAction": "Yank to system clipboard",
+	"editor.action.clipboardPasteAction": "Paste from system clipboard",
+	"editor.action.formatDocument": "Format document",
+	"editor.action.triggerParameterHints": "Signature help",
+	"editor.action.goToImplementation": "Go to implementation",
+	"workbench.action.restartExtensionHost": "Restart language servers (extension host)",
+	"editor.action.toggleWordWrap": "Toggle soft wrap",
+	"editor.action.toggleRenderWhitespace": "Toggle whitespace",
+	"editor.action.toggleMinimap": "Toggle minimap",
+	"workbench.action.togglePanel": "Toggle bottom panel",
+	"workbench.action.terminal.toggleTerminal": "Toggle integrated terminal",
+	"workbench.action.terminal.new": "New integrated terminal",
+	"editor.toggleFold": "Toggle code fold",
+	"editor.foldAll": "Fold all regions",
+	"editor.unfoldAll": "Unfold all regions",
+	"list.focusDown": "Move down in list / tree",
+	"list.focusUp": "Move up in list / tree",
+	"list.collapse": "Collapse folder / move to parent",
+	"list.expand": "Expand folder / open file",
+	"list.select": "Open file / select item",
+	"list.focusFirst": "Jump to top of list / tree",
+	"list.focusLast": "Jump to bottom of list / tree",
+	"list.find": "Filter list / tree",
+	"explorer.newFile": "New file",
+	"explorer.newFolder": "New folder",
+	"renameFile": "Rename file",
+	"deleteFile": "Delete file",
+	"filesExplorer.copy": "Copy file",
+	"filesExplorer.cut": "Cut file",
+	"filesExplorer.paste": "Paste file",
+	"copyRelativeFilePath": "Copy relative file path",
+	"copyFilePath": "Copy absolute file path",
+	"explorer.openToSide": "Open file in vertical split",
+	"workbench.files.action.refreshFilesExplorer": "Refresh file tree",
+	"workbench.files.action.collapseExplorerFolders": "Collapse all folders",
+	"workbench.action.focusActiveEditorGroup": "Return focus to editor",
+}
+
+# Built-in motions and modes handled inside jasew.vscode-helix-emulation (not in keybindings.json).
+BUILTIN_ROWS = [
+	("g g / g e", "[GOTO]", "File start (or <N>gg line N) / file end"),
+	("g h / g l / g s", "[GOTO]", "Line start / line end / first non-blank"),
+	("g d / g y / g r", "[GOTO]", "Go to definition / type definition / references"),
+	("g n / g p", "[GOTO]", "Next / previous editor tab"),
+	("g a / g m / g .", "[GOTO]", "Previous file / last modified file / last edit"),
+	("g t / g c / g b", "[GOTO]", "Top / center / bottom of viewport"),
+	("g j / g k", "[GOTO]", "Scroll line down / up"),
+	("C-w v / s", "[WINDOW]", "Split vertically / horizontally"),
+	("C-w h j k l", "[WINDOW]", "Focus split left / down / up / right"),
+	("C-w q / c / o", "[WINDOW]", "Close editor / close other editors"),
+	("C-w w / H / L", "[WINDOW]", "Cycle splits / move group left / right"),
+	("C-w n / b / f", "[WINDOW]", "New tab / toggle sidebar / definition aside"),
+	("C-w m v/s/p/w/j", "[WINDOW]", "Move editor right / below / prev / new win / rejoin"),
+	("m m", "[MATCH]", "Jump (or select) to matching bracket"),
+	("m i/a <obj>", "[MATCH]", "Select inside / around word, func, (), [], {}, quotes"),
+	("m s/d/r", "[MATCH]", "Surround add / delete / replace pair"),
+	("[ d / ] d", "[JUMP]", "Previous / next diagnostic across files"),
+	("[ D / ] D", "[JUMP]", "Previous / next diagnostic in file"),
+	("[ g / ] g", "[JUMP]", "Previous / next git diff hunk"),
+	("[ f / ] f", "[JUMP]", "Previous / next function"),
+	("[ p / ] p", "[JUMP]", "Previous / next paragraph ({ / })"),
+	("C-o / C-i", "[JUMP]", "Navigate back / forward in jump history"),
+	("z z / z c / t / b", "[VIEW]", "Center / top / bottom cursor line (Z locks view mode)"),
+	("z j / z k", "[VIEW]", "Scroll viewport down / up"),
+	("C-u / C-d", "[VIEW]", "Scroll half page up / down (C-b / C-f full page)"),
+	("v / x / %", "[SELECT]", "Toggle select mode / select line / select all"),
+	("s / S / ; / ,", "[SELECT]", "Select regex / split regex / collapse / keep primary"),
+	("A-; / A-.", "[SELECT]", "Flip selection ends / repeat last motion"),
+	("A-o / A-i", "[SELECT]", "Expand / shrink smart selection"),
+	("A-d / A-m", "[SELECT]", "Add / move selection to next match"),
+	("A-j / A-k / J", "[SELECT]", "Move lines down / up / join lines"),
+	("i a I A o O", "[EDIT]", "Insert before/after, line start/end, new line below/above"),
+	("d / c / y / p / P", "[EDIT]", "Delete / change / yank / paste after / paste before"),
+	("u / U / r", "[EDIT]", "Undo / redo / replace character"),
+	("< / > / = / ` / ~", "[EDIT]", "Unindent / indent / format selection / lower / switch case"),
+	("C-a / C-x", "[EDIT]", "Increment / decrement number"),
+	("/ ? n N *", "[SEARCH]", "Search forward / backward / next / prev / search selection"),
+]
+
+
+def fmt_token(tok: str) -> str:
+	tok = tok.lower()
+	if tok == "space":
+		return "SPC"
+	if tok == "escape":
+		return "Esc"
+	if tok.startswith("shift+"):
+		base = tok[6:]
+		if base in SHIFT_MAP:
+			return SHIFT_MAP[base]
+		if len(base) == 1 and base.isalpha():
+			return base.upper()
+	parts = tok.split("+")
+	mods = {"ctrl": "C", "alt": "A", "shift": "S", "meta": "M"}
+	if len(parts) > 1 and parts[0] in mods:
+		return "-".join([mods[parts[0]]] + parts[1:])
+	return tok
+
+
+def fmt_key(key: str) -> str:
+	return " ".join(fmt_token(t) for t in key.split())
+
+
+def group_for(key: str, cmd: str, when: str) -> str:
+	if key.startswith("space l "):
+		return "[LSP]"
+	if key.startswith("space u "):
+		return "[TOGGLE]"
+	if key.startswith("space t "):
+		return "[TERM]"
+	if key.startswith("space z "):
+		return "[FOLD]"
+	if key.startswith("space "):
+		return "[SPACE]"
+	if cmd.startswith("workbench.action.navigate"):
+		return "[PANES]"
+	if re.search(r"(?<!!)\b(inQuickOpen|suggestWidgetVisible|codeActionMenuVisible)\b", when):
+		return "[MENUS]"
+	if "filesExplorerFocus" in when and "listFocus" not in when:
+		return "[EXPLORER]"
+	if "listFocus" in when:
+		return "[LIST]"
+	return "[EDITOR]"
+
+
+def load_user_rows() -> list[tuple[str, str, str]]:
+	if not KEYBINDINGS.is_file():
+		return []
+	entries = json.loads(KEYBINDINGS.read_text(encoding="utf-8"))
+	rows: list[tuple[str, str, str]] = []
+	seen: set[tuple[str, str]] = set()
+	for entry in entries:
+		key = entry.get("key", "")
+		cmd = entry.get("command", "")
+		when = entry.get("when", "")
+		if not key or not cmd:
+			continue
+		label = fmt_key(key)
+		group = group_for(key, cmd, when)
+		# Collapse dual-context bindings (e.g. $ normal+visual, SPC e editor+empty, l list+explorer).
+		if (label, group) in seen:
+			continue
+		if group == "[EXPLORER]" and (label, "[LIST]") in seen:
+			continue
+		seen.add((label, group))
+		desc = DESCRIPTIONS.get(cmd)
+		if not desc:
+			desc = re.sub(r"([a-z])([A-Z])", r"\1 \2", cmd.rsplit(".", 1)[-1]).capitalize()
+		rows.append((label, group, desc))
+	return rows
+
+
+def format_rows() -> str:
+	all_rows = load_user_rows() + BUILTIN_ROWS
+	return "\n".join(f"{k:<18} {g:<11} {d}" for k, g, d in all_rows) + "\n"
+
+
+def main() -> int:
+	text = format_rows()
+	if "--print" in sys.argv[1:]:
+		sys.stdout.write(text)
+		return 0
+	if shutil.which("walker"):
+		cmd = ["walker", "--dmenu", "-p", "HELIX KEYS", "--width", "780", "--maxheight", "540"]
+	elif shutil.which("rofi"):
+		cmd = ["rofi", "-dmenu", "-i", "-p", "HELIX KEYS"]
+	else:
+		sys.stderr.write("helix-keys: neither walker nor rofi found on PATH\n")
+		return 1
+	subprocess.run(cmd, input=text, text=True, stdout=subprocess.DEVNULL, check=False)
+	return 0
+
+
+if __name__ == "__main__":
+	raise SystemExit(main())

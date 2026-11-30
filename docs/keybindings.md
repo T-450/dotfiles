@@ -27,7 +27,7 @@ Rare actions take two steps: super+esc (session), super+n (notifications) or sup
 | b · e | Chrome · Thunar |
 | v | clipboard history (Walker/Elephant: Enter copies, Ctrl+D removes, Ctrl+Shift+D wipes) |
 | w · p | wallpaper picker · theme picker |
-| / | the cheatsheet (again closes it) |
+| / · shift+/ | desktop keybindings cheatsheet (`mango-keys`, again closes it) · Helix / VSCodium keybindings cheatsheet (`helix-keys`, Walker dmenu overlay) |
 
 alt+esc is the dropdown terminal: the one persistent shell, on the top edge of whatever tag you view; alt+esc again hides it and it keeps running (also alt+caps, since Caps Lock is Escape). alt+tab shows a hint on each window; its key focuses it.
 
