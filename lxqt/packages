@@ -11,3 +11,4 @@ lxqt-notificationd
 lxqt-policykit
 lxqt-powermanagement
 pcmanfm-qt
+librsvg  # rsvg-convert for render.sh (isoform.png)

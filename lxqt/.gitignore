@@ -5,3 +5,7 @@
 !/.local/share/lxqt/palettes/{palette}.tmpl
 /.local/share/lxqt/themes/palette/*.qss
 /.local/share/lxqt/themes/palette/menu.svg
+# made by render.sh
+/.local/share/backgrounds/isoform.png
+/root/usr/share/backgrounds/isoform.png
+/render.stamp

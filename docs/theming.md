@@ -233,8 +233,8 @@ round corners, soft deep shadows, and one generated picture shared by desktop, g
   and inputs `{{shape_corner_medium}}` (12), panel buttons, workspace dots, entries and buttons on
   the lock and greeter `{{shape_corner_full}}` (pill; in Qt QSS, half the control's height).
 - Used by niri (`visual.kdl.tmpl`), LXQt QSS, GTK (`gtk.css.tmpl`), gtklock and ReGreet.
-- The picture is `waypaper/render.sh`'s isoform.png: drawn from the palette, so every palette has
-  its own (see [waypaper](apps/waypaper.md)).
+- The picture is `lxqt/render.sh`'s isoform.png: drawn from the palette, so every palette has
+  its own (see [lxqt](apps/lxqt.md#wallpaper)).
 - Type is Inter; icons are Tela circle recolored to `accent`; the cursor is Bibata.
 
 ## Adding a theme

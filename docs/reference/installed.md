@@ -108,6 +108,7 @@ written by `tools/docs --snapshot`. For reference only; install.sh installs the 
 | lxqt | `lxqt-policykit` | 2.5.0-1 |
 | lxqt | `lxqt-powermanagement` | 2.5.0-1 |
 | lxqt | `pcmanfm-qt` | 2.5.0-1 |
+| lxqt | `librsvg` | 2:2.63.4-1 |
 | mise | `mise` | 2026.12.3-1 |
 | mousepad | `mousepad` | 0.7.0-1 |
 | mousepad | `gspell` | 1.14.6-1 |
@@ -186,8 +187,6 @@ written by `tools/docs --snapshot`. For reference only; install.sh installs the 
 | waydroid | `waydroid` | 1.6.3-1 |
 | waydroid | `python-pyclip` | 0.7.0-9 |
 | waydroid | `waydroid-script-git` | 1:r191.4a50dab-1 |
-| waypaper | `waypaper` | 2.9-1 |
-| waypaper | `librsvg` | 2:2.63.4-1 |
 | zsh | `zsh` | 5.9.2-1 |
 | zsh | `oh-my-zsh-git` | r8003.b509b1c6e-1 |
 | zsh | `zsh-autosuggestions` | 0.7.1-1 |

@@ -42,7 +42,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [imv](apps/imv.md) | imv, the image viewer: just the image on the desktop color, in the palette's colors | imv |
 | [lazygit](apps/lazygit.md) | lazygit, a terminal UI for git (stage hunks, review diffs, rebase, commit), in the palette's colors with delta for diffs | lazygit |
 | [llama-cpp](apps/llama-cpp.md) | Local LLM inference via `llama-cli` (and `llama-server`, `llama-bench`) and `ollama` with Vulkan offload on the ThinkPad T14's Intel UHD 620 (`ggml-vulkan` + `vulkan-intel`) | llama-cpp, ggml-vulkan, ollama, python-huggingface-hub |
-| [lxqt](apps/lxqt.md) | The user session: LXQt on niri | niri, xwayland-satellite, lxqt-wayland-session, lxqt-panel, lxqt-runner, lxqt-config, lxqt-qtplugin, lxqt-menu-data, lxqt-notificationd, lxqt-policykit, lxqt-powermanagement, pcmanfm-qt |
+| [lxqt](apps/lxqt.md) | The user session: LXQt on niri | niri, xwayland-satellite, lxqt-wayland-session, lxqt-panel, lxqt-runner, lxqt-config, lxqt-qtplugin, lxqt-menu-data, lxqt-notificationd, lxqt-policykit, lxqt-powermanagement, pcmanfm-qt, librsvg |
 | [mise](apps/mise.md) | Language toolchains, build systems and editor tooling, pinned by a committed lockfile | mise |
 | [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor GTK apps open text files with | mousepad, gspell |
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
@@ -63,7 +63,6 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [thunar](apps/thunar.md) | Thunar, a file manager with thumbnails, archives, network places and automounting | thunar, thunar-archive-plugin, thunar-media-tags-plugin, thunar-volman, tumbler, ffmpegthumbnailer, poppler-glib, libgsf, libgepub, libopenraw, libheif, gvfs, gvfs-mtp, gvfs-gphoto2, gvfs-afc, gvfs-smb, gvfs-nfs, udisks2, xarchiver, 7zip, unrar |
 | [vim](apps/vim.md) | Vim, the fallback editor for quick edits and jumping between a project's files, in the active palette's colors, formatting and linting with mise's tools (helix is the full editor; no LSP or tree-sitter here) | vim, yamllint |
 | [waydroid](apps/waydroid.md) | Android container on Wayland (`waydroid`), with host clipboard sharing (`python-pyclip`) and Intel ARM translation (`waydroid-script-git` / `libhoudini`) | waydroid, python-pyclip, waydroid-script-git |
-| [waypaper](apps/waypaper.md) | The wallpaper picker | waypaper, librsvg |
 | [zsh](apps/zsh.md) | The shell: zsh with oh-my-zsh (cdimascio's lambda prompt; git, mise, node and docker plugins), fzf completion, autosuggestions, syntax highlighting and zoxide | zsh, oh-my-zsh-git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, fzf, fzf-tab, zoxide, eza, bat, fd, ripgrep |
 <!-- end generated -->
 

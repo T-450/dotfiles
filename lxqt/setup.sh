@@ -29,7 +29,8 @@ want = {
     },
 }
 
-# the palette's isoform.png (waypaper/render.sh) until a picture is picked; a pick is kept
+# the palette's isoform.png (render.sh) until a picture is picked in Desktop Preferences; a pick
+# is kept
 wall = cfg.get("Desktop", "Wallpaper", fallback="")
 if not wall or not os.path.exists(wall):
     want["Desktop"]["Wallpaper"] = os.path.expanduser("~/.local/share/backgrounds/isoform.png")

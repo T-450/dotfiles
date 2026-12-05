@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# waypaper/render.sh: isoform.png, the desktop, greeter and lock wallpaper, drawn from the palette:
+# lxqt/render.sh: isoform.png, the desktop, greeter and lock wallpaper, drawn from the palette:
 # rounded slabs, pills and cylinders on an isometric floor, flat tops with sides shaded by the way
 # they face, mostly neutral with a few accent pieces. Run by `theme` after rendering templates;
 # remade only when its inputs changed. The layout is seeded by the palette slug, so a palette
 # always gets the same picture. Usage: render.sh
 set -euo pipefail
-cd "$(dirname "$0")"
+self=$(realpath "$0") # before the cd: $0 may be relative
+cd "$(dirname "$self")"
 colors=../theme/.config/theme/colors.sh
 home_png=.local/share/backgrounds/isoform.png
 root_png=root/usr/share/backgrounds/isoform.png # the greeter can't read a home
 stamp=render.stamp # sha256 of what the picture is made from
 . "$colors"
 if ! command -v rsvg-convert >/dev/null; then
-	echo "skip    waypaper: no rsvg-convert (install.sh --packages)" >&2
+	echo "skip    lxqt: no rsvg-convert (install.sh --packages)" >&2
 	exit 0
 fi
-inputs=$({ grep '^THEME_' "$colors"; cat "$0"; } | sha256sum | cut -d' ' -f1)
+inputs=$({ grep '^THEME_' "$colors"; cat "$self"; } | sha256sum | cut -d' ' -f1)
 [[ -f $home_png && -f $root_png && $(cat "$stamp" 2>/dev/null) == "$inputs" ]] && exit 0
 
 mkdir -p "$(dirname "$home_png")" "$(dirname "$root_png")"
@@ -130,4 +131,4 @@ EOF
 rsvg-convert -w 1920 -h 1080 -o "$home_png" "$svg"
 cp "$home_png" "$root_png"
 echo "$inputs" >"$stamp"
-echo "render  waypaper: isoform.png ($THEME_SLUG)"
+echo "render  lxqt: isoform.png ($THEME_SLUG)"
