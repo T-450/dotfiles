@@ -64,4 +64,19 @@ input {
     // focus-follows-mouse max-scroll-amount="0%"
     // Power key will show logout-options:
     disable-power-key-handling
+
+    // Hovering a window focuses it, but never scrolls the strip: the view only moves on purpose.
+    focus-follows-mouse max-scroll-amount="0%"
+    // Keyboard focus moves the pointer along, so hover can't pull focus back to the old window.
+    warp-mouse-to-focus
+    // Mod+N on the workspace you're on goes back to the previous one.
+    workspace-auto-back-and-forth
+}
+
+// The pointer gets out of the way while typing and after 3 s still.
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+    hide-when-typing
+    hide-after-inactive-ms 3000
 }

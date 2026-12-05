@@ -27,6 +27,10 @@ hotkey-overlay {
     hide-not-bound
 }
 
+// Apps that can drop their client-side title bars and shadows do; niri rounds and shadows
+// every window the same way (Isoform).
+prefer-no-csd
+
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 include "niri/input.kdl"

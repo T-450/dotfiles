@@ -3,6 +3,8 @@
 layout {
     gaps 16
     center-focused-column "on-overflow"
+    // A lone window sits in the middle instead of hugging the left edge.
+    always-center-single-column
 
     preset-column-widths {
         proportion 0.33333
@@ -11,6 +13,13 @@ layout {
     }
 
     default-column-width { proportion 0.5; }
+
+    // Mod+Shift+R cycles a window's height inside a stacked column.
+    preset-window-heights {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
 
     focus-ring {
         width 2
@@ -54,6 +63,35 @@ layout {
 
 overview {
     backdrop-color "{{bg_desktop}}"
+}
+
+// Alt+Tab / Mod+Tab (and Alt+` / Mod+` for one app): niri's default binds, in the Isoform look.
+recent-windows {
+    highlight {
+        active-color "{{accent|hex:ff}}"
+        urgent-color "{{error|hex:ff}}"
+        padding 24
+        corner-radius {{shape_corner_large}}
+    }
+}
+
+// A window being screencast wears the error color, so a shared window is never a surprise.
+window-rule {
+    match is-window-cast-target=true
+
+    focus-ring {
+        active-color "{{error}}"
+        inactive-color "{{error|mix:bg_desktop:0.5}}"
+    }
+
+    shadow {
+        color "{{error|hex:55}}"
+    }
+
+    tab-indicator {
+        active-color "{{error}}"
+        inactive-color "{{error|mix:bg_desktop:0.5}}"
+    }
 }
 
 // 150 ms no-overshoot curves: crisp transitions without floaty bounce.
