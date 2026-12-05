@@ -1,2 +1,7 @@
 # rendered by theme/.local/bin/theme from the matching .tmpl; never edit
+/.config/lxqt/lxqt.conf
 /.config/lxqt/wayland/niri/visual.kdl
+/.local/share/lxqt/palettes/*
+!/.local/share/lxqt/palettes/{palette}.tmpl
+/.local/share/lxqt/themes/palette/*.qss
+/.local/share/lxqt/themes/palette/menu.svg

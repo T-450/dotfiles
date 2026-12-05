@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# lxqt-session-bridge: import niri's display into the user manager and start the session target.
-# startlxqtwayland execs niri directly, so niri-session never runs and nothing else starts
-# graphical-session.target. Spawned from lxqt-niri.kdl, which already has the variables set.
+# Import niri's display and hold graphical-session.target up.
+# startlxqtwayland execs niri, so niri.service never runs. The target refuses a
+# manual start and stops when nothing Requires it (StopWhenUnneeded=yes). The hold
+# unit is that requirement for this login. Stopping it ends the session units.
 systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE NIRI_SOCKET
-# A previous quit may have left the target active. start is then a no-op and the units
-# keep the dead WAYLAND_DISPLAY. Stop first so this login's start is the one that runs.
-systemctl --user stop graphical-session.target
-exec systemctl --user start graphical-session.target
+systemctl --user stop lxqt-graphical-session.service
+exec systemd-run --user --collect --unit=lxqt-graphical-session \
+	-p Type=oneshot -p RemainAfterExit=yes \
+	-p Requires=graphical-session.target \
+	-p After=graphical-session.target \
+	/usr/bin/true

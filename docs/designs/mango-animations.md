@@ -5,7 +5,7 @@
 
 ## Overview
 
-mango, the Wayland compositor this repo configures (mangowm 0.18.5, see [mango](../apps/mango.md)),
+mango, the Wayland compositor this design was written for (mangowm 0.18.5),
 animates every window and overlay change. The animations took 350-800 ms and opening windows grew
 past their final size before settling, so the desktop felt slow. This design makes every
 animation 150 ms long on one curve with no overshoot, changes how far fades and zooms travel, turns

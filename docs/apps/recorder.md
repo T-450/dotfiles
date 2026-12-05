@@ -2,7 +2,7 @@
 
 Screen recording with gpu-screen-recorder (ctrl+Print toggles; files go to `~/video`).
 
-`gpurecord` shows a red indicator in the bar while recording (it signals waybar, `signal 8`).
+`gpurecord` notifies while recording.
 
 ## Reference
 

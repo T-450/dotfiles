@@ -1,8 +1,6 @@
 # screenshot
 
-Screenshots: `screenshot region` (shift+Print) and `screenshot full` (Print).
-
-Copies to the clipboard and saves to `~/Pictures/Screenshots`. `slurp-pick` is slurp in the palette's colors, also used by the screen-share chooser.
+grim and slurp, plus `slurp-pick` (slurp in the palette's colors). Print is niri's own screenshot, not this script. `screenshot region` and `screenshot full` remain for a manual capture.
 
 ## Reference
 

@@ -1,16 +1,30 @@
 // Upstream LXQt niri entry (lxqt-wayland-session configurations/lxqt-niri.kdl).
-// The wallpaper spawn is not here: pcmanfm-qt owns the desktop. The greeter still uses swaybg.
+// pcmanfm-qt owns the desktop wallpaper. Do not spawn swaybg.
 // startlxqtwayland execs `niri -c` this file, not `niri --session`. Without --session,
 // niri neither imports the display nor starts graphical-session.target, and it does not
-// replace XDG_CURRENT_DESKTOP (that overwrite is only in the --session path). spawn-at-startup
-// does not wait, so the bridge is one script: import, then start the target.
+// replace XDG_CURRENT_DESKTOP (that overwrite is only in the --session path). The target
+// refuses a manual start and stops when nothing requires it. The bridge imports the
+// display and starts a remain-after-exit hold unit that requires the target.
+
+// Children of niri do not see environment.d. Same values live there for units.
+environment {
+    XCURSOR_THEME "Bibata-Modern-Classic"
+    XCURSOR_SIZE "24"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    QT_QPA_PLATFORMTHEME "lxqt"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    _JAVA_AWT_WM_NONREPARENTING "1"
+    PI_CACHE_RETENTION "long"
+}
 
 spawn-sh-at-startup "$HOME/.local/bin/lxqt-session-bridge"
-spawn-sh-at-startup "$HOME/.local/bin/wallpaper-set --apply"
 spawn-sh-at-startup "lxqt-session; $HOME/.local/bin/lxqt-session-quit"
 
 hotkey-overlay {
     skip-at-startup
+    // Exit niri is not bound: logout is lxqt-session-quit. Do not show the unbound row.
+    hide-not-bound
 }
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"

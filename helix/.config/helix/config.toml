@@ -1,5 +1,5 @@
-# helix: Alchemist theme by default (1:1 habamax/vim-alchemist port rendered from
-# theme/palettes/alchemist.toml; switch to "palette" to track `theme set`), rich visual defaults,
+# helix: theme "palette" tracks `theme set` (Alabaster is theme/palettes/alabaster.toml).
+# :theme alchemist still selects the 1:1 habamax port. Rich visual defaults,
 # Steel plugins (grove, xit, context, who, smooth-scroll, splash, microscope), and Vim/AstroNvim
 # ergonomics without clobbering upstream helix keys (except two named ones):
 # - Ctrl+C copies the selection to the system clipboard (helix's own Ctrl+C toggles comments, which
@@ -7,7 +7,7 @@
 # - $ goes to the line end, as in Vim; the command it replaces (keep selections whose shell command
 #   succeeds) moves to Alt+$.
 # Every added key and plugin command is documented in docs/apps/helix.md.
-theme = "alchemist"
+theme = "palette"
 
 [editor]
 line-number = "relative"
@@ -140,13 +140,12 @@ d = ":duplicate-line-below"
 D = ":duplicate-line-above"
 
 # Tools & terminals: xit.hx native Git UI, plus Ghostty / lazygit / scooter in helix's working
-# directory. mango starts Ghostty windows (mmsg), so they are independent windows, not children of
-# this terminal that it would swallow.
+# directory. niri starts the window, so it is not a child of this terminal.
 [keys.normal.space.t]
-t = ':sh mmsg dispatch "spawn,ghostty --working-directory=$PWD" >/dev/null'
-f = ':sh mmsg dispatch "spawn,ghostty --class=com.mitchellh.ghostty-float --working-directory=$PWD" >/dev/null'
-l = ':sh mmsg dispatch "spawn,ghostty --working-directory=$PWD -e lazygit" >/dev/null'
-s = ':sh mmsg dispatch "spawn,ghostty --class=com.mitchellh.ghostty-float --working-directory=$PWD -e scooter" >/dev/null'
+t = ':sh niri msg action spawn -- ghostty --working-directory=$PWD >/dev/null'
+f = ':sh niri msg action spawn -- ghostty --class=com.mitchellh.ghostty-float --working-directory=$PWD >/dev/null'
+l = ':sh niri msg action spawn -- ghostty --working-directory=$PWD -e lazygit >/dev/null'
+s = ':sh niri msg action spawn -- ghostty --class=com.mitchellh.ghostty-float --working-directory=$PWD -e scooter >/dev/null'
 g = ":Git"
 d = ":git-diff"
 b = ":git-branches"

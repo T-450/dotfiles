@@ -1,4 +1,0 @@
-# Screen sharing: pick the output with slurp (click a monitor).
-[screencast]
-chooser_type=simple
-chooser_cmd=~/.local/bin/slurp-pick -f %o -or

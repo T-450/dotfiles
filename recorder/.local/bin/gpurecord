@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# gpurecord [start|stop|toggle|status]: gpu-screen-recorder to ~/video (ctrl+print, bar indicator)
+# gpurecord [start|stop|toggle|status]: gpu-screen-recorder to ~/video (ctrl+print)
 set -uo pipefail
 
 self_path=$(readlink -f -- "${BASH_SOURCE[0]}")
 out_dir=${GPURECORD_DIR:-$HOME/video}
-signal_n=${GPURECORD_SIGNAL:-8}
 state_dir=${GPURECORD_STATE_DIR:-${XDG_RUNTIME_DIR:-/tmp}/gpurecord-$(id -u)}
 start_delay=${GPURECORD_START_DELAY:-0.1}
 
@@ -26,7 +25,6 @@ Usage:
 
 Environment variables:
   GPURECORD_DIR          Output directory, default ~/video
-  GPURECORD_SIGNAL       SIGRTMIN+N to poke waybar, default 8
   GPURECORD_STATE_DIR    State directory, default $XDG_RUNTIME_DIR/gpurecord-$UID
   GPURECORD_START_DELAY  Seconds to wait after the start notification before
                          launching gpu-screen-recorder, default 0.1
@@ -45,10 +43,6 @@ recorder_pid() {
 
 is_recording() {
     recorder_pid >/dev/null
-}
-
-poke_bar() {
-    pkill -"RTMIN+$signal_n" -x waybar 2>/dev/null || true
 }
 
 notify() {
@@ -80,7 +74,6 @@ cmd_status() {
 cmd_start() {
     local pid
     if pid=$(recorder_pid); then
-        poke_bar
         printf 'gpurecord: already recording (pid %s)\n' "$pid" >&2
         return 0
     fi
@@ -120,7 +113,6 @@ cmd_stop() {
     local pid
     if ! pid=$(recorder_pid); then
         rm -f "$pid_file" "$out_file"
-        poke_bar
         printf 'gpurecord: not recording\n' >&2
         return 0
     fi
@@ -133,7 +125,6 @@ cmd_stop() {
         fi
     fi
     rm -f "$pid_file" "$out_file"
-    poke_bar
 }
 
 cmd_supervise() {
@@ -150,8 +141,6 @@ cmd_supervise() {
     printf '%s\n' "$rec" > "$pid_file"
     printf '%s\n' "$out" > "$out_file"
 
-    poke_bar
-
     for ((i = 0; i < 10; i++)); do
         kill -0 "$rec" 2>/dev/null || break
         sleep 0.1
@@ -160,7 +149,6 @@ cmd_supervise() {
         wait "$rec"
         rc=$?
         rm -f "$pid_file" "$out_file"
-        poke_bar
         reason=$(tail -n 4 "$log_file" 2>/dev/null | tr '\n' ' ' |
             sed -e 's/  */ /g' -e 's/^ //' -e 's/ $//')
         [[ -n $reason ]] || reason="gpu-screen-recorder exited (rc=$rc)"
@@ -177,7 +165,6 @@ cmd_supervise() {
     wait "$rec" 2>/dev/null
 
     rm -f "$pid_file" "$out_file"
-    poke_bar
 
     body="record save in:$out"
     if ((rc != 0 && rc != 130 && !stopping)); then

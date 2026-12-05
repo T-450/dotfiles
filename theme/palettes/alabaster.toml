@@ -1,0 +1,62 @@
+# Alabaster (dark): dchinmay2/alabaster.nvim colors/alabaster.lua (background=dark) and Helix
+# wolf-alabaster-dark (helix-editor/helix#15102), with Alabaster's yellow slots replaced by
+# cool space grey (#959fa8 / #a0aab3, >= 5.9:1 on desktop surfaces and >= 6.9:1 on term_bg).
+# Nikita Prokopov's scheme: four syntax classes, everything else the editor foreground.
+
+[meta]
+name = "Alabaster"
+variant = "dark"
+source = "https://github.com/dchinmay2/alabaster.nvim"
+
+[colors]
+bg_desktop      = "#162022"  # statusline (gutter and statusline in the helix template)
+bg_surface      = "#182325"  # ColorColumn, CursorLine, Pmenu
+bg_widget       = "#1a2022"  # helix cursorline-primary (popups sit a step off the canvas)
+bg_hover        = "#293334"  # Visual
+border_hairline = "#2b3d40"  # VertSplit
+border_inactive = "#354c50"  # EndOfBuffer, PmenuSel
+fg_text         = "#cecece"  # Normal fg
+fg_editor       = "#cecece"  # Normal fg
+fg_secondary    = "#9f9f9f"  # StatusLineNC
+fg_muted        = "#8c8c8c"  # helix punctuation
+fg_bright       = "#ffffff"  # terminal_color_15
+fg_disabled     = "#5c5c5c"  # LineNr
+accent          = "#959fa8"  # cool space grey (replaces Alabaster yellow; 6.17:1 on bg_desktop, 4.82:1 on bg_hover)
+badge           = "#71ade7"  # definition blue (TabLineSel uses the terminal blue)
+selection_bg    = "#1e3a5f"  # helix selection (the #4a7ba7 primary is under 4.5:1 with fg)
+selection_fg    = "#cecece"  # Normal fg, kept on the dark blue selection
+link            = "#71ade7"  # definition
+error           = "#d2322d"  # terminal_color_1, diffdelete
+warning         = "#f4b371"  # DiagnosticWarn
+success         = "#6abf40"  # diffadd, terminal_color_2
+info            = "#71ade7"  # helix info = definition
+shadow          = "#000000"  # terminal_color_0
+
+[terminal]
+fg     = "#cecece"  # Normal fg
+bg     = "#0e1415"  # Normal bg
+cursor = "#a0aab3"  # light space grey (7.88:1 on term_bg)
+ansi = [
+	"#000000", "#d2322d", "#6abf40", "#959fa8", "#217ebc", "#9b3596", "#178f79", "#cecece",
+	"#333333", "#c33c33", "#95cb82", "#a0aab3", "#71aed7", "#cc8bc9", "#47bea9", "#ffffff",
+]
+
+[diff]
+add    = "#6abf40"  # diffadd
+remove = "#d2322d"  # diffdelete
+change = "#ec8013"  # diffchange
+
+[syntax]
+# keywords, types and identifiers stay the editor foreground: Alabaster does not color them.
+keyword    = "#cecece"  # Normal fg
+preproc    = "#cecece"  # Normal fg
+type       = "#cecece"  # helix type = fg (definitions are function)
+function   = "#71ade7"  # definition
+identifier = "#cecece"  # Normal fg
+string     = "#95cb82"  # string
+constant   = "#cc8bc9"  # constant
+number     = "#cc8bc9"  # constant
+boolean    = "#cc8bc9"  # constant
+special    = "#959fa8"  # space grey (replaces Alabaster yellow)
+operator   = "#708b8d"  # punct_fg
+comment    = "#a0aab3"  # light space grey (7.88:1 on term_bg; replaces Alabaster yellow)

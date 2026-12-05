@@ -1,0 +1,61 @@
+# Alabaster Light: dchinmay2/alabaster.nvim colors/alabaster.lua (background=light) and the light
+# half of Helix wolf-alabaster (helix-editor/helix#15102). Same four classes as the dark palette,
+# in tonsky's light hues: comments red, strings green, constants magenta, definitions blue.
+# Terminal slots are the nvim scheme's light terminal_color_* (7 and 15 are both the canvas).
+
+[meta]
+name = "Alabaster Light"
+variant = "light"
+source = "https://github.com/dchinmay2/alabaster.nvim"
+
+[colors]
+bg_desktop      = "#f7f7f7"  # Normal bg
+bg_surface      = "#e7e7e7"  # Pmenu
+bg_widget       = "#e7e7e7"  # Pmenu
+bg_hover        = "#c7c7c7"  # PmenuSel
+border_hairline = "#dddddd"  # Folded bg
+border_inactive = "#abbdc0"  # VertSplit
+fg_text         = "#000000"  # Normal fg
+fg_editor       = "#000000"  # Normal fg
+fg_secondary    = "#777777"  # punct_fg
+fg_muted        = "#7d7d7d"  # darker_fg
+fg_bright       = "#000000"  # emphasis on a light ground is the text itself
+fg_disabled     = "#7d7c7c"  # LineNr
+accent          = "#007acc"  # Cursor bg
+badge           = "#325cc0"  # definition
+selection_bg    = "#bfdbfe"  # Visual
+selection_fg    = "#000000"  # Normal fg
+link            = "#325cc0"  # definition
+error           = "#aa3731"  # terminal_color_1, comment red used as the error hue
+warning         = "#bc7500"  # DiagnosticWarn
+success         = "#448c27"  # string green
+info            = "#325cc0"  # definition
+shadow          = "#000000"  # terminal_color_0
+
+[terminal]
+fg     = "#000000"  # Normal fg
+bg     = "#f7f7f7"  # Normal bg
+cursor = "#007acc"  # Cursor bg
+ansi = [
+	"#000000", "#aa3731", "#448c27", "#cb9000", "#325cc0", "#7a3e9d", "#0083b2", "#f7f7f7",
+	"#777777", "#f05050", "#60cb00", "#ffbc5d", "#007acc", "#e64ce6", "#00aacb", "#f7f7f7",
+]
+
+[diff]
+add    = "#284918"  # diffadd
+remove = "#b40600"  # diffdelete
+change = "#ec8013"  # diffchange
+
+[syntax]
+keyword    = "#000000"  # Normal fg
+preproc    = "#000000"  # Normal fg
+type       = "#000000"  # Normal fg
+function   = "#325cc0"  # definition
+identifier = "#000000"  # Normal fg
+string     = "#448c27"  # string
+constant   = "#7a3e9d"  # constant
+number     = "#7a3e9d"  # constant
+boolean    = "#7a3e9d"  # constant
+special    = "#cb9000"  # ansi.yellow
+operator   = "#777777"  # punct_fg
+comment    = "#aa3731"  # comment

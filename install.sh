@@ -263,8 +263,8 @@ enable_units() {
 		systemctl --user try-restart "${changed[@]}" 2>/dev/null || true
 		echo "restart ${changed[*]}"
 	fi
-	# enable and start only units not enabled yet: a re-run starts nothing and doesn't bring back
-	# a bar hidden with waybar-toggle. Session units refuse to start outside a session (Requisite=).
+	# A re-run enables only units that are not enabled yet, so a stopped unit stays stopped.
+	# Session units refuse to start outside a session (Requisite=).
 	for u in "${units[@]}"; do
 		[[ $(systemctl --user is-enabled "$u" 2>/dev/null) == enabled ]] || new+=("$u")
 	done

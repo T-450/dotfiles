@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # niri-idle sleep|wake|hold-lid
-#   sleep     pause way-displays, hold a lid inhibitor while an external is connected, power monitors off
-#   wake      resume way-displays (it turns back on what should be on), else power monitors on; release the inhibitor
+#   sleep     hold a lid inhibitor while an external is connected, power monitors off
+#   wake      power monitors on and release the inhibitor
 #   hold-lid  internal: what the inhibitor runs, until no external display is connected
+# The inhibitor blocks logind's handle-lid-switch only. lxqt-powermanagement has its
+# own lid path and is not given a lid action here: a lid action would still run.
 lid_unit=niri-idle-lid.service
-displays=way-displays.service
 drm=/sys/class/drm
 internal='^(eDP|LVDS|DSI)-'
 
@@ -53,26 +54,18 @@ release_lid() {
 	return 0
 }
 
-displays_active() { systemctl --user is-active --quiet "$displays"; }
-
 cmd_sleep() {
-	# way-displays re-enables any display not in its wanted state, which would undo the sleep.
-	# Pause only after the inhibitor is held: a failed hold must not leave the daemon frozen.
+	# Powered-off displays do not count as docked, so a closed lid would suspend.
+	# A failed hold must not turn the displays off.
 	if external && ! hold_lid; then
 		note "no lid inhibitor: not powering displays off"
 		return 0
 	fi
-	displays_active && systemctl --user kill -s STOP "$displays"
 	niri msg action power-off-monitors
 }
 
 cmd_wake() {
-	if displays_active; then
-		# CONT is a no-op if sleep never stopped it. A stopped daemon turns displays back on.
-		systemctl --user kill -s CONT "$displays"
-	else
-		niri msg action power-on-monitors
-	fi
+	niri msg action power-on-monitors
 	release_lid
 }
 

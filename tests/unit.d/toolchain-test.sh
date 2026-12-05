@@ -52,7 +52,7 @@ PY
 ) || fail "config.toml, mise.lock and locks/ agree" "$out"
 pass "config.toml, mise.lock and locks/ agree"
 
-installed=$(realpath -m "$HOME/.config/mango/config.conf" 2>/dev/null || true)
+installed=$(realpath -m "$HOME/.config/lxqt/wayland/lxqt-niri.kdl" 2>/dev/null || true)
 if [[ $installed != "$ROOT"/* ]]; then skip "installed toolchain: this checkout isn't the installed one"; exit 0; fi
 require_command mise
 

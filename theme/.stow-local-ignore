@@ -4,3 +4,5 @@
 ^/[^.].*
 ^/\.gitignore
 .+\.tmpl
+__pycache__
+\.pyc$

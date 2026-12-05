@@ -1,10 +1,8 @@
 # qt
 
-Qt 6 apps (qutebrowser today): native Wayland, dark or light from the palette's variant.
+Qt 6 apps (LXQt tools, pcmanfm-qt, qutebrowser): native Wayland, styled with Fusion and the active palette through `lxqt-qtplugin`.
 
-`QT_QPA_PLATFORMTHEME=xdgdesktopportal` (in `mango/.config/mango/env.conf` and `environment.d`) makes Qt follow the settings portal's `color-scheme`, which `gtk/reload.sh` sets from the palette: the Fusion style in its dark or light palette, Qt's own grays rather than the palette's colors. Qt picks that theme by itself only inside flatpak, so the variable is needed. Apps started after `theme set` get the new variant; running ones keep theirs. Without it Qt is light on every palette. qutebrowser's pages and chrome take the palette's colors from its own `colors.py` ([qutebrowser](qutebrowser.md)).
-
-Palette colors in Qt widgets would need qt6ct (its upstream is archived and it builds against Qt's private headers) or Kvantum (hex themes that ignore the portal); neither is worth it while qutebrowser is the only Qt app.
+`QT_QPA_PLATFORMTHEME=lxqt` (in `lxqt/.config/environment.d/10-wayland.conf` and the niri `environment` block) loads `lxqt-qtplugin`, which reads `~/.config/lxqt/lxqt.conf` (`[Palette]`, `[Qt]` Fusion style, IBM Plex Sans / JetBrainsMono Nerd Font, and `Tela-mango` icons) and `~/.config/lxqt/session.conf` (`[Mouse]` `Bibata-Modern-Classic` 24 px cursor). `lxqt-qtplugin` watches `lxqt.conf` and re-applies the palette to running Qt widgets when `theme set` renders it; `gtk/reload.sh` also updates the settings portal's `color-scheme` for web views and apps that query dark/light preference. qutebrowser's pages and chrome take the palette's colors from its own `colors.py` ([qutebrowser](qutebrowser.md)).
 
 ## Reference
 

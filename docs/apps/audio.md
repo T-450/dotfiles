@@ -2,7 +2,7 @@
 
 PipeWire audio: the server, its ALSA/JACK/Pulse front ends and WirePlumber.
 
-Volume keys go through `osd-volume` ([swayosd](swayosd.md)); media keys use playerctl. `rtkit` gives PipeWire realtime scheduling (it fixes the "RTKit error" in its log). `cliamp` is a retro terminal music player.
+Volume keys call `wpctl`; media keys use playerctl. `rtkit` gives PipeWire realtime scheduling (it fixes the "RTKit error" in its log). `cliamp` is a retro terminal music player.
 
 ## Reference
 
