@@ -459,7 +459,7 @@ def _rx(sock, n):
 
 def vnc_grab(path):
     """One full frame over RFB 3.8 (no auth, raw encoding). QMP screendump has no surface under
-    egl-headless; the VNC framebuffer shows every stage (OVMF, GRUB, console, mango)."""
+    egl-headless; the VNC framebuffer shows every stage (OVMF, GRUB, console, niri)."""
     s = socket.socket(socket.AF_UNIX)
     s.settimeout(30)
     try:
@@ -972,7 +972,7 @@ def cmd_up(argv):
             install_sequence("up", run, guest, uid, "install.sh")
             # Under virtio-vga-gl (virgl), GTK 4.24 finds no EGL config and falls back to Cairo,
             # whose texture readback (gdk_texture_downloader_download_into) segfaults on virgl.
-            # Wrapping only ghostty in /usr/local/bin keeps mango and the bar on virgl while letting
+            # Wrapping only ghostty in /usr/local/bin keeps niri and the panel on virgl while letting
             # Ghostty render cleanly via llvmpipe (VM-only; never touches the host or install --check).
             guest.check(
                 "install -m 755 /dev/stdin /usr/local/bin/ghostty <<'EOF'\n"
@@ -1344,10 +1344,10 @@ def graphical_session(guest):
 
 
 def greeter_login(rt):
-    """The sysc-greet sequence confirmed live: user name, ret, the password prompt, password, ret."""
+    """The ReGreet sequence: the only user and session come preselected and Login has the focus,
+    so ret asks greetd for the password prompt (which takes the focus), then password, ret."""
     qmp = Qmp(rt / "qmp.sock")
     try:
-        type_text(qmp, USER)
         send_key(qmp, ["ret"])
         time.sleep(2)
         type_text(qmp, PASSWORD)

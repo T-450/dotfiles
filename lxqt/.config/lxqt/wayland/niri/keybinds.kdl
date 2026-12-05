@@ -1,5 +1,5 @@
 // Upstream LXQt niri binds. Substitutions are the commands this desktop already runs:
-// Ghostty, Walker, hyprlock, screenshot/gpurecord, osd-volume, osd-brightness, playerctl.
+// Ghostty, lxqt-runner, gtklock, niri's screenshot, gpurecord, wpctl, brightnessctl, playerctl.
 // Logout stays lxqt-leave. Paths under ~/.local/bin are absolute: niri's PATH has no home bin.
 // Keybindings
 binds {
@@ -13,8 +13,8 @@ binds {
     // Most actions that you can bind here can also be invoked programmatically with
     // `niri msg action do-something`.
 
-    // Mod-Shift-/, which is usually the same as Mod-?,
-    // shows a list of important hotkeys.
+    // Super+/ is the cheatsheet this desktop always used. Super+Shift+A is niri's own key.
+    Mod+Slash { show-hotkey-overlay; }
     Mod+Shift+A { show-hotkey-overlay; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
@@ -28,28 +28,28 @@ binds {
     Mod+T hotkey-overlay-title="Ghostty" { spawn-sh "ghostty"; }
     Alt+F1 hotkey-overlay-title="Open menu" { spawn-sh "lxqt-qdbus openmenu"; }
     F12 hotkey-overlay-title="Ghostty" { spawn-sh "ghostty"; }
-    Alt+Space hotkey-overlay-title="Walker" { spawn "walker"; }
+    Alt+Space hotkey-overlay-title="Runner" { spawn "lxqt-runner"; }
     Mod+P hotkey-overlay-title="Filemanager" { spawn "pcmanfm-qt"; }
     Super+Alt+L hotkey-overlay-title="Exit Options" { spawn "lxqt-leave"; }
     XF86PowerOff hotkey-overlay-title="Exit Options" { spawn "lxqt-leave"; }
     XF86Suspend { spawn-sh "lxqt-leave --suspend"; }
     XF86Sleep { spawn-sh "lxqt-leave --hibernate"; }
-    Super+Shift+Escape hotkey-overlay-title="Lock Screen" { spawn-sh "pidof -q hyprlock || hyprlock &"; }
+    Super+Shift+Escape hotkey-overlay-title="Lock Screen" { spawn "gtklock" "-d"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-volume up"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-volume down"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-volume mute"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-volume micmute"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
     XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
     XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
     XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
 
-    // Brightness. osd-brightness up/down show the OSD; bup/bdown are the bar's 1% steps.
-    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-brightness up"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "$HOME/.local/bin/osd-brightness down"; }
+    // Brightness. brightnessctl's default floor is 1, so down does not reach 0.
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightnessctl set 5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl set 5%-"; }
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
@@ -62,6 +62,7 @@ binds {
     Mod+Down  { focus-window-down; }
     Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
+    // hjkl matches the arrows: left, down, up, right.
     Mod+H     { focus-column-left; }
     Mod+J     { focus-window-down; }
     Mod+K     { focus-window-up; }
@@ -75,6 +76,11 @@ binds {
     Mod+Ctrl+J     { move-window-down; }
     Mod+Ctrl+K     { move-window-up; }
     Mod+Ctrl+L     { move-column-right; }
+    // Shift+hjkl moves, the vim pairing. Arrows keep monitor focus on Shift.
+    Mod+Shift+H    { move-column-left; }
+    Mod+Shift+J    { move-window-down; }
+    Mod+Shift+K    { move-window-up; }
+    Mod+Shift+L    { move-column-right; }
 
     // Alternative commands that move across workspaces when reaching
     // the first or last window in a column.
@@ -92,10 +98,10 @@ binds {
     Mod+Shift+Down  { focus-monitor-down; }
     Mod+Shift+Up    { focus-monitor-up; }
     Mod+Shift+Right { focus-monitor-right; }
-    Mod+Shift+H     { focus-monitor-left; }
-    Mod+Shift+J     { focus-monitor-down; }
-    Mod+Shift+K     { focus-monitor-up; }
-    Mod+Shift+L     { focus-monitor-right; }
+    Mod+Alt+H       { focus-monitor-left; }
+    Mod+Alt+J       { focus-monitor-down; }
+    Mod+Alt+K       { focus-monitor-up; }
+    Mod+Alt+L       { focus-monitor-right; }
 
     Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
     Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
@@ -238,10 +244,7 @@ binds {
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
-    // Clipboard was super+v. Mod+V is that key when Mod is Super, so floating moves to
-    // Mod+Alt+T, the old float bind.
-    Mod+V hotkey-overlay-title="Clipboard" { spawn-sh "walker -m clipboard"; }
-    Mod+Alt+T hotkey-overlay-title="Float" { toggle-window-floating; }
+    Mod+V hotkey-overlay-title="Float" { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Toggle tabbed column display mode.
@@ -257,10 +260,9 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    // grim/slurp via screenshot, not niri's screenshot action: the script copies to the
-    // clipboard and notifies. Ctrl+Print is gpurecord, same as the old mango bind.
-    Print { spawn-sh "$HOME/.local/bin/screenshot full"; }
-    Shift+Print { spawn-sh "$HOME/.local/bin/screenshot region"; }
+    // niri's own screenshot UI. Shift+Print is the focused screen. Ctrl+Print is gpurecord.
+    Print { screenshot; }
+    Shift+Print { screenshot-screen; }
     Ctrl+Print { spawn-sh "$HOME/.local/bin/gpurecord toggle"; }
 
     // Applications such as remote-desktop clients and software KVM switches may
@@ -275,8 +277,8 @@ binds {
 
     // Quit niri only after the session target stops. niri's quit action skips that,
     // and linger would keep the units on a dead display.
-    Mod+Shift+E { spawn-sh "$HOME/.local/bin/lxqt-session-quit"; }
-    Ctrl+Alt+Delete { spawn-sh "$HOME/.local/bin/lxqt-session-quit"; }
+    Mod+Shift+E hotkey-overlay-title="Quit session" { spawn-sh "$HOME/.local/bin/lxqt-session-quit"; }
+    Ctrl+Alt+Delete hotkey-overlay-title=null { spawn-sh "$HOME/.local/bin/lxqt-session-quit"; }
 
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.

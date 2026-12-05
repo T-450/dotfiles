@@ -1,7 +1,2 @@
-greetd          # login daemon: runs the locked-down mango greeter session
-jq              # greeter-panel: finds the laptop panel and the enabled external displays
-wlr-randr       # greeter-panel: lists the greeter's outputs
-luajit          # greeter-ui Lua runtime
-lua51-lgi       # greeter-ui GTK3/GtkLayerShell GObject bindings
-gtk-layer-shell # greeter-ui Wayland layer-shell overlay
-swaybg          # greeter-session.sh: static Blue Dawn eclipse backdrop
+greetd          # login daemon
+greetd-regreet  # GTK4 greeter, shown by a greeter-only niri (root/etc/greetd/niri.kdl)

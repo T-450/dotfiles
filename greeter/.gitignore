@@ -1,1 +1,4 @@
-root/etc/greetd/colors.css
+# rendered by theme/.local/bin/theme from the matching .tmpl; never edit
+/root/etc/greetd/niri.kdl
+/root/etc/greetd/regreet.toml
+/root/etc/greetd/regreet.css

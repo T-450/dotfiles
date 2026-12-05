@@ -7,7 +7,7 @@ integrating anything is faster when we use the learnings to make
 everything repeatable.
 ## What this is
 
-Personal dotfiles for an Arch Linux desktop on **mangowm** 0.18.x (Wayland) on a ThinkPad T14
+Personal dotfiles for an Arch Linux desktop on LXQt and niri (Wayland) on a ThinkPad T14
 (single panel `eDP-1`, 1920x1080, scale 1). `docs/` is the reference: read `docs/README.md` (layout,
 app index), `docs/session.md`, `docs/theming.md`, `docs/testing.md` before changing things.
 
@@ -33,10 +33,10 @@ A new need either fits one of these or extends install.sh/theme for **every** ap
   A message with no tool call in it ends your turn, and the work stops there until you are asked to continue.
   The user has seen you end turns in four ways while work they asked for was still owed, and does not want any of them. One: a long summary of what was done that closes by announcing the next step and has no tool call, so the next thing never starts. Two: an offer to carry on with something unless the user would prefer otherwise, which stops to wait for an answer the user was not going to give. Three: a list of decisions for the user when, by your own account, none of them blocks the rest of the work. Four: deciding that this is a good place to report, because the turn has been long or a milestone is done. Status notes are welcome, and so are your recommendations on open decisions, but put them in the same message as your next tool call and carry on with whatever does not depend on the user's answer. If you notice yourself inviting the user to redirect you or offering to wait, delete it and do the next thing. The stops the user does want are the ones where nothing can move without them, or where the thing blocking you is deliberately protected from you. This does not override the need for confirmation on risky or destructive actions.
 
-- Update the keybindings listing (Super + /) every time a keybinding is added or changed.
+- Update the keybindings listing (`docs/keybindings.md`) every time a keybinding is added or changed.
 - Don't write tests: the user runs the required commands and verifies. `tests/run` must still pass.
 - **Check every change in [desktop-vm](docs/apps/desktop-vm.md) before calling it done**, never in
-  the live session (no second mango, no locker such as hyprlock, no reloading the user's apps to
+  the live session (no second niri, no locker such as gtklock, no reloading the user's apps to
   test): `desktop-vm up` installs the working tree in a VM, reboots and records the boot;
   `desktop-vm check` logs in at the greeter
   and runs `tests/run` in that session (PASS/FAIL, `verdict.json`). Look at what you changed: the
@@ -64,11 +64,11 @@ A new need either fits one of these or extends install.sh/theme for **every** ap
   it, review `git diff` and keep only changes the user decided on.
 - **Session daemons are user units** with `PartOf=`/`After=`/`Requisite=graphical-session.target`
   and `WantedBy=graphical-session.target`, in the app's `.config/systemd/user/`. No `exec_once`,
-  no `dbus-update-activation-environment`. hyprlock stays guarded by `pidof -q hyprlock ||` and
+  no `dbus-update-activation-environment`. The lock is `gtklock -d` and
   swayidle keeps `KillMode=process`. Never `systemctl --user disable`/`reenable` a repo unit:
   systemd deletes a linked unit file on disable (install.sh --link restores it).
-- Env vars: `mango/.config/mango/env.conf` for mango's children, `mango/.config/environment.d/` for
-  units; a variable both need goes in both.
+- Env vars: the `environment` block in `lxqt/.config/lxqt/wayland/lxqt-niri.kdl` for niri's children,
+  `lxqt/.config/environment.d/` for units; a variable both need goes in both.
 - Git: work on a branch and merge to `main`; push to `origin` (github.com/T-450/dotfiles, public:
   never commit secrets) only when the user asks for it in the session. `upstream` is
   DreamMaoMao's repo and is never pushed to. No PRs. Never skip git hooks (`--no-verify`,
@@ -122,7 +122,7 @@ autonomously: read-only exploration, bounded fixes, additive changes, running `t
 ### Verification and recovery
 
 - No harness for a behavior: a standalone reproduction or CLI command showing before and after
-  (scratchpad, not a committed test). Config: dry-runs and validators (`mango -p`,
+  (scratchpad, not a committed test). Config: dry-runs and validators (`niri validate -c ~/.config/lxqt/wayland/lxqt-niri.kdl`,
   `ghostty +validate-config`, `theme lint`), not exit code 0 alone.
 - Never claim "passes" or "fixed" without fresh output from this turn.
 - When verification fails: stop cascading edits, find whether the cause, the change, the check or
@@ -164,7 +164,7 @@ tests/run                                   # unit tests (CI runs them too)
 theme set "$(theme current)"                # re-render + reload after editing a template
 ./install.sh --check                        # home and system files match the repo
 ./install.sh --link                         # after adding a file to an app folder
-mango -c ~/.config/mango/config.conf -p && echo ok
+niri validate -c ~/.config/lxqt/wayland/lxqt-niri.kdl && echo ok
 systemctl --user --failed; journalctl --user -b -u <unit>
 ```
 

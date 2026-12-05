@@ -2,7 +2,7 @@
 
 The template renderer: `theme` renders every app's `*.tmpl` from the active palette, runs each `render.sh`, and reloads the apps.
 
-See [Theming](../theming.md). Palettes: `palettes/*.toml` (`moonfly`, the default dark, and `solarized-light`, light), both mapped 1:1 from their official terminalcolors.com and Neovim/Vim schemes. Besides the color roles, templates can use `{{home}}` (for configs that need absolute paths, like runner-up's state dir).
+See [Theming](../theming.md). Palettes live in `palettes/*.toml`; a fresh install falls back to `gemini`. Besides the color roles, templates can use `{{home}}` (for configs that need absolute paths, like runner-up's state dir) and `{{dark}}` (`true`/`false`, for TOML and JSON).
 
 ## Reference
 

@@ -4,7 +4,7 @@
 usage: theme list | current | lint
        theme init [NAME]                 render only (no reloads); used by install.sh
        theme set NAME [--to DIR]         render + run every <app>/reload.sh (reload running apps)
-       theme pick                        walker menu of palettes -> set
+       theme pick                        fzf menu of palettes -> set
        theme import-vscode SRC SLUG      VS Code theme JSON (file or URL) -> palettes/SLUG.toml
                                          (imports refuse to replace a palette without --force)
        theme import-omarchy SRC SLUG     Omarchy colors.toml -> palette
@@ -42,7 +42,7 @@ PALETTES = REPO / "theme" / "palettes"
 CURRENT = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "theme" / "current"
 # not apps: never searched for templates or hooks
 NOT_APPS = {".git", ".github", "plans", "tests", "tools", "docs", "__pycache__"}
-DEFAULT = "moonfly"
+DEFAULT = "gemini"
 
 ROLES = [
     "bg_desktop", "bg_surface", "bg_widget", "bg_hover", "border_hairline", "border_inactive",
@@ -385,7 +385,7 @@ def load_palette(slug, path=None):
         v[f"m3_{r}"] = m[r]
 
     dark = variant == "dark"
-    # Viewport ("SGI CAD") derived roles: one shared token set across waybar and every overlay.
+    # Viewport (SGI CAD) derived roles.
     # vp_bar is near-black on dark palettes and bg_desktop on light ones; foregrounds stay AA
     # legible on bg_desktop (so on the darker bar too).
     bg, toward = v["bg_desktop"], pole(v["bg_desktop"])
@@ -426,6 +426,7 @@ def load_palette(slug, path=None):
         "slug": slug,
         "variant": variant,
         "prefer_dark": "1" if dark else "0",
+        "dark": "true" if dark else "false",   # a boolean for TOML and JSON configs
         "color_scheme": "prefer-dark" if dark else "prefer-light",
         "home": str(Path.home()),   # for configs that need absolute paths (runner-up)
     }
@@ -1074,16 +1075,38 @@ def main(argv):
         names = palette_names()
         cur = current()
         rows = [(f"● {n}" if n == cur else f"  {n}") for n in names]
+        text = "\n".join(rows)
+        if not sys.stdin.isatty():
+            # Ghostty does not pass our stdin to the child, so fzf reads a file.
+            fd, path = tempfile.mkstemp(prefix="theme-pick-")
+            os.write(fd, text.encode())
+            os.close(fd)
+            script = (
+                'choice=$(fzf --prompt="THEME> " < "$1") || { rm -f "$1"; exit 0; }; '
+                'rm -f "$1"; '
+                'choice=${choice#"${choice%%[![:space:]]*}"}; '
+                'choice=${choice#●}; '
+                'choice=${choice#"${choice%%[![:space:]]*}"}; '
+                'choice=${choice%"${choice##*[![:space:]]}"}; '
+                '[ -n "$choice" ] || exit 0; '
+                'exec theme set "$choice"'
+            )
+            try:
+                subprocess.run(["ghostty", "-e", "sh", "-c", script, "sh", path], check=False)
+            except OSError as e:
+                os.unlink(path)
+                notify("Theme picker failed", str(e), urgent=True)
+                raise
+            return 0
         try:
-            p = subprocess.run(["walker", "--dmenu", "-p", "THEME"],
-                               input="\n".join(rows), capture_output=True, text=True)
+            p = subprocess.run(["fzf", "--prompt=THEME> "], input=text, capture_output=True, text=True)
         except OSError as e:
             notify("Theme picker failed", str(e), urgent=True)
             raise
         choice = p.stdout.strip().removeprefix("● ").strip()
         if p.returncode != 0 or not choice:
             return 0
-        try:  # run from a keybinding: stderr is invisible, so report through notifications
+        try:
             return main(["set", choice])
         except (ThemeError, OSError, subprocess.CalledProcessError) as e:
             notify("Theme not changed", str(e), urgent=True)

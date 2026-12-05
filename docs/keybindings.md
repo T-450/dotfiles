@@ -2,19 +2,22 @@
 
 The user session is LXQt on niri. Binds live in `lxqt/.config/lxqt/wayland/niri/keybinds.kdl` (upstream LXQt, with this desktop's commands substituted).
 
-**Mod+Shift+A** opens niri's hotkey overlay. That is the cheatsheet. super+/ was `mango-keys` and does not survive.
+**Super+/** opens niri's hotkey overlay. That is the cheatsheet. Super+Shift+A does the same.
 
 | Key | Command |
 |---|---|
+| Super+H/J/K/L | focus left / down / up / right |
+| Super+Shift+H/J/K/L | move the column or window the same way |
+| Super+Alt+H/J/K/L | focus the monitor in that direction |
 | Super+T, F12 | Ghostty |
-| Alt+Space | Walker |
-| Super+V | Walker clipboard |
-| Super+Alt+T | float / tile the focused window |
+| Alt+Space | lxqt-runner |
+| Super+V | float / tile the focused window |
 | Super+P | pcmanfm-qt |
 | Super+Alt+L, XF86PowerOff | `lxqt-leave` |
-| Super+Shift+Escape | hyprlock, the same command swayidle runs |
-| Print / Shift+Print | `screenshot full` / `screenshot region` |
+| Super+Shift+Escape | `gtklock -d` (the palette-styled lock card), the same command swayidle runs |
+| Print | niri's screenshot UI |
+| Shift+Print | niri `screenshot-screen` |
 | Ctrl+Print | `gpurecord toggle` |
-| XF86 audio | `osd-volume` up, down, mute, micmute |
-| XF86 brightness | `osd-brightness` up / down (the OSD; `bup`/`bdown` stay the 1% steps) |
+| XF86 audio | `wpctl` volume up, down, mute, mic mute |
+| XF86 brightness | `brightnessctl` 5% up / down (floor is 1) |
 | XF86 play, next, prev | playerctl |

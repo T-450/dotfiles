@@ -27,9 +27,15 @@ window-rule {
     open-floating true
 }
 
-    // Use wallpaper set with swaybg for the overview background
+// helix space-t f/s: a Ghostty that should open floating, not tiled.
+window-rule {
+    match app-id="com.mitchellh.ghostty-float"
+    open-floating true
+}
+
+// pcmanfm-qt's desktop layer ("desktop") sits behind windows, including the overview.
 layer-rule {
-    match namespace="^wallpaper$"
+    match namespace="^(desktop|wallpaper)$"
     place-within-backdrop true
 }
 
@@ -43,10 +49,4 @@ layer-rule {
 
     // Use this instead if you want them visible on third-party screenshot tools.
     // block-out-from "screencast"
-}
-
-// enable rounded corners for all windows.
-window-rule {
-    geometry-corner-radius 8
-    clip-to-geometry true
 }

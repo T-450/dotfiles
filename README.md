@@ -1,7 +1,7 @@
-# dotfiles: Arch + mangowm (ThinkPad T14)
+# dotfiles: Arch + LXQt on niri (ThinkPad T14)
 
-An Arch Linux desktop on mangowm, themed from one switchable palette (default:
-**Moonfly**, `bluz71/vim-moonfly-colors` / terminalcolors.com). Each app has its own folder; GNU stow links them into `~/.config` and `~/.local`.
+An Arch Linux desktop on LXQt and niri, login through greetd and ReGreet, themed from one switchable palette (default:
+**Gemini**, `nchhillar2004/gemini.nvim`, in the rounded-isometric Isoform look). Each app has its own folder; GNU stow links them into `~/.config` and `~/.local`.
 
 ```bash
 git clone https://github.com/T-450/dotfiles ~/dotfiles

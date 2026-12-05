@@ -26,14 +26,13 @@ archinstall's minimal profile is enough.
 	run's full log. If a phase fails, the run stops there and names the failing command, its line
 	and a likely fix.
 
-3. Reboot. The Viewport login screen appears (`greetd`). Log in to start mango, with
-   waybar's status bar at the top and its media bar at the bottom.
+3. Reboot. ReGreet appears (`greetd`). Press Enter, type your password, and LXQt on niri starts.
 
 ## Check that it matches the repo
 
 Every later change uses these two checks, so run them once now.
 
-1. In a terminal (super+return), run:
+1. In a terminal (Super+T), run:
 
 	```bash
 	cd ~/dotfiles && ./install.sh --check
@@ -81,14 +80,10 @@ Every later change uses these two checks, so run them once now.
 	theme set solarized-light
 	```
 
-	You see `Solarized Light: rendered 34 files`. Window borders, waybar, and notifications change at
-	once. A light palette replaces the dark wallpaper image with the desktop color. Open a new terminal
-	to see its new colors.
+	You see the palette name and how many files it rendered. Window borders and GTK colors change at
+	once. Open a new terminal to see its new colors. pcmanfm-qt keeps the wallpaper you set.
 
-3. The login screen lives outside your home, so it changes only when you run
-   `./install.sh --system`, which asks for sudo. `theme set` reminds you.
-
-4. Switch back with `theme set moonfly`, or pick a palette with super+shift+t.
+3. Switch back with `theme set moonfly`, or pick a palette with `theme pick`.
 
 ## Add a program
 

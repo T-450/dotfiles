@@ -1,0 +1,63 @@
+# Gemini: nchhillar2004/gemini.nvim (colors/gemini.lua, dark), a minimal scheme after the code
+# blocks on gemini.google.com. The comment on each role is the scheme's color name and the
+# highlight group it comes from; "derived" marks a tier the scheme doesn't have (a mix of its
+# neighbours). The scheme sets no terminal colors: [terminal] takes its hues, brights are each
+# hue 25% toward white. [syntax] and [diff] are the scheme's highlight mapping.
+
+[meta]
+name = "Gemini"
+variant = "dark"
+source = "https://github.com/nchhillar2004/gemini.nvim"
+
+[colors]
+bg_desktop      = "#171717"  # bg (Normal)
+bg_surface      = "#1c1c1c"  # derived: bg halfway to cursor_line
+bg_widget       = "#202020"  # cursor_line (CursorLine)
+bg_hover        = "#282828"  # derived: cursor_line halfway to visual
+border_hairline = "#2a2a2a"  # derived: cursor_line 60% to visual
+border_inactive = "#303030"  # visual (Visual)
+fg_text         = "#e8e8e8"  # fg (Normal)
+fg_editor       = "#e8e8e8"  # fg (Normal)
+fg_secondary    = "#c4c7c5"  # operator (Operator, @punctuation)
+fg_muted        = "#808080"  # comment (Comment)
+fg_bright       = "#ffffff"  # (constant)
+fg_disabled     = "#5a5a5a"  # derived: bg 45% to comment
+accent          = "#a8c7fa"  # func (Function, NvimTreeFolderName)
+badge           = "#969dff"  # keyword (Keyword, Statement)
+selection_bg    = "#303030"  # visual (Visual)
+selection_fg    = "#e8e8e8"  # fg (Normal)
+link            = "#60a5fa"  # (DiagnosticInfo)
+error           = "#ff5a59"  # type (DiagnosticError)
+warning         = "#ffd166"  # (DiagnosticWarn)
+success         = "#60d673"  # string (String)
+info            = "#60a5fa"  # (DiagnosticInfo)
+shadow          = "#000000"  # (constant)
+
+[terminal]
+fg     = "#e8e8e8"
+bg     = "#171717"
+cursor = "#a8c7fa"
+ansi = [
+	"#303030", "#ff5a59", "#60d673", "#ffd166", "#60a5fa", "#f778ba", "#a4bab9", "#c4c7c5",
+	"#808080", "#ff8382", "#88e096", "#ffdc8c", "#88bcfb", "#f99acb", "#bbcbca", "#e8e8e8",
+]
+
+[diff]
+# DiagnosticSign* hues: the scheme has no GitSigns groups
+add    = "#60d673"  # string
+remove = "#ff5a59"  # type
+change = "#ffd166"  # DiagnosticWarn
+
+[syntax]
+keyword    = "#969dff"  # keyword: Keyword, Statement
+preproc    = "#a4bab9"  # enum: PreProc
+type       = "#ff5a59"  # type: Type
+function   = "#a8c7fa"  # func: Function
+identifier = "#e8e8e8"  # fg: Identifier
+string     = "#60d673"  # string: String
+constant   = "#969dff"  # keyword: Constant
+number     = "#f778ba"  # number: Number
+boolean    = "#ff5a59"  # type: Boolean
+special    = "#969dff"  # keyword: Special
+operator   = "#c4c7c5"  # operator: Operator
+comment    = "#808080"  # comment: Comment
