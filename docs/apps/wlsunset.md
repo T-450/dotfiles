@@ -1,8 +1,8 @@
 # wlsunset
 
-Night light: warmer colors after sunset, controlled from the bar.
+Night light unit: the bar toggle did not move, and gamma on niri is unverified (wlsunset uses a wlroots protocol, niri is smithay).
 
-The bar's moon (`nightlight status`) is on, the sun is off. Click toggles it (`nightlight toggle`: stops or starts `wlsunset.service`; off persists across logins through `~/.local/state/nightlight/off`, which the unit's `ConditionPathExists` checks). Right click opens `nightlight menu` (Walker `--dmenu`): automatic (warm after sunset), warm now (the moon turns orange), off, and the night temperature (3000-4500 K). The choice is saved in `~/.local/state/nightlight/env`, which the unit reads. wlsunset needs a day temperature above the night one, so "warm now" runs it with day one kelvin above night.
+`nightlight toggle` stops or starts `wlsunset.service` (off persists across logins through `~/.local/state/nightlight/off`, which the unit's `ConditionPathExists` checks). `nightlight menu` (Walker `--dmenu`) picks automatic (warm after sunset), warm now, off, and the night temperature (3000-4500 K). The bar click that used to run these did not move. The choice is saved in `~/.local/state/nightlight/env`, which the unit reads. wlsunset needs a day temperature above the night one, so "warm now" runs it with day one kelvin above night.
 
 ## Reference
 

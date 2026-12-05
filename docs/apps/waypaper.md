@@ -1,6 +1,6 @@
 # waypaper
 
-The wallpaper picker (super+w): a pick survives logins and `theme set`, while picking the palette's own `wallpaper.png` follows the palette.
+The wallpaper picker no longer drives the user desktop (pcmanfm-qt does), and `super+w` did not move. A pick still survives logins and `theme set`.
 
 It shows the images in `~/Pictures/Wallpapers` (put yours there), in `~/Pictures/walls` (the collection, subfolders included) and in `~/.config/swaybg`, which
 holds the palette's wallpaper. Videos don't show (waypaper lists them only for its own video

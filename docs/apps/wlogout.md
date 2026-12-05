@@ -1,6 +1,6 @@
 # wlogout
 
-The power menu (`super+esc p`, or the bar's power icon): lock, logout, suspend, hibernate, reboot, shutdown.
+Not bound in the user session (logout is `lxqt-leave`). The power menu config remains: lock, logout, suspend, hibernate, reboot, shutdown.
 
 Styled in the Viewport CAD look (`style.css`): a transparent outer layer framing a compact centered 6-cell opaque `vp_bar` strip with 1px `vp_cyan` 45% dividers, crisp `-gtk-recolor` symbolic SVGs (`icons/*-symbolic.svg`), uppercase Terminess labels with keybind hints (`LOCK [L]`…), `vp_cyan` 14% + bottom rule hover on safe actions, and `vp_crit` 16% + `vp_crit` rule + `vp_crit` text/icon on `shutdown` and `reboot`.
 

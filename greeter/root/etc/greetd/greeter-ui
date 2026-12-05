@@ -312,8 +312,8 @@ local function discover_sessions()
 		end
 	end
 	table.sort(sessions, function(a, b)
-		local am = (a.id == "mango") and 0 or 1
-		local bm = (b.id == "mango") and 0 or 1
+		local am = (a.id == "lxqt-wayland") and 0 or 1
+		local bm = (b.id == "lxqt-wayland") and 0 or 1
 		if am ~= bm then return am < bm end
 		return a.name:lower() < b.name:lower()
 	end)
@@ -387,6 +387,12 @@ end
 local hostname = get_hostname()
 local sessions = discover_sessions()
 local last_user, last_sess_id = load_state()
+-- A saved mango session is the old desktop. mango stays installed for the greeter, so
+-- remembering it would log Enter into mango and ignore the lxqt-wayland sort.
+-- Picking mango in the list still starts it once. It does not stick.
+if last_sess_id == "mango" then
+	last_sess_id = nil
+end
 local sess_idx = 1
 if last_sess_id then
 	for i, s in ipairs(sessions) do

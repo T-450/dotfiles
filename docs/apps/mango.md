@@ -1,6 +1,6 @@
 # mango
 
-The compositor (mangowm 0.18): config, keybindings, window rules, the session environment and its helper commands.
+The greeter compositor (mangowm 0.18), not the user session. Config, keybindings, window rules, the session environment file and its helper commands stay for the login screen.
 
 `config.conf` sources `colors.conf` (rendered) and `env.conf bind.conf rule.conf monitor.conf tag.conf`; `bind.conf` defines `var=` shortcuts (`$term $launcher $locker $browser`) before use. Mango re-reads its config on save (also super+esc r). Tiled windows meet edge to edge (`gap_inner_*=0` in `config.conf`), like tmux or Neovim panes; the outer gaps are 7px all round: under the status bar at the top, over the media bar at the bottom (waybar, both full width) and at the sides. There are no gap keybindings.
 
@@ -32,7 +32,6 @@ Every animation lasts 150 ms (9 frames at 60 Hz) on one curve, a quadratic ease-
 - `~/.config/mango/tag.conf`
 - `~/.config/mango/whichkey-colors.css`
 - `~/.config/mango/whichkey.css`
-- `~/.config/systemd/user/mango-whichkey.service`
 - `~/.config/user-tmpfiles.d/mango-monitor.conf`
 - `~/.local/bin/mango-keys`
 - `~/.local/bin/mango-keys-ui`
@@ -46,8 +45,6 @@ Every animation lasts 150 ms (9 frames at 60 Hz) on one curve, a quadratic ease-
 
 - `mango/.config/mango/colors.conf.tmpl` → `mango/.config/mango/colors.conf`: `bg_desktop`, `name`, `shadow`, `slug`, `vp_bar`, `vp_crit`, `vp_cyan`, `vp_dim`, `vp_signal`, `vp_text`, `vp_warn`
 - `mango/.config/mango/whichkey-colors.css.tmpl` → `mango/.config/mango/whichkey-colors.css`: `name`, `slug`, `vp_bar`, `vp_cyan`, `vp_dim`, `vp_magenta`, `vp_orange`, `vp_signal`, `vp_text`
-
-**User units** (enabled by `install.sh --units`): `mango-whichkey.service`
 
 **`reload.sh`** (run by `theme set`): reload mango so colors.conf applies and signal mango-whichkey to reload CSS. Outside a mango session (no IPC socket) there is nothing to reload.
 <!-- end generated -->

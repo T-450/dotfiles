@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# niri-idle sleep|wake|hold-lid
+#   sleep     pause way-displays, hold a lid inhibitor while an external is connected, power monitors off
+#   wake      resume way-displays (it turns back on what should be on), else power monitors on; release the inhibitor
+#   hold-lid  internal: what the inhibitor runs, until no external display is connected
+lid_unit=niri-idle-lid.service
+displays=way-displays.service
+drm=/sys/class/drm
+internal='^(eDP|LVDS|DSI)-'
+
+note() { echo "niri-idle: $*" >&2; }
+
+# A missing lid file (desktop, VM) counts as open.
+lid_open() {
+	local f
+	for f in /proc/acpi/button/lid/*/state; do
+		[[ -r $f ]] && grep -q closed "$f" && return 1
+	done
+	return 0
+}
+
+# external [enabled]: connected the way logind counts docked, every connector but the panel
+# and a VM's virtual output.
+external() {
+	local d n
+	for d in "$drm"/card*-*; do
+		n=${d##*/}
+		[[ ${n#card*-} =~ $internal|^Virtual- ]] && continue
+		[[ $(<"$d/status") == connected ]] || continue
+		[[ ${1:-} != enabled || $(<"$d/enabled") == enabled ]] && return 0
+	done 2>/dev/null
+	return 1
+}
+
+lid_held() { systemctl --user is-active --quiet "$lid_unit"; }
+
+hold_lid() {
+	lid_held && return 0
+	systemd-run --user --quiet --collect --unit="$lid_unit" \
+		-p Type=notify -p NotifyAccess=all -p TimeoutStartSec=5 -p PartOf=graphical-session.target \
+		systemd-inhibit --what=handle-lid-switch --who=niri-idle --why="Displays asleep at idle" \
+		--mode=block "$HOME/.local/bin/niri-idle" hold-lid
+}
+
+release_lid() {
+	lid_held || return 0
+	local i
+	for ((i = 0; i < 25; i++)); do
+		{ lid_open || external enabled || ! external; } && break
+		sleep 0.2
+	done
+	systemctl --user stop "$lid_unit" 2>/dev/null
+	return 0
+}
+
+displays_active() { systemctl --user is-active --quiet "$displays"; }
+
+cmd_sleep() {
+	# way-displays re-enables any display not in its wanted state, which would undo the sleep.
+	# Pause only after the inhibitor is held: a failed hold must not leave the daemon frozen.
+	if external && ! hold_lid; then
+		note "no lid inhibitor: not powering displays off"
+		return 0
+	fi
+	displays_active && systemctl --user kill -s STOP "$displays"
+	niri msg action power-off-monitors
+}
+
+cmd_wake() {
+	if displays_active; then
+		# CONT is a no-op if sleep never stopped it. A stopped daemon turns displays back on.
+		systemctl --user kill -s CONT "$displays"
+	else
+		niri msg action power-on-monitors
+	fi
+	release_lid
+}
+
+cmd_hold_lid() {
+	systemd-notify --ready
+	while external; do
+		sleep 5
+	done
+}
+
+case ${1:-} in
+sleep) cmd_sleep ;;
+wake) cmd_wake ;;
+hold-lid) cmd_hold_lid ;;
+*)
+	echo "usage: niri-idle sleep|wake|hold-lid" >&2
+	exit 2
+	;;
+esac
+exit 0

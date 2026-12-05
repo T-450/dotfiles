@@ -24,4 +24,6 @@ DISABLED:
   '!^eDP-':
     IF:
     - LID: CLOSED
-CALLBACK_CMD: ~/.local/bin/mango-monitor sync
+# No CALLBACK_CMD. That hook mirrored the panel into a mango rule file so a mango reload
+# would not light a closed lid. niri does not reload that way. Idle pauses this daemon
+# (niri-idle sleep/wake) instead of asking it to sync.

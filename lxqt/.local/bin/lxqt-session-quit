@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stop session units while niri can still be talked to, then quit niri.
+# Linger keeps the user manager up. Leaving graphical-session.target active makes the
+# next login's start a no-op, and the units keep the dead WAYLAND_DISPLAY.
+systemctl --user stop graphical-session.target
+exec niri msg action quit -s

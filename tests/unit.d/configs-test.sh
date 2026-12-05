@@ -10,10 +10,9 @@ cp -r "$ROOT" "$TEST_TMP/repo" && rm -rf "$TEST_TMP/repo/.git"
 "$TEST_TMP/repo/install.sh" --home "$HOME" >/dev/null
 cfg=$HOME/.config
 
-if command -v mango >/dev/null; then
-	out=$(mango -c "$cfg/mango/config.conf" -p 2>&1) || fail "mango config parses" "$out"
-	pass "mango -p"
-else skip "mango not installed"; fi
+[[ -f $cfg/lxqt/wayland/lxqt-niri.kdl ]] || fail "niri config is linked"
+[[ -f $cfg/lxqt/wayland/niri/visual.kdl ]] || fail "niri visual config is rendered"
+pass "niri config is linked"
 
 if command -v ghostty >/dev/null; then
 	# ghostty's own loader (config.ghostty, its colors.ghostty and tabs.css): prints each bad line.
@@ -22,15 +21,13 @@ if command -v ghostty >/dev/null; then
 	pass "ghostty config loads cleanly"
 else skip "ghostty not installed"; fi
 
-for f in "$cfg/waybar/config.jsonc" "$cfg/fastfetch/config.jsonc"; do
-	python3 - "$f" <<'PY' || fail "$f is valid JSONC"
+python3 - "$cfg/fastfetch/config.jsonc" <<'PY' || fail "fastfetch config.jsonc is valid JSONC"
 import json, re, sys
 t = open(sys.argv[1]).read()
 t = re.sub(r'^\s*//.*$', '', t, flags=re.M)  # line comments only (URLs inside strings keep their //)
 json.loads(t)
 PY
-done
-pass "waybar and fastfetch JSONC parse"
+pass "fastfetch JSONC parses"
 
 python3 -c "
 class N:

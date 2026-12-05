@@ -1,0 +1,9 @@
+# Not the lxqt group: that group pulls openbox, an X11 window manager.
+niri
+lxqt-wayland-session
+lxqt-panel
+lxqt-config
+lxqt-qtplugin
+lxqt-menu-data
+lxqt-notificationd
+pcmanfm-qt

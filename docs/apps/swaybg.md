@@ -1,6 +1,6 @@
 # swaybg
 
-The wallpaper: the last pick from waypaper (super+w), else the palette's own, Neptune in ASCII characters on dark palettes and the plain `bg_desktop` color on light ones.
+The greeter wallpaper, not the user desktop (pcmanfm-qt owns that). The last pick from waypaper (super+w), else the palette's own, Neptune in ASCII characters on dark palettes and the plain `bg_desktop` color on light ones.
 
 The image is [lyje9y on wallhaven](https://wallhaven.cc/w/lyje9y), uploaded by Jesseract. Its
 original source and license are unknown, so the repo never holds it.
@@ -8,18 +8,18 @@ original source and license are unknown, so the repo never holds it.
 `/usr/share/backgrounds/neptune-ascii.png`. `render.sh` scales it to 3840x2160, the largest output,
 as `~/.config/swaybg/wallpaper.png`.
 
-`swaybg.service` shows `~/.local/state/wallpaper/current` with `-m fill` over the palette's desktop
-color, and `theme set` restarts it. That link is the current wallpaper: `wallpaper-set FILE`
-points it at FILE and restarts swaybg ([waypaper](waypaper.md) runs it after each pick), and
-`setup.sh` points it back at `wallpaper.png` when it is missing or its file is gone. It lives in
-`~/.local/state`, outside the repo, so a pick survives logins and `theme set`.
+The user session has no `swaybg` unit. `wallpaper-set FILE` points `~/.local/state/wallpaper/current`
+at FILE and hands an image to `pcmanfm-qt --set-wallpaper` ([waypaper](waypaper.md) runs it after
+each pick). A video still goes to gslapper. The greeter starts swaybg itself. `theme set` re-applies
+the link and does not rewrite it. `setup.sh` points it back at `wallpaper.png` when it is missing
+or its file is gone. It lives in `~/.local/state`, outside the repo, so a pick survives logins and
+`theme set`.
 
 The image passes the readability checks for every dark palette: the 15% of it that shows through
 an unfocused window keeps `fg_muted` text at 4.5:1 or better. It suits none of the light palettes.
 
-The wallpaper can be a video too. `wallpaper-set FILE` takes either; `wallpaper-is image|video`
-reads the link's MIME type and is the `ExecCondition` of `swaybg.service` (an image) and
-[gslapper](gslapper.md)`.service` (a video), so exactly one of them draws the desktop. waypaper lists
+The wallpaper can be a video too. `wallpaper-set FILE` takes either. `wallpaper-is video` is the
+`ExecCondition` of [gslapper](gslapper.md). An image is pcmanfm-qt, not a swaybg unit. waypaper lists
 images only, so pick a video with `wallpaper-set` itself.
 
 The lock screen has its own image, `~/.local/state/wallpaper/lock` ([hyprlock](hyprlock.md) can't
@@ -46,15 +46,12 @@ desktop loop is a pick: `wallpaper-set /usr/share/backgrounds/cosmic-storm/cosmi
 
 **Linked into your home** (stow, `install.sh --link`):
 
-- `~/.config/systemd/user/swaybg.service`
 - `~/.local/bin/wallpaper-is`
 - `~/.local/bin/wallpaper-set`
-
-**User units** (enabled by `install.sh --units`): `swaybg.service`
 
 **`setup.sh`** (run by `install.sh --setup`): the two wallpaper links in ~/.local/state/wallpaper, pointed somewhere when they are missing or their file is gone (wallpaper-set points them at each pick): current  the desktop (swaybg.service for an image, gslapper.service for a video): the palette's own wallpaper, ~/.config/swaybg/wallpaper.png (render.sh) lock     hyprlock's image: the Blue Dawn eclipse (pkg/wallpaper-cosmic-storm), else the palette's own wallpaper
 
 **`render.sh`** (run by `theme` after rendering): the desktop wallpaper, .config/swaybg/wallpaper.png (linked into your home). Dark palettes get Neptune in ASCII (pkg/wallpaper-neptune-ascii) at 3840x2160, the largest output; the near-black image suits every dark palette as it is. Light palettes get their plain desktop color. Run by `theme` after rendering templates; remade only when its inputs changed.
 
-**`reload.sh`** (run by `theme set`): restart swaybg.service, which reads its color and wallpaper at startup. try-restart leaves a stopped unit alone.
+**`reload.sh`** (run by `theme set`): re-apply the current wallpaper after theme set. Do not rewrite the link: a pick of the rendered wallpaper.png is a symlink, and theme set replaces that file in place.
 <!-- end generated -->

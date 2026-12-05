@@ -1,6 +1,6 @@
 # waybar
 
-Two 38px bars frame the screen like an SGI CAD viewport: a status line at the top with a bottom ruler and live controls, and a media + hardware telemetry floor at the bottom with a mirrored top ruler, the axis triad, CPU/MEM and TMP/DSK CLUT flanks, cava ribbons around the player with a 1px cyan progress rail, and the CLUT key. Both use shared `vp_*` roles from `theme`, Terminess pixel type (with a 24px crisp-text `λ`), and reduced orange (reserved for armed `keymode`, held-warm `nightlight`, and the triad X axis).
+Not the user session bar (the LXQt panel is). Two 38px bars frame the screen like an SGI CAD viewport: a status line at the top with a bottom ruler and live controls, and a media + hardware telemetry floor at the bottom with a mirrored top ruler, the axis triad, CPU/MEM and TMP/DSK CLUT flanks, cava ribbons around the player with a 1px cyan progress rail, and the CLUT key. Both use shared `vp_*` roles from `theme`, Terminess pixel type (with a 24px crisp-text `λ`), and reduced orange (reserved for armed `keymode`, held-warm `nightlight`, and the triad X axis).
 
 ## Look
 
@@ -138,7 +138,6 @@ The media bar's visualizer is `waybar-ribbons` (`waybar/pkg/waybar-ribbons`), a 
 
 **Linked into your home** (stow, `install.sh --link`):
 
-- `~/.config/systemd/user/waybar.service`
 - `~/.config/waybar/colors.css`
 - `~/.config/waybar/config.jsonc`
 - `~/.config/waybar/icons/bell-off-symbolic.svg`
@@ -181,8 +180,6 @@ The media bar's visualizer is `waybar-ribbons` (`waybar/pkg/waybar-ribbons`), a 
 **Rendered from the palette** (`theme`):
 
 - `waybar/.config/waybar/colors.css.tmpl` → `waybar/.config/waybar/colors.css`: `name`, `selection_bg`, `selection_fg`, `slug`, `vp_bar`, `vp_clut0`, `vp_clut1`, `vp_clut10`, `vp_clut11`, `vp_clut12`, `vp_clut13`, `vp_clut14`, `vp_clut15`, `vp_clut2`, `vp_clut3`, `vp_clut4`, `vp_clut5`, `vp_clut6`, `vp_clut7`, `vp_clut8`, `vp_clut9`, `vp_crit`, `vp_cyan`, `vp_dim`, `vp_green`, `vp_grid`, `vp_magenta`, `vp_orange`, `vp_signal`, `vp_text`, `vp_warn`
-
-**User units** (enabled by `install.sh --units`): `waybar.service`
 
 **`reload.sh`** (run by `theme set`): reload waybar's config and CSS (colors.css changed) in place. A stopped bar (hidden with waybar-toggle) stays stopped.
 <!-- end generated -->

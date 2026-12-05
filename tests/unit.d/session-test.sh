@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # a live session: every repo unit is active (or switched off by its ConditionPathExists=! flag),
-# the bar is up, the theme reloads cleanly.
+# the theme reloads cleanly.
 set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../lib.sh"
 require_session
@@ -25,5 +25,3 @@ for f in "$ROOT"/*/.config/systemd/user/*.service; do
 	((off)) || fail "$u is active"
 done
 pass "every session unit is active"
-pidof -q waybar || fail "waybar runs"
-pass "waybar runs"

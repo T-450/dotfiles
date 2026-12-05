@@ -5,13 +5,10 @@ After=graphical-session.target
 Requisite=graphical-session.target
 
 [Service]
+# niri implements wlr-output-management, so this daemon is the layout (scale, order, lid),
+# not a mango client. The old ExecStopPost called mango-monitor to empty a mango rule file.
+# niri does not keep that file, and a stop hook that writes it would talk to the wrong compositor.
 ExecStart=/usr/bin/way-displays
-# Empty, not removed: mango watches the file. A stale disable rule would start mango with no output.
-# `mango-monitor stop-hook` empties it when the session ends, or when the lid rule no longer holds
-# (a manual stop, the start limit: nothing would turn the panel back on). It keeps it while the lid
-# is closed over an external display, so a restart (install.sh, Restart=) does not light the panel
-# behind the lid until way-displays is back. The "-" keeps a failing hook from failing the unit.
-ExecStopPost=-%h/.local/bin/mango-monitor stop-hook
 Restart=on-failure
 RestartSec=1
 

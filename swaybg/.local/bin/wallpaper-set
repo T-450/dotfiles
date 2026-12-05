@@ -1,20 +1,36 @@
 #!/usr/bin/env bash
-# wallpaper-set FILE | wallpaper-set --lock FILE: make FILE the wallpaper, or the lock screen's
-# image, now and at every login.
-#   FILE         points ~/.local/state/wallpaper/current at FILE, an image or a video, and restarts
-#                swaybg.service and gslapper.service: swaybg shows an image, gslapper plays a video
-#                (wallpaper-is decides which one starts). waypaper runs it after each pick (its
-#                post_command, set by waypaper/setup.sh); waypaper lists images only, so pick a
-#                video here.
+# wallpaper-set FILE | wallpaper-set --lock FILE | wallpaper-set --apply
+# Make FILE the wallpaper, or the lock screen's image, now and at every login.
+# --apply shows the current link again (theme set). It does not rewrite the link.
+#   FILE         points ~/.local/state/wallpaper/current at FILE, an image or a video.
+#                An image is handed to pcmanfm-qt (the user desktop). A video is gslapper.
+#                The greeter still uses swaybg itself. waypaper runs this after each pick
+#                (its post_command, set by waypaper/setup.sh); waypaper lists images only,
+#                so pick a video here.
 #   --lock FILE  points ~/.local/state/wallpaper/lock, the image hyprlock shows, at FILE (an image:
 #                hyprlock can't play video); the next lock shows it.
 set -euo pipefail
 lock=false
+apply=false
 [[ ${1:-} == --lock ]] && lock=true && shift
-file=${1:-}
-[[ -f $file ]] || { echo "usage: wallpaper-set [--lock] FILE ('$file' is not a file; the wallpaper stays)" >&2; exit 1; }
+[[ ${1:-} == --apply ]] && apply=true && shift
 state=$HOME/.local/state/wallpaper
 mkdir -p "$state"
+show() {
+	# The user session has no swaybg unit. pcmanfm-qt owns an image; gslapper a video.
+	local shown
+	shown=$(realpath -e -- "$state/current" 2>/dev/null) || return 0
+	if [[ $(file -bL --mime-type -- "$shown") == image/* ]] && command -v pcmanfm-qt >/dev/null; then
+		pcmanfm-qt --set-wallpaper="$shown" --wallpaper-mode=stretch || true
+	fi
+	systemctl --user restart gslapper.service || true
+}
+if $apply; then
+	show
+	exit 0
+fi
+file=${1:-}
+[[ -f $file ]] || { echo "usage: wallpaper-set [--lock] FILE ('$file' is not a file; the wallpaper stays)" >&2; exit 1; }
 if $lock; then
 	[[ $(file -bL --mime-type -- "$file") == image/* ]] || { echo "wallpaper-set --lock: '$file' is not an image (hyprlock shows images only)" >&2; exit 1; }
 	ln -sfn -- "$(realpath -s -- "$file")" "$state/lock"
@@ -23,4 +39,4 @@ fi
 # -s keeps a link's own path: a pick of ~/.config/swaybg/wallpaper.png then follows `theme set`,
 # which renders a new file there
 ln -sfn -- "$(realpath -s -- "$file")" "$state/current"
-systemctl --user restart swaybg.service gslapper.service
+show

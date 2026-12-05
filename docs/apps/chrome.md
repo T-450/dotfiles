@@ -1,6 +1,6 @@
 # chrome
 
-Google Chrome stable, tuned for speed on this T14 and with ads blocked by uBlock Origin Lite. It is the default browser (super+b, web links and HTML files: `chrome/setup.sh`).
+Google Chrome stable, tuned for speed on this T14 and with ads blocked by uBlock Origin Lite. It is the default browser (web links and HTML files: `chrome/setup.sh`). `super+b` did not move.
 
 - **Flags** (`~/.config/chrome-flags.conf`, read by the AUR launcher): native Wayland
   (`--ozone-platform-hint=auto`) and VA-API video decode/encode on the Intel GPU

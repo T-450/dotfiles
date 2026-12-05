@@ -1,6 +1,6 @@
 # hyprlock
 
-The lock screen (`super+esc l`, the power menu, and after 5 min idle).
+The lock screen (`Super+Shift+Escape`, and after 5 min idle).
 
 hyprlock keeps the lock image (`~/.local/state/wallpaper/lock`, dimmed and crisp with no blur) framed by 38px top and bottom Viewport status bars (matching waybar's `24px` `λ`, hostname, `[LOCKED]` orange chip, centered clock, battery/session readout, and hairline cyan rules) and a centered `460×290` opaque `0px` `vp_bar` CAD authentication console: `1px` `vp_cyan` 45% frame, header and footer hairlines, integer-scaled `48px` bold Terminess clock, uppercase `vp_cyan` date readout, and a square `0px` password field with a `2px` `vp_signal` left focus rail (`vp_warn` Caps Lock, `vp_crit` auth failure). Fades last 150 ms on mango's quadratic ease-out curve.
 

@@ -5,7 +5,7 @@
 #   fail DESC [DETAIL] DETAIL + `not ok - DESC` on stderr, then the file exits: later checks
 #                      would only report against state the failure already broke
 #   require_command C  fail the file when a tool is missing
-#   require_session    skip the file (exit 0) unless a live mango session answers
+#   require_session    skip the file (exit 0) unless a live niri session answers
 #   scratch_home       export HOME=<fresh dir>; XDG_* are unset so nothing reaches the real home
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
 	echo "source tests/lib.sh from a test; don't run it" >&2
@@ -25,9 +25,9 @@ fail() {
 }
 require_command() { command -v "$1" >/dev/null || fail "needs $1" "install it: $1 is missing"; }
 require_session() {
-	# WAYLAND_DISPLAY alone only proves the variable was inherited: ask mango itself
-	if [[ -z ${MANGO_INSTANCE_SIGNATURE:-} ]] || ! timeout 3 mmsg get all-monitors >/dev/null 2>&1; then
-		skip "${1:-needs a live mango session}"
+	# WAYLAND_DISPLAY alone only proves the variable was inherited: ask niri itself
+	if [[ -z ${NIRI_SOCKET:-} ]] || ! timeout 3 niri msg version >/dev/null 2>&1; then
+		skip "${1:-needs a live niri session}"
 		exit 0
 	fi
 }

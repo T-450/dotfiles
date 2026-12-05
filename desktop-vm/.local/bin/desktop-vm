@@ -1276,10 +1276,10 @@ def cmd_down(argv):
 
 # ---------------------------------------------------------------- check
 
-# the session environment the tests need, as tests.yml's job has it (mango's WAYLAND_DISPLAY and
-# MANGO_INSTANCE_SIGNATURE live in the user manager, not in a runuser shell)
+# the session environment the tests need (niri's WAYLAND_DISPLAY and NIRI_SOCKET live in the
+# user manager, not in a runuser shell)
 TESTS_CMD = """set -a
-eval "$(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|MANGO_INSTANCE_SIGNATURE|DISPLAY|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP|XDG_SESSION_DESKTOP)=')"
+eval "$(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|NIRI_SOCKET|DISPLAY|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP|XDG_SESSION_DESKTOP)=')"
 set +a
 cd ~/dotfiles && CI=1 MISE_AUTO_INSTALL=0 MISE_EXEC_AUTO_INSTALL=0 mise -C / exec -- "$PWD/tests/run"
 """

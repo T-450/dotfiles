@@ -1,0 +1,22 @@
+// Upstream LXQt niri entry (lxqt-wayland-session configurations/lxqt-niri.kdl).
+// The wallpaper spawn is not here: pcmanfm-qt owns the desktop. The greeter still uses swaybg.
+// startlxqtwayland execs `niri -c` this file, not `niri --session`. Without --session,
+// niri neither imports the display nor starts graphical-session.target, and it does not
+// replace XDG_CURRENT_DESKTOP (that overwrite is only in the --session path). spawn-at-startup
+// does not wait, so the bridge is one script: import, then start the target.
+
+spawn-sh-at-startup "$HOME/.local/bin/lxqt-session-bridge"
+spawn-sh-at-startup "$HOME/.local/bin/wallpaper-set --apply"
+spawn-sh-at-startup "lxqt-session; $HOME/.local/bin/lxqt-session-quit"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+include "niri/input.kdl"
+include "niri/outputs.kdl"
+include "niri/visual.kdl"
+include "niri/window-rules.kdl"
+include "niri/keybinds.kdl"
