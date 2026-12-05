@@ -1,7 +1,7 @@
-# dotfiles: Arch + mangowm on a ThinkPad T14
+# dotfiles: Arch + LXQt on niri (ThinkPad T14)
 
-An Arch Linux desktop on [mangowm](https://github.com/mangowm/mango) (a wlroots compositor), themed
-from one switchable palette (default: **Moonfly**, `bluz71/vim-moonfly-colors` / terminalcolors.com; companion light palette **Solarized Light**). Every app has its own folder in this
+An Arch Linux desktop on LXQt and [niri](https://github.com/YaLTeR/niri), login through greetd and ReGreet, themed
+from one switchable palette (default: **Gemini**, `nchhillar2004/gemini.nvim`, in the Isoform look: rounded isometric shapes, see [Theming](theming.md#isoform); companion light palette **Solarized Light**). Every app has its own folder in this
 repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your home.
 
 - [Get started](onboarding.md): install, check, change the colors, and add a program, step by step
@@ -12,7 +12,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 - [Keybindings](keybindings.md)
 - [Testing and CI](testing.md): `tests/run`, the clean-install VM on runner-up
 - [Installed versions](reference/installed.md) on the reference machine
-- [Designs](designs/): design records for larger changes (mango animations)
+- [Designs](designs/): design records for larger changes
 
 ## Apps
 
@@ -26,57 +26,44 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [chrome](apps/chrome.md) | Google Chrome stable, tuned for speed on this T14 and with ads blocked by uBlock Origin Lite | google-chrome |
 | [clang](apps/clang.md) | C and C++ from Arch: the clang compiler with clangd, clang-format and clang-tidy, the lldb debugger, the mold linker, and meson | clang, lldb, mold, meson |
 | [claude](apps/claude.md) | Claude Code: its settings and a custom theme rendered from the palette | claude-code, claude-desktop |
-| [clipboard](apps/clipboard.md) | Wayland clipboard utilities (`wl-clipboard`) and persistence after the source app quits (`wl-clip-persist`) | wl-clipboard, wl-clip-persist |
+| [clipboard](apps/clipboard.md) | Wayland clipboard utilities (`wl-clipboard`): `wl-copy` and `wl-paste` | wl-clipboard |
 | [desktop-vm](apps/desktop-vm.md) | A hand-run QEMU/KVM VM that boots this repo's desktop from the working tree and shows what CI cannot: the boot, the greeter and the session on a screen, without touching your live session | edk2-ovmf, qemu-hw-display-virtio-gpu-gl, qemu-hw-display-virtio-vga-gl, qemu-ui-egl-headless, tigervnc |
 | [fastfetch](apps/fastfetch.md) | System summary in three labelled groups beside a λ drawn in the palette's colors, shown by Ghostty through the kitty graphics protocol | fastfetch |
 | [firefox](apps/firefox.md) | Firefox with palette-colored browser chrome; Chrome is the default browser | firefox |
-| [fonts](apps/fonts.md) | Fonts: IBM Plex Sans for the UI (IBM's face for technical, instrument-like interfaces; its Light cut is the thin sans for annotations), Lilex Nerd Font for the terminal (a coding face with ligatures), JetBrains Mono Nerd Font for the lock screen and notifications, Terminess Nerd Font for the bars (a pixel face, after CAD workstations), Noto for coverage and emoji | ttf-jetbrains-mono-nerd, ttf-lilex-nerd, noto-fonts, noto-fonts-cjk, noto-fonts-emoji, ttf-dejavu, ttf-ibm-plex, ttf-ibmplex-mono-nerd, ttf-liberation, ttf-nerd-fonts-symbols, ttf-nerd-fonts-symbols-mono, ttf-terminus-nerd |
+| [fonts](apps/fonts.md) | Fonts: Inter for the UI (LXQt, GTK, greeter and lock: a neutral, rounded-feeling grotesque for the Isoform look), IBM Plex Sans (still used by qutebrowser and mpv), Lilex Nerd Font for the terminal (a coding face with ligatures), JetBrains Mono Nerd Font, Terminess Nerd Font (a pixel face), Noto for coverage and emoji | ttf-jetbrains-mono-nerd, ttf-lilex-nerd, noto-fonts, noto-fonts-cjk, noto-fonts-emoji, ttf-dejavu, inter-font, ttf-ibm-plex, ttf-ibmplex-mono-nerd, ttf-liberation, ttf-nerd-fonts-symbols, ttf-nerd-fonts-symbols-mono, ttf-terminus-nerd |
 | [ghostty](apps/ghostty.md) | The terminal (`Super+T` and `F12`) | ghostty, xdg-terminal-exec |
 | [git](apps/git.md) | git, with the GitHub CLI as the credential helper for GitHub over HTTPS and delta for diffs | git, github-cli, git-delta |
-| [greeter](apps/greeter.md) | The login screen: `greetd` running a native Viewport (SGI CAD) GTK3 layer-shell greeter (`/etc/greetd/greeter-ui`, LuaJIT + `lua51-lgi` + `gtk-layer-shell` + `Gio.UnixSocketAddress`) inside a locked-down mango session | greetd, jq, wlr-randr, luajit, lua51-lgi, gtk-layer-shell, swaybg |
+| [greeter](apps/greeter.md) | The login screen: `greetd` running ReGreet (GTK 4) in a greeter-only niri | greetd, greetd-regreet |
 | [grok](apps/grok.md) | Grok CLI: xAI's Grok coding agent in the terminal (`grok`) | grok-build |
 | [grub](apps/grub.md) | The boot menu: GRUB with a ThinkPad-style theme, dark, at full-HD scale | - |
-| [gslapper](apps/gslapper.md) | Video wallpapers for the desktop, when the current wallpaper is a video | gslapper, gst-plugin-va |
-| [gtk](apps/gtk.md) | GTK 3 and 4 apps: Adwaita with the Tela-mango icons, dark or light from the palette's variant, with palette colors through `gtk.css` | gtk3, gtk4 |
-| [helix](apps/helix.md) | Helix, a modal editor set up for every language in the toolchain (including C/C++, Rust, C#, Angular/TypeScript/HTML/CSS/SCSS, Markdown, TOML and Scheme), with the Steel plugin system enabled (`grove.hx`, `xit.hx`, `context.hx`, `who.hx`, `smooth-scroll.hx`, `splash.hx`, `microscope.hx`), custom Steel QOL commands, standalone `scooter` find-and-replace, rich IDE visual defaults, Vim and AstroNvim keys added where helix binds nothing (two named exceptions), and a 1:1 Alchemist default theme alongside per-palette and live-tracking `palette` themes | steel-bin, jdtls, jre-openjdk |
-| [hyprlock](apps/hyprlock.md) | The lock screen (`Super+Shift+Escape`, and after 5 min idle) | hyprlock |
-| [icons](apps/icons.md) | Tela-mango: the Tela icon theme in the palette's accent, for GTK, Qt (through the settings portal) and Walker | - |
+| [gtk](apps/gtk.md) | GTK 3 and 4 apps: Adwaita with the Tela-mango icons, dark or light from the palette's variant, with palette colors and Isoform radii (`theme/tokens.toml`) through `gtk.css`, rendered from `gtk.css.tmpl` | gtk3, gtk4 |
+| [helix](apps/helix.md) | Helix, a modal editor set up for every language in the toolchain (including C/C++, Rust, C#, Angular/TypeScript/HTML/CSS/SCSS, Markdown, TOML and Scheme), with the Steel plugin system enabled (`grove.hx`, `xit.hx`, `context.hx`, `who.hx`, `smooth-scroll.hx`, `splash.hx`, `microscope.hx`), custom Steel QOL commands, standalone `scooter` find-and-replace, rich IDE visual defaults, Vim and AstroNvim keys added where helix binds nothing (two named exceptions), and the active palette's theme (`theme = "palette"`), with a per-palette theme still selectable (`:theme alchemist` and the rest) | steel-bin, jdtls, jre-openjdk |
+| [icons](apps/icons.md) | Tela-mango (the round Tela circle icon theme in the palette's accent) and `Bibata-Modern-Classic` cursors (`bibata-cursor-theme-bin`, AUR) for niri, Qt and GTK | tela-circle-icon-theme-standard, bibata-cursor-theme-bin |
 | [imv](apps/imv.md) | imv, the image viewer: just the image on the desktop color, in the palette's colors | imv |
 | [lazygit](apps/lazygit.md) | lazygit, a terminal UI for git (stage hunks, review diffs, rebase, commit), in the palette's colors with delta for diffs | lazygit |
 | [llama-cpp](apps/llama-cpp.md) | Local LLM inference via `llama-cli` (and `llama-server`, `llama-bench`) and `ollama` with Vulkan offload on the ThinkPad T14's Intel UHD 620 (`ggml-vulkan` + `vulkan-intel`) | llama-cpp, ggml-vulkan, ollama, python-huggingface-hub |
-| [lxqt](apps/lxqt.md) | The user session: LXQt on niri | niri, lxqt-wayland-session, lxqt-panel, lxqt-config, lxqt-qtplugin, lxqt-menu-data, lxqt-notificationd, pcmanfm-qt |
-| [mango](apps/mango.md) | The greeter compositor (mangowm 0.18), not the user session | mangowm, wlr-randr, wev, xorg-xrdb, luajit, lua51-lgi, gtk-layer-shell |
+| [lxqt](apps/lxqt.md) | The user session: LXQt on niri | niri, xwayland-satellite, lxqt-wayland-session, lxqt-panel, lxqt-runner, lxqt-config, lxqt-qtplugin, lxqt-menu-data, lxqt-notificationd, lxqt-policykit, lxqt-powermanagement, pcmanfm-qt |
 | [mise](apps/mise.md) | Language toolchains, build systems and editor tooling, pinned by a committed lockfile | mise |
 | [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor GTK apps open text files with | mousepad, gspell |
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
 | [pi](apps/pi.md) | Pi, the coding agent (`pi`), with the LazyPi extension catalog and a theme for every palette | pi-coding-agent-bin, ripgrep, python-pillow, ffmpeg |
 | [plymouth](apps/plymouth.md) | The boot and shutdown splash: Plymouth with the `i_use_arch_btw` theme (AUR) | plymouth, plymouth-i_use_arch_btw-git |
 | [podman](apps/podman.md) | Containers without a root daemon: rootless Podman behind the `docker` command (podman-docker), `docker compose` through podman-compose, and a Docker-compatible API socket for testcontainers and devcontainers | podman, podman-docker, podman-compose, podman-desktop |
-| [polkit](apps/polkit.md) | The polkit authentication agent (polkit-gnome), for apps that ask for admin rights | polkit-gnome |
-| [portals](apps/portals.md) | XDG desktop portals: wlr for screenshots and screen sharing, GTK for file pickers and settings, gnome-keyring for secrets | xdg-desktop-portal, xdg-desktop-portal-gtk, xdg-desktop-portal-wlr, gnome-keyring |
-| [qt](apps/qt.md) | Qt 6 apps (qutebrowser today): native Wayland, dark or light from the palette's variant | qt6-base, qt6-wayland, qt6-svg |
+| [portals](apps/portals.md) | XDG desktop portals: gnome for screencast and portal screenshots, GTK for file choosers, gnome-keyring for secrets | xdg-desktop-portal, xdg-desktop-portal-gnome, xdg-desktop-portal-gtk, gnome-keyring |
+| [qt](apps/qt.md) | Qt 6 apps (LXQt tools, pcmanfm-qt, qutebrowser): native Wayland, styled with Fusion and the active palette through `lxqt-qtplugin` | qt6-base, qt6-wayland, qt6-svg |
 | [qutebrowser](apps/qutebrowser.md) | qutebrowser, a keyboard-driven browser, in palette colors | qutebrowser |
 | [recorder](apps/recorder.md) | Screen recording with gpu-screen-recorder (ctrl+Print toggles; files go to `~/video`) | gpu-screen-recorder |
 | [runner-up](apps/runner-up.md) | CI on this machine: [runner-up](https://github.com/kunchenguid/runner-up) runs this repo's GitHub Actions jobs, each in a fresh Arch Linux KVM VM | github-cli, qemu-base |
 | [sbx](apps/sbx.md) | Docker Sandboxes (`sbx`): runs a coding agent (Claude Code, Codex, OpenCode, ...) in its own microVM with your project mounted, so an agent running without approval prompts can't reach the rest of the machine | - |
-| [screenshot](apps/screenshot.md) | Screenshots: `screenshot region` (shift+Print) and `screenshot full` (Print) | grim, slurp, wl-clipboard |
-| [swaybg](apps/swaybg.md) | The greeter wallpaper, not the user desktop (pcmanfm-qt owns that) | swaybg, imagemagick |
-| [swayidle](apps/swayidle.md) | Idle handling: dim, lock, displays off | swayidle, dimland-git |
-| [swaync](apps/swaync.md) | Not the user session notification daemon (lxqt-notificationd is) | swaync |
-| [swayosd](apps/swayosd.md) | On-screen display for volume and brightness, and the commands the keys run | swayosd, brightnessctl |
+| [screenshot](apps/screenshot.md) | grim and slurp, plus `slurp-pick` (slurp in the palette's colors) | grim, slurp, wl-clipboard |
+| [swayidle](apps/swayidle.md) | Idle handling: lock, then displays off | swayidle, gtklock, gtklock-userinfo-module, gtklock-powerbar-module |
 | [tealdeer](apps/tealdeer.md) | tealdeer: `tldr` pages, short examples for command-line tools | tealdeer |
 | [theme](apps/theme.md) | The template renderer: `theme` renders every app's `*.tmpl` from the active palette, runs each `render.sh`, and reloads the apps | python, jq |
-| [thinkpad](apps/thinkpad.md) | ThinkPad T14 hardware: microcode, audio DSP firmware, Intel video drivers, fingerprint reader, firmware updates and TLP power management | intel-ucode, sof-firmware, intel-media-driver, vulkan-intel, fprintd, fwupd, bolt, tlp, powertop, smartmontools, nvme-cli |
-| [thunar](apps/thunar.md) | Thunar, the file-manager daemon (the session file manager is pcmanfm-qt, `Super+P`), with thumbnails, archives, network places and automounting | thunar, thunar-archive-plugin, thunar-media-tags-plugin, thunar-volman, tumbler, ffmpegthumbnailer, poppler-glib, libgsf, libgepub, libopenraw, libheif, gvfs, gvfs-mtp, gvfs-gphoto2, gvfs-afc, gvfs-smb, gvfs-nfs, udisks2, xarchiver, 7zip, unrar |
+| [thinkpad](apps/thinkpad.md) | ThinkPad T14 hardware: microcode, audio DSP firmware, Intel video drivers, fingerprint reader, firmware updates and TLP power management | intel-ucode, sof-firmware, intel-media-driver, vulkan-intel, fprintd, fwupd, bolt, tlp, powertop, smartmontools, nvme-cli, brightnessctl |
+| [thunar](apps/thunar.md) | Thunar, a file manager with thumbnails, archives, network places and automounting | thunar, thunar-archive-plugin, thunar-media-tags-plugin, thunar-volman, tumbler, ffmpegthumbnailer, poppler-glib, libgsf, libgepub, libopenraw, libheif, gvfs, gvfs-mtp, gvfs-gphoto2, gvfs-afc, gvfs-smb, gvfs-nfs, udisks2, xarchiver, 7zip, unrar |
 | [vim](apps/vim.md) | Vim, the fallback editor for quick edits and jumping between a project's files, in the active palette's colors, formatting and linting with mise's tools (helix is the full editor; no LSP or tree-sitter here) | vim, yamllint |
-| [vscodium](apps/vscodium.md) | VSCodium: VS Code without Microsoft branding or telemetry (`codium`), with a 1:1 port of the [habamax/vim-alchemist](https://github.com/habamax/vim-alchemist) colorscheme rendered from `theme/palettes/alchemist.toml` | vscodium-bin |
-| [walker](apps/walker.md) | The launcher (`Alt+Space`), clipboard history (`Super+V`) and dmenu picker (`theme pick`, `nightlight menu`), powered by Walker (GTK4) and Elephant's minimal provider set (`desktopapplications`, `runner`, `clipboard`, `menus`) | walker-bin, elephant-bin, elephant-desktopapplications-bin, elephant-runner-bin, elephant-clipboard-bin, elephant-menus-bin |
-| [way-displays](apps/way-displays.md) | Display manager: each display gets its native resolution at its highest refresh and a scale from its pixel density, the laptop panel sits rightmost with bottom edges aligned, the LG UltraFine is pinned to scale 1.25, and the panel turns off while the lid is closed with an external display connected | way-displays |
-| [waybar](apps/waybar.md) | Not the user session bar (the LXQt panel is) | waybar, pamixer, cava |
 | [waydroid](apps/waydroid.md) | Android container on Wayland (`waydroid`), with host clipboard sharing (`python-pyclip`) and Intel ARM translation (`waydroid-script-git` / `libhoudini`) | waydroid, python-pyclip, waydroid-script-git |
-| [waypaper](apps/waypaper.md) | The wallpaper picker no longer drives the user desktop (pcmanfm-qt does), and `super+w` did not move | waypaper |
-| [wlogout](apps/wlogout.md) | Not bound in the user session (logout is `lxqt-leave`) | wlogout |
-| [wlsunset](apps/wlsunset.md) | Night light unit: the bar toggle did not move, and gamma on niri is unverified (wlsunset uses a wlroots protocol, niri is smithay) | wlsunset |
+| [waypaper](apps/waypaper.md) | The wallpaper picker | waypaper, librsvg |
 | [zsh](apps/zsh.md) | The shell: zsh with oh-my-zsh (cdimascio's lambda prompt; git, mise, node and docker plugins), fzf completion, autosuggestions, syntax highlighting and zoxide | zsh, oh-my-zsh-git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, fzf, fzf-tab, zoxide, eza, bat, fd, ripgrep |
 <!-- end generated -->
 

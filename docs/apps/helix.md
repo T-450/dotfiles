@@ -1,6 +1,6 @@
 # helix
 
-Helix, a modal editor set up for every language in the toolchain (including C/C++, Rust, C#, Angular/TypeScript/HTML/CSS/SCSS, Markdown, TOML and Scheme), with the Steel plugin system enabled (`grove.hx`, `xit.hx`, `context.hx`, `who.hx`, `smooth-scroll.hx`, `splash.hx`, `microscope.hx`), custom Steel QOL commands, standalone `scooter` find-and-replace, rich IDE visual defaults, Vim and AstroNvim keys added where helix binds nothing (two named exceptions), and a 1:1 Alchemist default theme alongside per-palette and live-tracking `palette` themes.
+Helix, a modal editor set up for every language in the toolchain (including C/C++, Rust, C#, Angular/TypeScript/HTML/CSS/SCSS, Markdown, TOML and Scheme), with the Steel plugin system enabled (`grove.hx`, `xit.hx`, `context.hx`, `who.hx`, `smooth-scroll.hx`, `splash.hx`, `microscope.hx`), custom Steel QOL commands, standalone `scooter` find-and-replace, rich IDE visual defaults, Vim and AstroNvim keys added where helix binds nothing (two named exceptions), and the active palette's theme (`theme = "palette"`), with a per-palette theme still selectable (`:theme alchemist` and the rest).
 
 Helix here is [mattwparas's `steel-event-system` branch](https://github.com/mattwparas/helix/tree/steel-event-system): upstream helix master with the embedded Steel Scheme plugin/event system (PR [#8675](https://github.com/helix-editor/helix/pull/8675)). Neither Arch nor the AUR ships a pinned `/usr/bin/helix` package for it (AUR's `helix-steel-git` tracks unpinned HEAD and installs `/usr/bin/hx`), so `pkg/helix-steel/PKGBUILD` builds a pinned `steel-event-system` commit (`8c381ba378`, `pkgver` 20261120.g8c381ba378) from source with `--features steel,git`, the way Arch builds helix: the commit's tarball checked by SHA-256, cargo with the locked dependencies, and helix's build script, which fetches each tree-sitter grammar at the git revision `languages.toml` pins and compiles it. The build takes about 8 minutes on this laptop; makepkg installs `cargo` and `git` for it and removes what it installed afterwards. It installs in Arch's own layout: `/usr/lib/helix-steel/hx` beside `runtime/`, `/usr/bin/helix` a link, the desktop file and completions renamed `hx` to `helix`. It replaces Arch's `helix` (`provides`/`conflicts`). Its version is the PKGBUILD's `pkgver` (`docs/reference/installed.md` lists only `packages` entries). To move to another commit, change `_commit`, `pkgver` (`YYYYMMDD.g<short>`) and the tarball's `sha256sums` together, then check `helix --health` and `config.toml`.
 
@@ -38,7 +38,7 @@ Go, Zig, Java and Bash use helix's built-in servers. `theme` renders `languages.
 
 ## Theme & visual defaults
 
-`themes/{palette}.toml.tmpl` renders one Helix theme per desktop palette (`alchemist`, `moonfly`, `solarized-light`, …) while `themes/palette.toml.tmpl` renders `palette`, which tracks `theme set`. `config.toml` defaults to `theme = "alchemist"` for a 1:1 `habamax/vim-alchemist` look matching [vscodium](vscodium.md) (bold types and function/method definitions, calm unbolded operators, warm orange cursor and active line number, dark `bg_desktop` gutter beside `term_bg` ground, teal normal-mode statusline badge, and 6-tier rainbow brackets). Switch to `:theme palette` any time to track the active desktop palette; `reload.sh` sends running editors `SIGUSR1` (`:config-reload`) on `theme set`.
+`themes/{palette}.toml.tmpl` renders one Helix theme per desktop palette (`alabaster`, `alchemist`, `moonfly`, `solarized-light`, …) while `themes/palette.toml.tmpl` renders `palette`, which tracks `theme set`. `config.toml` selects `palette`, so a `theme set` recolors helix with the desktop. `:theme alchemist` still selects the 1:1 `habamax/vim-alchemist` look. `reload.sh` sends running editors `SIGUSR1` (`:config-reload`) on `theme set`.
 
 Visual defaults in `config.toml` turn on relative line numbers, `cursorline`, `bufferline = "multiple"`, `color-modes = true`, `popup-border = "all"`, `rulers = [100]`, `rainbow-brackets = true`, `indent-guides` (`▏`), `whitespace.render` (`trailing`, `tab`, `nbsp`, `nnbsp`), `lsp.display-inlay-hints = true`, bar insert cursor / underline select cursor, and a full statusline (mode, LSP spinner, git branch, filename, diagnostics, selections, position, encoding, line endings and filetype, plus `context.hx` breadcrumbs in the center).
 
@@ -60,7 +60,7 @@ Helix keeps its own grammar: select first, then act (`w d`, not Vim's `d w`). Ke
 | `space B` | toggle inline git blame on current line | `who.hx` |
 | `space o t` / `g` / `e` / `b` | Microscope TODOs / git files / explorer; open file:line on GitHub | `microscope.hx` / `gh browse` |
 | `space m p` `P` `l` `w` `d` `D` | yank rel/abs path, yank `file:line`, trim trailing whitespace, duplicate line below/above | Steel `helix.scm` |
-| `space t t` / `f` / `l` / `s` | Ghostty (tiled / floating), lazygit, or scooter find-and-replace in working dir | `mmsg dispatch spawn` |
+| `space t t` / `f` / `l` / `s` | Ghostty (tiled / floating), lazygit, or scooter find-and-replace in working dir | `niri msg action spawn` |
 | `space t g` / `d` / `b` | native Git status (`:Git`), diff (`:git-diff`), branches (`:git-branches`) | `xit.hx` |
 | `space l a` `r` `f` `s` `S` `d` `D` `h` `R` | code action, rename, format, symbols, diagnostics, signature help, LSP restart | AstroNvim LSP group |
 | `space u w` `n` `i` `h` `d` `c` `z` | toggle soft wrap, relative numbers, indent guides, inlay hints, EOL diagnostics, auto-completion, whitespace | `:toggle` |
@@ -68,9 +68,9 @@ Helix keeps its own grammar: select first, then act (`w d`, not Vim's `d w`). Ke
 
 Unchanged on purpose, because helix uses those keys: `space e` (file explorer), `space f` `b` `d` `g` (pickers), `space c` (comment), `space w` (window menu), `space G` (debugger). Operators (`dd`, `yy`, `cc`) are not ported: they would make helix's `d`, `y`, `c` wait for a second key. `space ?` searches every command by name.
 
-`space t t/f/l/s` asks mango to start the window (`mmsg dispatch spawn`), so it is a new window and not a child of helix's terminal, which mango would swallow.
+`space t t/f/l/s` asks niri to start the window (`niri msg action spawn`), so it is a new window and not a child of helix's terminal.
 
-mango binds no Alt key but alt+esc and alt+tab, so every helix Alt command works: Alt+j/k (move lines), Alt+s (split selection on newlines), Alt+x (shrink to line bounds), Alt+a (select all siblings), Alt+e, Alt+arrows and Alt+o/i/p/n.
+The session binds no Alt key that helix needs, so every helix Alt command works: Alt+j/k (move lines), Alt+s (split selection on newlines), Alt+x (shrink to line bounds), Alt+a (select all siblings), Alt+e, Alt+arrows and Alt+o/i/p/n.
 
 ## Diagnostics and debugging
 
