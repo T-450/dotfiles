@@ -27,6 +27,11 @@ want = {
         "SidePaneIconSize": "20",
         "ShowFullNames": "true",
     },
+    # Tools > Open Current Folder in Terminal (F4) and Open in Terminal start this command in the
+    # folder: Ghostty opens there (working-directory = inherit, gtk-single-instance = false)
+    "System": {
+        "Terminal": "ghostty",
+    },
 }
 
 # the palette's isoform.png (render.sh) until a picture is picked in Desktop Preferences; a pick
