@@ -44,7 +44,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [llama-cpp](apps/llama-cpp.md) | Local LLM inference via `llama-cli` (and `llama-server`, `llama-bench`) and `ollama` with Vulkan offload on the ThinkPad T14's Intel UHD 620 (`ggml-vulkan` + `vulkan-intel`) | llama-cpp, ggml-vulkan, ollama, python-huggingface-hub |
 | [lxqt](apps/lxqt.md) | The user session: LXQt on niri | niri, xwayland-satellite, lxqt-wayland-session, lxqt-panel, lxqt-runner, lxqt-config, lxqt-qtplugin, lxqt-menu-data, lxqt-notificationd, lxqt-policykit, lxqt-powermanagement, pcmanfm-qt, librsvg |
 | [mise](apps/mise.md) | Language toolchains, build systems and editor tooling, pinned by a committed lockfile | mise |
-| [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor GTK apps open text files with | mousepad, gspell |
+| [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor text files open with | mousepad, gspell |
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
 | [pi](apps/pi.md) | Pi, the coding agent (`pi`), with the LazyPi extension catalog and a theme for every palette | pi-coding-agent-bin, ripgrep, python-pillow, ffmpeg |
 | [plymouth](apps/plymouth.md) | The boot and shutdown splash: Plymouth with the `i_use_arch_btw` theme (AUR) | plymouth, plymouth-i_use_arch_btw-git |
