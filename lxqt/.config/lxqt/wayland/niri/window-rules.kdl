@@ -54,12 +54,6 @@ window-rule {
     open-floating true
 }
 
-// pcmanfm-qt's desktop layer ("desktop") sits behind windows, including the overview.
-layer-rule {
-    match namespace="^(desktop|wallpaper)$"
-    place-within-backdrop true
-}
-
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
