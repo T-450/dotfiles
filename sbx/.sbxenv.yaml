@@ -1,14 +1,14 @@
 # sbx user defaults (~/.sbxenv.yaml): `sbx env run` in any project folder creates or reattaches the
 # sandbox copilot-<folder> with that folder as its workspace. Passing a file to `sbx env` skips this.
-# The kits live in ~/Projects/sbx-agents: the pin (a checksum-verified Copilot CLI release) and the
-# layer (instructions, agents, command guard in ~/.copilot). A kit's first build, and any after an
-# edit, runs in sbx's builder sandbox (SBX_KIT_BUILDER=sandbox in the environment).
+# The kits are github.com/T-450/sbx-agents, published and signed on ghcr by its CI: the pin (a
+# checksum-verified Copilot CLI release) and the layer (instructions, agents, skills, command guard
+# in ~/.copilot). To try a local change, pass its kit directory to `sbx create --kit` instead.
 schemaVersion: "1"
 agent: copilot
 workspace: ${{ env.projectDir }}
 kits:
-  - ./Projects/sbx-agents/kits/copilot-pin
-  - ./Projects/sbx-agents/kits/copilot-layer
+  - ghcr.io/t-450/sbx-agents/copilot-pin:latest
+  - ghcr.io/t-450/sbx-agents/copilot-layer:latest
 sandboxOptions:
   # sbx's default is half the RAM, which leaves nothing beside runner-up's 6 GB CI VM
   memory: 4g
