@@ -9,7 +9,7 @@ Each sandbox is a KVM microVM with its own container engine inside, not a contai
 - **The daemon**: `sbx` starts `sandboxd` when a command needs it; nothing starts at login. `sbx daemon stop` ends it; `sbx diagnose` checks the install.
 - **Networking** is user-mode (gVisor's network stack inside sbx): a sandbox reaches the network through sbx itself. Checked on this machine with a running sandbox: no host firewall rule changed (`nft list ruleset` identical apart from counters), no host network interface appeared, and nothing reached Podman although `DOCKER_HOST` pointed at it.
 
-Packaging: Docker ships `.deb`, `.rpm` and a static tarball; `sbx/pkg/docker-sbx/PKGBUILD` installs the tarball, pinned by the release's SHA-256, under `/usr/lib/docker-sbx/` in the layout of its own installer (`bin/` and `libexec/`, which sbx finds at `../libexec` from its resolved path), with `/usr/bin/sbx` a link. sbx has no self-update; a new version is a pkgver and sha256 bump. It is proprietary software (Docker, Inc.).
+Packaging: Docker ships `.deb`, `.rpm` and a static tarball; `sbx/pkg/docker-sbx/PKGBUILD` installs the tarball, pinned by the release's SHA-256, under `/usr/lib/docker-sbx/` in the layout of its own installer (`bin/` and `libexec/`, which sbx finds at `../libexec` from its resolved path), with `/usr/bin/sbx` a link. sbx has no self-update; a new version is a pkgver and sha256 bump, plus a check of the tarball's own `install.sh` for layout changes (0.55 moved the VM kernel into `docker-docklet` and dropped four files). It is proprietary software (Docker, Inc.).
 
 Rollback: `sbx reset` (removes every sandbox and its state), `sbx daemon stop`, revert the commit, `sudo pacman -Rns docker-sbx`.
 
