@@ -16,6 +16,8 @@ environment {
     ELECTRON_OZONE_PLATFORM_HINT "auto"
     _JAVA_AWT_WM_NONREPARENTING "1"
     PI_CACHE_RETENTION "long"
+    SBX_KIT_BUILDER "sandbox"
+    SBX_KIT_BUILDER_MEMORY "2g"
 }
 
 spawn-sh-at-startup "$HOME/.local/bin/lxqt-session-bridge"

@@ -1,0 +1,14 @@
+# sbx user defaults (~/.sbxenv.yaml): `sbx env run` in any project folder creates or reattaches the
+# sandbox copilot-<folder> with that folder as its workspace. Passing a file to `sbx env` skips this.
+# The pin kit (Copilot CLI release, checksum-verified) lives in ~/Projects/sbx-agents; its first build,
+# and any after an edit, runs in sbx's builder sandbox (SBX_KIT_BUILDER=sandbox in the environment).
+schemaVersion: "1"
+agent: copilot
+workspace: ${{ env.projectDir }}
+kits:
+  - ./Projects/sbx-agents/kits/copilot-pin
+sandboxOptions:
+  # sbx's default is half the RAM, which leaves nothing beside runner-up's 6 GB CI VM
+  memory: 4g
+  # the shared skills store would add every stored skill to Copilot's always-on context
+  skills: "off"
