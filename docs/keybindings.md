@@ -6,7 +6,7 @@ The user session is niri with the Noctalia shell. Binds live in `niri/.config/ni
 **The modifier names the group, the key the action** ([design](designs/keybindings.md)): Super goes
 and opens, Super+Shift carries the focused window or column, Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Super+Shift+A is niri's own overlay. One key per action: hardware keys (XF86, Print) and the
+**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Every bind has a `hotkey-overlay-title`: without one the cheatsheet guesses a label from the action ("Launch Miri"), and a run of number keys with matching titles folds into one row (Super 1-0: Focus workspace N). Super+Shift+A is niri's own overlay. One key per action: hardware keys (XF86, Print) and the
 mouse wheel are the only second ways in.
 
 | Key | Command |
