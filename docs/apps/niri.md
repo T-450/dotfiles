@@ -8,6 +8,8 @@ Colors in `visual.kdl` come from the palette, and so do its Isoform shapes: wind
 
 The `environment` block in `config.kdl` is what niri's children see; `.config/environment.d/10-wayland.conf` holds the same values for units (relogin to apply). A variable both need goes in both.
 
+`niri-master` (Super+Ctrl+Return) is master-stack on demand: the focused window becomes the master, the first column at 60%, and every other tiled window of the workspace stacks in one column beside it, in order. Run it on a stacked window to promote that one.
+
 `niri-idle` (`sleep`, `wake`) powers the monitors off and on for Noctalia's idle, and while an external display is connected holds a logind lid inhibitor, so closing the lid with every display asleep does not suspend a docked laptop ([session](../session.md#idle)).
 
 `reload.sh` re-reads the config after `theme set`; niri also reloads on its own when a config file changes. Check a change with `niri validate -c ~/.config/niri/config.kdl`.
@@ -27,6 +29,7 @@ The `environment` block in `config.kdl` is what niri's children see; `.config/en
 - `~/.config/niri/visual.kdl`
 - `~/.config/niri/window-rules.kdl`
 - `~/.local/bin/niri-idle`
+- `~/.local/bin/niri-master`
 
 **Rendered from the palette** (`theme`):
 

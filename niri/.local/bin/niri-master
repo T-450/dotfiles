@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# niri-master: master-stack on demand for niri's scrolling columns. The focused window becomes the
+# master (first column, 60% of the view); every other tiled window of the workspace is
+# stacked, in its current order, in one column beside it. Run it again on a stacked window to
+# promote that one. Floating windows stay where they are.
+# Usage: niri-master
+set -euo pipefail
+
+master_width=60%
+
+act() { niri msg action "$@" >/dev/null; }
+
+# Tiled windows of the focused workspace as "column row id" lines, in layout order.
+tiles() {
+	niri msg --json windows | jq -r --argjson ws "$1" '
+		map(select(.workspace_id == $ws and (.is_floating | not)))
+		| sort_by(.layout.pos_in_scrolling_layout)
+		| .[] | "\(.layout.pos_in_scrolling_layout[0]) \(.layout.pos_in_scrolling_layout[1]) \(.id)"'
+}
+
+columns() { tiles "$1" | cut -d' ' -f1 | sort -un | wc -l; }
+
+focused=$(niri msg --json focused-window)
+[[ $focused == null ]] && exit 0
+read -r master ws floating < <(jq -r '"\(.id) \(.workspace_id) \(.is_floating)"' <<<"$focused")
+[[ $floating == true ]] && exit 0
+count=$(tiles "$ws" | wc -l)
+((count > 1)) || exit 0
+
+# The master gets a column of its own, first.
+act focus-window --id "$master"
+mine=$(tiles "$ws" | awk -v id="$master" '$3 == id { print $1 }')
+if (($(tiles "$ws" | awk -v c="$mine" '$1 == c' | wc -l) > 1)); then
+	act expel-window-from-column
+fi
+act move-column-to-first
+act set-column-width "$master_width"
+
+# Everything right of it folds into the second column, top to bottom.
+act focus-column 2
+act set-column-display normal
+for ((i = 0; i < count && $(columns "$ws") > 2; i++)); do
+	act consume-window-into-column
+done
+act set-column-width "$((100 - ${master_width%\%}))%"
+act focus-window --id "$master"
