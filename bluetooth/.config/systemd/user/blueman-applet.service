@@ -3,6 +3,8 @@ Description=Bluetooth applet (blueman): pairing prompts and notifications
 PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
+# as bluetooth.service: no adapter (a VM), no bluetoothd, and the applet would quit on its own
+ConditionPathIsDirectory=/sys/class/bluetooth
 
 [Service]
 ExecStart=/usr/bin/blueman-applet
