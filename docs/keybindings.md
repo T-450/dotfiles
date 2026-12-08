@@ -46,6 +46,7 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+Ctrl+Home / End | move the column first / last |
 | Super+[ / ] | the window joins the column on that side, or leaves its column |
 | Super+, / . | pull the next window into this column / push the bottom one out |
+| Super+Shift+[ / ] | swap the window with the one to the left / right (up and down in a column: Super+Shift+K / J) |
 | **Stash** | |
 | Super+Shift+Z | stash the window in the scratchpad, or bring a stashed one back |
 | Super+Z | show stashed windows, one per press |

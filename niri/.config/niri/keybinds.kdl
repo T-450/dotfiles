@@ -106,6 +106,10 @@ binds {
     Mod+BracketRight hotkey-overlay-title="Join/leave column right" { consume-or-expel-window-right; }
     Mod+Comma  hotkey-overlay-title="Pull next window into column" { consume-window-into-column; }
     Mod+Period hotkey-overlay-title="Push bottom window out" { expel-window-from-column; }
+    // Swap: the focused window trades places with the window beside it (Shift+hjkl carries the
+    // whole column; up and down inside a column are Shift+J/K).
+    Mod+Shift+BracketLeft  hotkey-overlay-title="Swap window left" { swap-window-left; }
+    Mod+Shift+BracketRight hotkey-overlay-title="Swap window right" { swap-window-right; }
 
     // #"Stash"
     // nirius: a scratchpad (niri has no hidden workspace, so stashed windows wait on the last one),
