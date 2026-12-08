@@ -17,7 +17,7 @@
 
 local PHI = (1 + math.sqrt(5)) / 2
 local U = 2 -- SVG units per logical pixel
-local H = 40 -- the object's height in px: the bar is 46, with a 1 px outline
+local H = 40 -- the object's height in px; the island adds 1 px each way, its slab side 3 (the bar is 50)
 local VH = H * U
 local MODULE_W = 86 -- px per metric module: solid, gap, value, room before the next
 local ISO_PITCH = math.atan(1 / math.sqrt(2)) -- the isometric view: 35.26 degrees down
@@ -185,7 +185,7 @@ end
 -- WCAG contrast, so every line holds 3:1 and every word 4.5:1 on the bar (surface: bg_desktop)
 -- and on the dial (bg_surface), whichever palette is active.
 local function luminance(hex)
-	if type(hex) ~= "string" or #hex < 7 then
+	if type(hex) ~= "string" or not string.match(hex, "^#%x%x%x%x%x%x") then
 		return nil
 	end
 	local sum = 0
@@ -223,10 +223,27 @@ local function legible(ratio, ...)
 	return C[roles[#roles]]
 end
 
+-- signal is optional in a palette (theme falls back to error), and an older colors.sh lacks it
+local SIGNAL = rawget(C, "SIGNAL") or C.ERROR
 local QUIET = legible(3, "FG_MUTED", "FG_SECONDARY", "FG_TEXT") -- back, nested and unlit edges
 local EDGE_TO = legible(3, "BADGE", "ACCENT", "FG_TEXT") -- the edges' gradient: accent to this
 local EDGE_FROM = legible(3, "ACCENT", "FG_TEXT")
 local LABEL = legible(4.5, "FG_SECONDARY", "FG_TEXT") -- the small labels under the values
+
+-- the island's slab side: accent sunk 60% into the desktop, as niri's window shadow
+local function mix(a, b, amount)
+	if luminance(a) == nil or luminance(b) == nil then
+		return b
+	end
+	local out = "#"
+	for i = 0, 2 do
+		local x = tonumber(string.sub(a, 2 + 2 * i, 3 + 2 * i), 16)
+		local y = tonumber(string.sub(b, 2 + 2 * i, 3 + 2 * i), 16)
+		out = out .. string.format("%02x", math.floor(x + (y - x) * amount + 0.5))
+	end
+	return out
+end
+local SLAB_SIDE = mix(C.ACCENT, C.BG_DESKTOP, 0.6)
 
 -- Signals ----------------------------------------------------------------------------------
 
@@ -449,7 +466,7 @@ local function drawObject(out, cx, cy, scale, alpha)
 		return
 	end
 	local r = (H / 2 - 1) * U * scale
-	local rad = r * 0.42
+	local rad = r * 0.5
 	local tier = LADDER[shapeTier()]
 	local edge = alarm() and "url(#s)" or "url(#g)"
 	local music = easeInOut(A.music)
@@ -532,7 +549,7 @@ local function drawObject(out, cx, cy, scale, alpha)
 			if p == nil then
 				break
 			end
-			local fill = (ws.is_urgent and C.SIGNAL) or (ws.is_active and EDGE_FROM) or QUIET
+			local fill = (ws.is_urgent and SIGNAL) or (ws.is_active and EDGE_FROM) or QUIET
 			out[#out + 1] = '<circle cx="' .. f(p[1]) .. '" cy="' .. f(p[2]) .. '" r="'
 				.. f((ws.is_active and 1.7 or 1) * U * scale) .. '" fill="' .. fill .. '" fill-opacity="'
 				.. f(alpha * (1 - music)) .. '"/>'
@@ -540,13 +557,15 @@ local function drawObject(out, cx, cy, scale, alpha)
 	end
 end
 
--- The row: the clock (the object itself), then one solid per metric this machine has.
-local CLOCK_W = 112 -- px: the object, the time and the date
+-- The island: a slab sized to the row, the clock object at its exact center, the time to its left,
+-- the date to its right, the metrics split evenly in equal slots on both sides, margins at both
+-- ends and a hard slab side like niri's windows (offset down right, accent sunk into the desktop).
+local CLOCK_TEXT = 60 -- px each side of the object: the time left, the date right
+local MARGIN = 14 -- px between the island's edge and the outermost module
+local SIDE_X, SIDE_Y = 4, 3 -- px: the slab side, as niri's window shadow
 
-local function modules()
+local function metrics()
 	local list = {
-		{ clock = true, w = CLOCK_W, text = noctalia.formatTime("%H:%M"),
-			label = string.upper(noctalia.formatTime("%a %m-%d")) },
 		{ label = "CPU", shape = icosa, value = stats.cpu, text = string.format("%d%%", math.floor(stats.cpu + 0.5)) },
 		{ label = "MEM", shape = dodeca, value = stats.ram, text = string.format("%d%%", math.floor(stats.ram + 0.5)) },
 	}
@@ -565,70 +584,96 @@ local function modules()
 		list[#list + 1] = { label = charging and "BAT+" or "BAT", shape = stella, value = battery,
 			text = string.format("%d%%", battery), low = battery <= 15 and not charging }
 	end
-	local total = 0
-	for _, m in ipairs(list) do
-		m.w = m.w or MODULE_W
-		m.at = total -- px from the row's left edge
-		total = total + m.w
-	end
-	return list, total
+	return list
 end
 
-local function label(out, x, m, alpha, warn)
-	out[#out + 1] = '<text x="' .. f(x) .. '" y="' .. f(VH / 2 + 2 * U) .. '" font-family="Terminess Nerd Font" '
-		.. 'font-size="' .. f(17 * U) .. '" font-weight="bold" fill="' .. C.FG_TEXT .. '" fill-opacity="'
-		.. f(alpha) .. '">' .. m.text .. "</text>"
-	out[#out + 1] = '<text x="' .. f(x) .. '" y="' .. f(VH / 2 + 14 * U) .. '" font-family="Terminess Nerd Font" '
-		.. 'font-size="' .. f(10 * U) .. '" letter-spacing="' .. f(1.2 * U) .. '" fill="' .. LABEL
-		.. '" fill-opacity="' .. f(alpha) .. '">' .. m.label .. "</text>"
+-- px from the clock's center to the island's edge, unfolded: the wider half, so both are equal.
+local function halfWidth(n)
+	return H / 2 + CLOCK_TEXT + math.ceil(n / 2) * MODULE_W + MARGIN
+end
+
+local function text(out, x, y, size, content, color, alpha, anchor, extra)
+	out[#out + 1] = '<text x="' .. f(x) .. '" y="' .. f(y) .. '" font-family="Terminess Nerd Font" font-size="'
+		.. f(size * U) .. '" fill="' .. color .. '" fill-opacity="' .. f(alpha) .. '" text-anchor="' .. anchor .. '"'
+		.. (extra or "") .. ">" .. content .. "</text>"
+end
+
+local function label(out, x, m, alpha, warn, anchor)
+	text(out, x, VH / 2 + 2 * U, 17, m.text, C.FG_TEXT, alpha, anchor, ' font-weight="bold"')
+	text(out, x, VH / 2 + 14 * U, 10, m.label, LABEL, alpha, anchor, ' letter-spacing="' .. f(1.2 * U) .. '"')
 	if warn then
 		-- a rule under the value: signal is a line color, too faint for small text on some palettes
-		out[#out + 1] = '<rect x="' .. f(x) .. '" y="' .. f(VH / 2 + 4.5 * U) .. '" width="' .. f(20 * U)
-			.. '" height="' .. f(1.5 * U) .. '" fill="' .. C.SIGNAL .. '" fill-opacity="' .. f(alpha) .. '"/>'
+		local w = 20 * U
+		out[#out + 1] = '<rect x="' .. f(anchor == "end" and x - w or x) .. '" y="' .. f(VH / 2 + 4.5 * U)
+			.. '" width="' .. f(w) .. '" height="' .. f(1.5 * U) .. '" fill="' .. SIGNAL .. '" fill-opacity="'
+			.. f(alpha) .. '"/>'
 	end
 end
 
--- t: 0 folded (the object alone, in the middle) .. 1 the row. The object slides to its place at
--- the head of the row; the row spreads from the middle as the strip widens, each solid growing
--- in a little after the one before it, and the numbers appear once the row is in place.
-local function drawRow(out, width, t)
-	local list, total = modules()
+-- t: 0 folded (the object alone) .. 1 the island. Everything is placed from the center outward and
+-- scaled by t, so the row grows out of the object and folds back into it.
+local function drawRow(out, cx, t)
+	local list = metrics()
 	local ta = clamp((t - 0.75) / 0.25, 0, 1)
+	drawObject(out, cx, VH / 2, 1, 1)
+	local gap = (H / 2 + 6) * U
+	label(out, cx - gap, { text = noctalia.formatTime("%H:%M"), label = string.upper(noctalia.formatTime("%a")) },
+		ta, false, "end")
+	label(out, cx + gap, { text = noctalia.formatTime("%m-%d"), label = noctalia.formatTime("%Y") }, ta, false, "start")
+	local left = math.floor(#list / 2)
 	for i, m in ipairs(list) do
-		local cx = width / 2 + ((m.at + H / 2) * U - total * U / 2) * t
-		local tx = cx + (H / 2 + 6) * U
-		if m.clock then
-			drawObject(out, cx, VH / 2, 1, 1)
-			label(out, tx, m, ta, false)
-		else
-			local lt = easeOut(clamp(t * 1.25 - (i - 1) * 0.05, 0, 1))
-			if lt > 0.01 then
-				local warn = m.low or (m.label ~= "BAT" and m.label ~= "BAT+" and m.value >= 90)
-				drawSolid(out, m.shape, cx, VH / 2, (H / 2 - 2) * U * lerp(0.4, 1, lt),
-					A.yaw * (i % 2 == 0 and -1 or 1) + i * 0.7, {
-						stroke = warn and "url(#s)" or "url(#g)", width = 0.9 * U, alpha = lt,
-						lit = clamp(m.value / 100, 0, 1),
-					})
-				label(out, tx, m, ta, warn)
-			end
+		-- the left half counts outward from the clock too, so the two halves mirror
+		local side = i <= left and -1 or 1
+		local k = i <= left and (left - i) or (i - left - 1)
+		local count = i <= left and left or (#list - left)
+		local slot = (math.ceil(#list / 2) * MODULE_W) / count -- equal halves even with an odd count
+		local offset = H / 2 + CLOCK_TEXT + (k + 0.5) * slot -- px, the module's center
+		local mx = cx + side * offset * U * t
+		local lt = easeOut(clamp(t * 1.25 - k * 0.08, 0, 1))
+		if lt > 0.01 then
+			local warn = m.low or (m.label ~= "BAT" and m.label ~= "BAT+" and m.value >= 90)
+			-- solid left, numbers right, the pair centered on the module
+			local sx = mx - (MODULE_W / 2 - H / 2) * U
+			drawSolid(out, m.shape, sx, VH / 2, (H / 2 - 2) * U * lerp(0.4, 1, lt),
+				A.yaw * (i % 2 == 0 and -1 or 1) + i * 0.7, {
+					stroke = warn and "url(#s)" or "url(#g)", width = 0.9 * U, alpha = lt,
+					lit = clamp(m.value / 100, 0, 1),
+				})
+			label(out, sx + gap, m, ta, warn, "start")
 		end
 	end
 end
 
-local function svg(widthPx)
-	local W = widthPx * U
+-- The island's size now, in px: the object plus margins folded, the whole row unfolded.
+local function islandPx()
+	local t = easeInOut(A.compose)
+	local half = lerp(H / 2 + MARGIN / 2, halfWidth(#metrics()), t)
+	return math.floor(2 * half + 0.5), H + 2
+end
+
+local function svg(iw, ih)
+	-- the image is the island plus the slab side on every edge, so the island stays centered in the bar
+	local W, VHI = (iw + 2 * SIDE_X) * U, (ih + 2 * SIDE_Y) * U
 	local out = {
-		'<svg xmlns="http://www.w3.org/2000/svg" width="' .. W .. '" height="' .. VH .. '" viewBox="0 0 ' .. W .. " "
-			.. VH .. '" fill="none">',
+		'<svg xmlns="http://www.w3.org/2000/svg" width="' .. W .. '" height="' .. VHI .. '" viewBox="0 0 ' .. W .. " "
+			.. VHI .. '" fill="none">',
 		"<defs>",
 	}
-	-- the edges' gradient runs along the isometric x axis, like niri's focus ring
+	local cx = W / 2
 	local dx, dy = math.cos(math.pi / 6) * VH / 2, math.sin(math.pi / 6) * VH / 2
-	gradient(out, "g", W / 2 - dx, VH / 2 - dy, W / 2 + dx, VH / 2 + dy, EDGE_FROM, EDGE_TO)
-	gradient(out, "s", W / 2 - dx, VH / 2 - dy, W / 2 + dx, VH / 2 + dy, C.SIGNAL, C.SIGNAL)
+	gradient(out, "g", cx - dx, VH / 2 - dy, cx + dx, VH / 2 + dy, EDGE_FROM, EDGE_TO)
+	gradient(out, "s", cx - dx, VH / 2 - dy, cx + dx, VH / 2 + dy, SIGNAL, SIGNAL)
 	out[#out + 1] = "</defs>"
-	drawRow(out, W, easeInOut(A.compose))
-	out[#out + 1] = "</svg>"
+	local x0, y0, w, h = SIDE_X * U, SIDE_Y * U, iw * U, ih * U
+	out[#out + 1] = '<rect x="' .. f(x0 + SIDE_X * U) .. '" y="' .. f(y0 + SIDE_Y * U) .. '" width="' .. f(w)
+		.. '" height="' .. f(h) .. '" fill="' .. SLAB_SIDE .. '"/>'
+	out[#out + 1] = '<rect x="' .. f(x0 + 0.5 * U) .. '" y="' .. f(y0 + 0.5 * U) .. '" width="' .. f(w - U)
+		.. '" height="' .. f(h - U) .. '" fill="' .. C.BG_DESKTOP .. '" stroke="' .. QUIET .. '" stroke-width="'
+		.. f(U) .. '"/>'
+	-- the row draws around the image's vertical center
+	out[#out + 1] = '<g transform="translate(0 ' .. f((VHI - VH) / 2) .. ')">'
+	drawRow(out, cx, easeInOut(A.compose))
+	out[#out + 1] = "</g></svg>"
 	return table.concat(out, "\n")
 end
 
@@ -666,23 +711,20 @@ do
 		dir = noctalia.pluginDataDir()
 	end
 end
-local frame = 0
 local lastTooltip = ""
-
-local function widthPx()
-	local _, total = modules()
-	return math.floor(lerp(H, total, easeInOut(A.compose)) + 0.5)
-end
 
 local function draw()
 	if dir == nil then
 		return
 	end
-	local w = widthPx()
-	frame = 1 - frame -- two files in turn: the image never reads one half written
-	local path = dir .. "/solid-" .. frame .. ".svg"
-	noctalia.writeFile(path, svg(w))
-	barWidget.setImage(path, false, w, H)
+	local iw, ih = islandPx()
+	-- Noctalia caches an image by its path and reloads it only when a watch fires: one file,
+	-- replaced by a rename so the watch never reads it half written
+	local path = dir .. "/solid.svg"
+	if noctalia.writeFile(path .. ".tmp", svg(iw, ih)) then
+		noctalia.renameFile(path .. ".tmp", path)
+	end
+	barWidget.setImage(path, true, iw + 2 * SIDE_X, ih + 2 * SIDE_Y)
 	local tip = tooltip()
 	if tip ~= lastTooltip then
 		barWidget.setTooltip(tip)
