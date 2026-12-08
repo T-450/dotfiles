@@ -2,11 +2,11 @@
 # keybindings: the session cheatsheet is niri's overlay.
 set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../lib.sh"
-binds=$ROOT/lxqt/.config/lxqt/wayland/niri/keybinds.kdl
+binds=$ROOT/niri/.config/niri/keybinds.kdl
 grep -q 'show-hotkey-overlay' "$binds" || fail "niri hotkey overlay bind" "$binds"
 pass "niri hotkey overlay bind"
-grep -q 'spawn "lxqt-runner"' "$binds" || fail "launcher is lxqt-runner"
-pass "launcher is lxqt-runner"
+grep -q 'noctalia msg panel-toggle launcher' "$binds" || fail "launcher is Noctalia's"
+pass "launcher is Noctalia's"
 grep -q 'spawn "gtklock" "-d"' "$binds" || fail "lock is gtklock"
 pass "lock is gtklock"
 grep -q 'spawn "walker"' "$binds" && fail "walker bind remains"

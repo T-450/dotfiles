@@ -2,9 +2,9 @@
 
 The login screen: `greetd` running ReGreet (GTK 4) in a greeter-only niri.
 
-`/etc/greetd/config.toml` runs `dbus-run-session niri --config /etc/greetd/niri.kdl`; that niri spawns `regreet` and quits when it exits. ReGreet lists the sessions in `XDG_DATA_DIRS`, which `niri.kdl` starts with `/etc/greetd/regreet`: its `niri.desktop` is `Hidden=true` and shadows the plain niri session (no config in this repo), so LXQt (Wayland) is the only choice and the first login can't land in bare niri. ReGreet remembers the last user and session in `/var/lib/regreet/state.toml`. With one user, Login has the focus at start: Enter, then the password.
+`/etc/greetd/config.toml` runs `dbus-run-session niri --config /etc/greetd/niri.kdl`; that niri spawns `regreet` and quits when it exits. ReGreet lists the sessions in `/usr/share/wayland-sessions/`: `niri` (`niri-session`, from the niri package) is the only one this repo installs. ReGreet remembers the last user and session in `/var/lib/regreet/state.toml`. With one user, Login has the focus at start: Enter, then the password.
 
-The look is the palette's: `niri.kdl`, `regreet.toml` and `regreet.css` are rendered from their `.tmpl` (Isoform: the palette's isoform wallpaper from [lxqt](lxqt.md#wallpaper) under one rounded card, Inter, Tela-circle icons, Bibata cursor). The greeter can't read a home, so the wallpaper is the copy in `/usr/share/backgrounds/`; after `theme set`, `./install.sh --system` brings these files up to date. The greeter user may reboot or power off (`/etc/polkit-1/rules.d/85-greeter-power.rules`).
+The look is the palette's: `niri.kdl`, `regreet.toml` and `regreet.css` are rendered from their `.tmpl` (Isoform: the palette's isoform wallpaper from [noctalia](noctalia.md) under one rounded card, Inter, Tela-circle icons, Bibata cursor). The greeter can't read a home, so the wallpaper is the copy in `/usr/share/backgrounds/`; after `theme set`, `./install.sh --system` brings these files up to date. The greeter user may reboot or power off (`/etc/polkit-1/rules.d/85-greeter-power.rules`).
 
 If the login screen doesn't come up, you get a text login instead. greetd then logs only "greeter exited without creating a session" (`journalctl -b -u greetd`). Once the cause is fixed, `sudo systemctl restart greetd` brings the login screen back without a reboot.
 
@@ -25,7 +25,6 @@ If the login screen doesn't come up, you get a text login instead. greetd then l
 - `/etc/greetd/niri.kdl`
 - `/etc/greetd/regreet.css`
 - `/etc/greetd/regreet.toml`
-- `/etc/greetd/regreet/wayland-sessions/niri.desktop`
 - `/etc/polkit-1/rules.d/85-greeter-power.rules`
 
 **`setup.sh`** (run by `install.sh --setup`): start greetd at boot. Its config comes from greeter/root/ via install.sh --system. A second run changes nothing.

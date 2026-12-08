@@ -1,6 +1,6 @@
 # Keybindings
 
-The user session is LXQt on niri. Binds live in `lxqt/.config/lxqt/wayland/niri/keybinds.kdl` (upstream LXQt, with this desktop's commands substituted).
+The user session is niri with the Noctalia shell. Binds live in `niri/.config/niri/keybinds.kdl` (upstream niri, with this desktop's commands substituted).
 
 **Super+/** opens niri's hotkey overlay. That is the cheatsheet. Super+Shift+A does the same.
 
@@ -14,17 +14,20 @@ The user session is LXQt on niri. Binds live in `lxqt/.config/lxqt/wayland/niri/
 | Super+Ctrl+Shift+F | windowed fullscreen: the app goes fullscreen inside its column |
 | Super+Alt+H/J/K/L | focus the monitor in that direction |
 | Super+T, F12 | Ghostty |
-| Alt+Space | lxqt-runner |
+| Alt+Space, Alt+F1 | Noctalia's launcher (`noctalia msg panel-toggle launcher`) |
 | Super+V | float / tile the focused window |
-| Super+P | pcmanfm-qt |
-| Super+Alt+L, XF86PowerOff | `lxqt-leave` |
+| Super+P | Thunar |
+| Super+Alt+L, XF86PowerOff | Noctalia's session menu (lock, suspend, log out, reboot, power off) |
+| XF86Suspend | `noctalia msg session lock-and-suspend` |
+| XF86Sleep | `systemctl hibernate` |
+| Super+Shift+E, Ctrl+Alt+Delete | quit niri (log out) without asking |
 | Super+Shift+Escape | `gtklock -d` (the palette-styled lock card), the same command swayidle runs |
 | Print | niri's screenshot UI |
 | Shift+Print | niri `screenshot-screen` |
 | Alt+Print | niri `screenshot-window` (the focused window) |
 | Ctrl+Print | `gpurecord toggle` |
-| XF86 audio | `wpctl` volume up, down, mute, mic mute |
-| XF86 brightness | `brightnessctl` 5% up / down (floor is 1) |
+| XF86 audio | Noctalia volume up, down (5%, capped at 100%), mute, mic mute, with its OSD |
+| XF86 brightness | Noctalia brightness up / down, with its OSD |
 | XF86 play, next, prev | playerctl |
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer

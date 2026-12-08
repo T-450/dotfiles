@@ -1,0 +1,14 @@
+# Noctalia: only what this repo decides. Everything else stays at upstream's defaults
+# (example.toml in github.com/noctalia-dev/noctalia). Colors and templates: theme.toml.
+# Settings changed in Noctalia's UI are saved to ~/.local/state/noctalia/settings.toml, which
+# overrides these files; delete it to come back to the repo's settings.
+
+[shell]
+polkit_agent = true  # the session's polkit agent (pkexec, udisks, NetworkManager prompts)
+
+[wallpaper.default]
+path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (render.sh)
+
+[lockscreen]
+# swayidle and gtklock still lock before sleep; one locker only
+lock_before_suspend = false

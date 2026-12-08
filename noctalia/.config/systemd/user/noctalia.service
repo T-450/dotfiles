@@ -1,0 +1,15 @@
+[Unit]
+Description=Noctalia shell: bar, launcher, notifications, OSD, polkit agent, lock, wallpaper
+Documentation=https://docs.noctalia.dev/noctalia/
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+# notify: started means the shell is drawn and owns its D-Bus names (notifications, tray, polkit)
+Type=notify
+ExecStart=/usr/bin/noctalia
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -10,8 +10,8 @@ cp -r "$ROOT" "$TEST_TMP/repo" && rm -rf "$TEST_TMP/repo/.git"
 "$TEST_TMP/repo/install.sh" --home "$HOME" >/dev/null
 cfg=$HOME/.config
 
-[[ -f $cfg/lxqt/wayland/lxqt-niri.kdl ]] || fail "niri config is linked"
-[[ -f $cfg/lxqt/wayland/niri/visual.kdl ]] || fail "niri visual config is rendered"
+[[ -f $cfg/niri/config.kdl ]] || fail "niri config is linked"
+[[ -f $cfg/niri/visual.kdl ]] || fail "niri visual config is rendered"
 pass "niri config is linked"
 
 if command -v ghostty >/dev/null; then
