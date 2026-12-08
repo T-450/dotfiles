@@ -4,12 +4,13 @@
 -- always slowly alive: the solid turns, each nested dual turns the other way and breathes on its
 -- own phase. Three states, blended with eased animations:
 --   rest     CPU load picks the solid (tetrahedron .. dodecahedron; a change draws the new one in),
---            memory nests its duals, its front vertices are the workspaces (the active one lit),
---            and an urgent workspace or a low battery turns it to the palette's signal color
---   row      by default it heads a row: the time and date beside it, then one solid per metric
---            (CPU, memory, disk, network, temperature, battery when there is one) whose edges
---            light up like a gauge; a click folds the row into the object alone for a few
---            seconds (a second click unfolds it at once)
+--            memory nests its duals, and an urgent workspace or a low battery turns it to the
+--            palette's signal color
+--   island   by default it sits at the center of a square island: the time left of it, the date
+--            right, the workspaces as isometric tiles at the far left (scroll to change), and one
+--            solid per metric (CPU, memory, disk, network, temperature, battery when there is
+--            one) whose edges light up like a gauge, split evenly on both sides; a click folds the
+--            island into the object alone for a few seconds (a second click unfolds it)
 --   media    while a player plays, it becomes a stella octangula (two tetrahedra) whose vertices
 --            and a ring of spectrum bars around the clock move with the sound
 -- Frames are SVG (librsvg) written to the runtime dir (tmpfs), 30 a second.
@@ -481,25 +482,18 @@ local function drawObject(out, cx, cy, scale, alpha)
 			stroke = edge, width = 1.1 * U, alpha = alpha * (1 - music) * (1 - shapeDraw),
 		})
 	end
-	local outer = nil
 	local levels = music < 1 and depth() or 0
 	for level = 0, levels - 1 do
-		do
-			local shape = level % 2 == 0 and tier.outer or tier.dual
-			-- alive: each dual turns against its parent and breathes on its own phase
-			local dir = level % 2 == 0 and 1 or -1
-			local breath = 1 + (level > 0 and 0.06 * math.sin(A.now * BREATH + level * 1.7) or 0)
-			local pts = drawSolid(out, shape, cx, cy, r * NEST_SCALE ^ level * breath,
-				dir * yaw * (1 + 0.35 * level) + level * NEST_TWIST, {
-					stroke = level == 0 and edge or QUIET,
-					width = (level == 0 and 1.1 or 0.5) * U,
-					alpha = alpha * (1 - music) * 1,
-					draw = shapeDraw,
-				})
-			if level == 0 then
-				outer = pts
-			end
-		end
+		local shape = level % 2 == 0 and tier.outer or tier.dual
+		-- alive: each dual turns against its parent and breathes on its own phase
+		local dir = level % 2 == 0 and 1 or -1
+		local breath = 1 + (level > 0 and 0.06 * math.sin(A.now * BREATH + level * 1.7) or 0)
+		drawSolid(out, shape, cx, cy, r * NEST_SCALE ^ level * breath, dir * yaw * (1 + 0.35 * level) + level * NEST_TWIST, {
+			stroke = level == 0 and edge or QUIET,
+			width = (level == 0 and 1.1 or 0.5) * U,
+			alpha = alpha * (1 - music),
+			draw = shapeDraw,
+		})
 	end
 	drawDial(out, cx, cy, rad, alpha) -- tinted glass: the duals turn faintly behind it
 	if music > 0 then
@@ -525,36 +519,7 @@ local function drawObject(out, cx, cy, scale, alpha)
 		minuteA = lerp(from, minuteA, t)
 	end
 	drawHands(out, cx, cy, rad, hourA, minuteA, alpha)
-	-- workspaces: the outer solid's front vertices, left to right (all of them when there are
-	-- more workspaces than front ones: a tetrahedron shows three)
-	if outer ~= nil and music < 1 then
-		local mine = myWorkspaces()
-		local front = {}
-		for _, p in ipairs(outer) do
-			if p[3] >= 0 then
-				front[#front + 1] = p
-			end
-		end
-		if #mine > #front then
-			front = {}
-			for _, p in ipairs(outer) do
-				front[#front + 1] = p
-			end
-		end
-		table.sort(front, function(a, b)
-			return a[1] < b[1]
-		end)
-		for i, ws in ipairs(mine) do
-			local p = front[i]
-			if p == nil then
-				break
-			end
-			local fill = (ws.is_urgent and SIGNAL) or (ws.is_active and EDGE_FROM) or QUIET
-			out[#out + 1] = '<circle cx="' .. f(p[1]) .. '" cy="' .. f(p[2]) .. '" r="'
-				.. f((ws.is_active and 1.7 or 1) * U * scale) .. '" fill="' .. fill .. '" fill-opacity="'
-				.. f(alpha * (1 - music)) .. '"/>'
-		end
-	end
+
 end
 
 -- The island: a slab sized to the row, the clock object at its exact center, the time to its left,
@@ -565,7 +530,15 @@ local MARGIN = 14 -- px between the island's edge and the outermost module
 local SIDE_X, SIDE_Y = 4, 3 -- px: the slab side, as niri's window shadow
 
 local function metrics()
+	local mine = myWorkspaces()
+	local active = 0
+	for i, ws in ipairs(mine) do
+		if ws.is_active then
+			active = i
+		end
+	end
 	local list = {
+		{ workspaces = mine, label = "WS", value = 0, text = active .. "/" .. #mine },
 		{ label = "CPU", shape = icosa, value = stats.cpu, text = string.format("%d%%", math.floor(stats.cpu + 0.5)) },
 		{ label = "MEM", shape = dodeca, value = stats.ram, text = string.format("%d%%", math.floor(stats.ram + 0.5)) },
 	}
@@ -585,6 +558,30 @@ local function metrics()
 			text = string.format("%d%%", battery), low = battery <= 15 and not charging }
 	end
 	return list
+end
+
+-- The workspaces as isometric tiles (a cube's top face) in a box H wide, left to right, in two
+-- rows past two: the active one filled, one with windows outlined, an empty one dashed, an urgent one in
+-- signal.
+local function drawTiles(out, list, cx, cy, alpha)
+	local n = math.max(#list, 1)
+	local cols = n <= 2 and n or math.ceil(n / 2) -- two rows past two: the tiles stay large
+	local rows = math.ceil(n / cols)
+	local cell = math.min(H / cols, H / rows / 0.7) * U
+	local w, h = cell * 0.44, cell * 0.44 * math.tan(math.pi / 6)
+	for i, ws in ipairs(list) do
+		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+		local x = cx + (col - (cols - 1) / 2) * cell
+		local y = cy + (row - (rows - 1) / 2) * cell * 0.7
+		local d = "M" .. f(x) .. " " .. f(y - h) .. "L" .. f(x + w) .. " " .. f(y) .. "L" .. f(x) .. " " .. f(y + h)
+			.. "L" .. f(x - w) .. " " .. f(y) .. "Z"
+		local color = ws.is_urgent and SIGNAL or (ws.is_active and EDGE_FROM or (ws.active_window_id and C.FG_TEXT or QUIET))
+		local fill = (ws.is_active or ws.is_urgent) and color or "none"
+		out[#out + 1] = '<path d="' .. d .. '" fill="' .. fill .. '" stroke="' .. color .. '" stroke-width="'
+			.. f(0.9 * U) .. '" stroke-linejoin="round" stroke-opacity="' .. f(alpha) .. '" fill-opacity="' .. f(alpha) .. '"'
+			.. ((ws.active_window_id or ws.is_active) and "" or (' stroke-dasharray="' .. f(1.2 * U) .. " " .. f(1.2 * U) .. '"'))
+			.. "/>"
+	end
 end
 
 -- px from the clock's center to the island's edge, unfolded: the wider half, so both are equal.
@@ -632,13 +629,17 @@ local function drawRow(out, cx, t)
 		local lt = easeOut(clamp(t * 1.25 - k * 0.08, 0, 1))
 		if lt > 0.01 then
 			local warn = m.low or (m.label ~= "BAT" and m.label ~= "BAT+" and m.value >= 90)
-			-- solid left, numbers right, the pair centered on the module
+			-- shape left, numbers right, the pair centered on the module
 			local sx = mx - (MODULE_W / 2 - H / 2) * U
-			drawSolid(out, m.shape, sx, VH / 2, (H / 2 - 2) * U * lerp(0.4, 1, lt),
+			if m.workspaces then
+				drawTiles(out, m.workspaces, sx, VH / 2, lt)
+			else
+				drawSolid(out, m.shape, sx, VH / 2, (H / 2 - 2) * U * lerp(0.4, 1, lt),
 				A.yaw * (i % 2 == 0 and -1 or 1) + i * 0.7, {
 					stroke = warn and "url(#s)" or "url(#g)", width = 0.9 * U, alpha = lt,
 					lit = clamp(m.value / 100, 0, 1),
 				})
+			end
 			label(out, sx + gap, m, ta, warn, "start")
 		end
 	end
@@ -696,7 +697,7 @@ local function tooltip()
 		local who = media.artists and media.artists[1] or media.identity
 		lines[#lines + 1] = "playing: " .. (media.title or "") .. ((who and who ~= "") and (" - " .. who) or "")
 	end
-	lines[#lines + 1] = "click: fold · middle: control center · right: launcher"
+	lines[#lines + 1] = "click: fold · scroll: workspaces · middle: control center · right: launcher"
 	return table.concat(lines, "\n")
 end
 
@@ -815,6 +816,14 @@ end
 
 function onRightClick()
 	noctalia.runAsync({ "noctalia", "msg", "panel-toggle", "launcher" })
+end
+
+-- The tiles are drawn, not widgets, so scrolling picks the workspace: down the next, up the last.
+function onScroll(axis, steps)
+	if axis ~= "vertical" or steps == 0 then
+		return
+	end
+	noctalia.runAsync({ "niri", "msg", "action", steps > 0 and "focus-workspace-down" or "focus-workspace-up" })
 end
 
 function onMiddleClick()

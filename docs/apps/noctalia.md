@@ -23,11 +23,11 @@ equal slots on both sides, margins at both ends, and a hard slab side (`accent` 
 | CPU load (smoothed): <15, <35, <55, <75, more | tetrahedron, cube, octahedron, icosahedron, dodecahedron; a new one draws in edge by edge, clockwise, as the old one fades |
 | memory: <40, <60, <80, more | 1 to 4 levels: each nests the dual, at 0.6 scale, behind the dial's tinted glass |
 | the clock | the dial; the minute hand sweeps to each new minute; time and date beside it |
-| workspaces | the solid's front vertices, left to right; the active one large in `accent` |
+| workspaces | the island's first module, at its far left: an isometric tile each (two rows past two), the active one filled in `accent`, one with windows outlined, an empty one dashed, an urgent one in `signal`; `active/count` beside them. Scroll over the bar for the next or previous workspace |
 | an urgent workspace, battery ≤15% discharging | edges in `signal` (TrackPoint red) |
 | a player playing (MPRIS) | a stella octangula (two tetrahedra) whose vertices pulse with the sound, and a ring of spectrum bars around the dial (PipeWire, the plugin's `audio_spectrum` setting) |
 
-The modules: one solid per metric (CPU icosahedron, memory dodecahedron, disk cube,
+After the workspaces, one solid per metric (CPU icosahedron, memory dodecahedron, disk cube,
 network octahedron, temperature tetrahedron, battery stella) whose edges light clockwise like a
 gauge, with the value and a label; a `signal` rule under the value at 90% or a low battery. It is
 always slowly alive: the solids turn once in 90 s, each nested dual turns against its parent at its

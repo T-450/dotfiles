@@ -82,7 +82,7 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
 The bar is one object ([noctalia](apps/noctalia.md#bar)): click it to fold the module row
-for a few seconds, middle-click for the control center, right-click for the launcher.
+for a few seconds, scroll over it to change workspace, middle-click for the control center, right-click for the launcher.
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.

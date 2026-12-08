@@ -36,7 +36,7 @@ path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (re
 # square island sized to its row, a wireframe Platonic solid around a clock at the exact center,
 # the system modules balanced on both sides, with a hard slab side like niri's windows. The strip
 # around it is clear: no background, blur or outline. Load picks the solid, memory nests its duals,
-# its vertices are the workspaces, a click folds the row, music turns it into a star;
+# the workspaces are tiles at its far left (scroll to change), a click folds the row, music turns it into a star;
 # docs/apps/noctalia.md#bar.
 [bar.default]
 font_family = "Terminess Nerd Font"

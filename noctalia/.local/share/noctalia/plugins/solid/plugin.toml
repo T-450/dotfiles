@@ -9,7 +9,7 @@ license = "MIT"
 dependencies = []
 tags = ["bar", "niri"]
 icon = "ikosaedr"
-description = "One wireframe polyhedron around a clock heading a row of system modules: load picks the solid, memory nests its duals, vertices are workspaces, music turns it into a star."
+description = "One wireframe polyhedron around a clock heading a row of system modules: load picks the solid, memory nests its duals, workspaces are isometric tiles, music turns it into a star."
 
 [[widget]]
 id = "solid"
