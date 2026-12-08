@@ -1,6 +1,6 @@
 --!nonstrict
--- dotfiles/solid:workspaces, the bar's left island: one slot per workspace of this bar's output,
--- an isometric floor tile each, and a solid cube standing on the active one. A tile with windows
+-- dotfiles/solid:workspaces, the bar's left island: a slot for each workspace of this bar's
+-- output that niri keeps (the named ones, config.kdl) or that is in use, an isometric floor tile, and a solid cube standing on the active one. A tile with windows
 -- is filled, an empty one dashed, an urgent one in the palette's signal color (and the cube too,
 -- when the urgent one is active). Click a slot to go there; scroll for the next or previous one.
 -- The slots are images (SVG, written once per shell start: the palette only changes with a
@@ -68,12 +68,14 @@ end
 
 local workspaces = {}
 
--- Workspaces of this bar's output, in niri's order.
+-- Workspaces of this bar's output that niri keeps or that are in use, in niri's order: not the
+-- empty one niri always adds at the end.
 local function mine()
 	local output = barWidget.outputName()
 	local list = {}
 	for _, ws in ipairs(workspaces) do
-		if output == nil or ws.output == nil or ws.output == output then
+		local shown = ws.name ~= nil or ws.is_active or ws.is_urgent or ws.active_window_id ~= nil
+		if shown and (output == nil or ws.output == nil or ws.output == output) then
 			list[#list + 1] = ws
 		end
 	end
@@ -120,7 +122,7 @@ local function render()
 			width = W,
 			height = H,
 			onClick = go(ws),
-			tooltip = "workspace " .. ws.idx .. ((ws.name and ws.name ~= "") and (": " .. ws.name) or ""),
+			tooltip = "workspace " .. ws.idx,
 		})
 	end
 	barWidget.render(ui.row({ gap = 4, align = "center" }, slots))

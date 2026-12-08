@@ -25,6 +25,16 @@ hotkey-overlay {
     hide-not-bound
 }
 
+// Five workspaces always exist, in this order on the monitor (named workspaces persist when
+// empty); niri still adds one empty workspace after the last one in use. The bar shows a slot
+// for each of the five and for any further one with windows. Binds use the index (Super+1…9);
+// the names are words because `niri msg` reads a number as an index.
+workspace "one"
+workspace "two"
+workspace "three"
+workspace "four"
+workspace "five"
+
 // Apps that can drop their client-side title bars and shadows do; niri rounds and shadows
 // every window the same way (Isoform).
 prefer-no-csd

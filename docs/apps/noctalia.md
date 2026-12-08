@@ -15,8 +15,9 @@ capsule groups in `surface_container` with Noctalia's 1 px `outline_variant` edg
 panels. Their outer ends line up with niri's struts and gaps (40 px), and every icon is in the
 accent (`icon_color = "primary"`). Font: the shell's, IBM Plex Mono.
 
-- **Workspaces** (left; `dotfiles/solid:workspaces`): a slot per workspace of the bar's output,
-  each an isometric floor tile, and a solid cube (lit from the upper left, like the wallpaper)
+- **Workspaces** (left; `dotfiles/solid:workspaces`): a slot for each of niri's five named
+  workspaces on the bar's output and for any further one in use (not the empty one niri keeps
+  last), each an isometric floor tile, and a solid cube (lit from the upper left, like the wallpaper)
   standing on the active one. A tile with windows is filled, an empty one dashed, an urgent one
   in `signal`. Click a slot to go there; scroll for the next or previous workspace.
 - **Clock** (center; `dotfiles/solid:solid`): the time, a wireframe Platonic solid wrapped around
