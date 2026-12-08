@@ -1,72 +1,90 @@
 --!nonstrict
 -- dotfiles/solid:workspaces, the bar's left island: a slot for each workspace of this bar's
--- output that niri keeps (the named ones, config.kdl) or that is in use, an isometric floor tile, and a solid cube standing on the active one. A tile with windows
--- is filled, an empty one dashed, an urgent one in the palette's signal color (and the cube too,
--- when the urgent one is active). Click a slot to go there; scroll for the next or previous one.
--- The slots are images (SVG, written once per shell start: the palette only changes with a
--- restart) in a row the shell lays out, so each is its own click target.
+-- output that niri keeps (the named ones, config.kdl) or that is in use, each its own solid from
+-- the clock island's ladder (1 tetrahedron, 2 cube, 3 octahedron, 4 icosahedron, 5 dodecahedron,
+-- further ones the stella octangula). The others rest small, without their far edges, in the quiet
+-- color (solid with windows, dashed empty, signal when urgent); the active one stands full size in the accent
+-- gradient. Switching plays the move between: the new one grows, turns and draws its
+-- edges in, the old one plays the same frames back.
+-- Click a slot to go there; scroll for the next or previous one.
+-- Each slot is an image in a row the shell lays out (so each is its own click target). The images
+-- cannot be watched, so every frame is its own file, written once at start (the palette only
+-- changes with a restart; the shell keeps 128 decoded images, more than these); an animation is
+-- a walk through the paths, 30 a second, and nothing ticks at rest.
 -- Plain Lua 5.1 syntax on purpose: Luau runs it, and luajit can test it outside the shell.
 
 local P = require("./palette.luau")
-local C, SIGNAL, QUIET, EDGE_FROM, EDGE_TO = P.C, P.SIGNAL, P.QUIET, P.EDGE_FROM, P.EDGE_TO
+local G = require("./geometry.luau")
+local SIGNAL, QUIET, EDGE_FROM, EDGE_TO = P.SIGNAL, P.QUIET, P.EDGE_FROM, P.EDGE_TO
+local U = G.U
 
-local U = 2 -- SVG units per logical pixel
 local W, H = 26, 32 -- px per slot
-local HALF = 11 -- px: half the tile's width
-local RISE = HALF * math.tan(math.pi / 6) -- half its height: the isometric 30 degrees
-local EDGE = 2 * RISE -- the cube's vertical edge, so its faces are true rhombi
+local REST, FULL = 6.5, 11 -- px: a resting solid's radius, the active one's
+local FRAMES = 10 -- the move between, at 30 a second: a third of a second
+local FRAME_MS, REST_MS = 33, 60000
+local SHAPES = { G.tetra, G.cube, G.octa, G.icosa, G.dodeca, G.stella }
 
-local function f(n)
-	return string.format("%.2f", n * U)
+-- The active one lands on the isometric corner view; a resting one is turned back from it, but
+-- not to the next corner view, where the front edges of a tetrahedron or a cube are only a Y.
+local ACTIVE_YAW, TURN = math.pi / 4, math.pi / 2 - 0.45
+local REST_YAW = ACTIVE_YAW - TURN
+
+local function frame(body)
+	local cx, cy = W / 2 * U, H / 2 * U
+	local defs = {}
+	G.gradient(defs, "g", cx - FULL * U, cy - FULL * U, cx + FULL * U, cy + FULL * U, EDGE_FROM, EDGE_TO)
+	return '<svg xmlns="http://www.w3.org/2000/svg" width="' .. W * U .. '" height="' .. H * U .. '" viewBox="0 0 '
+		.. W * U .. " " .. H * U .. '" fill="none"><defs>' .. defs[1] .. "</defs>" .. body .. "</svg>"
 end
 
-local function poly(points, fill, stroke, extra)
-	local d = {}
-	for i, p in ipairs(points) do
-		d[#d + 1] = (i == 1 and "M" or "L") .. f(p[1]) .. " " .. f(p[2])
-	end
-	return '<path d="' .. table.concat(d) .. 'Z" fill="' .. fill .. '" stroke="' .. stroke .. '" stroke-width="'
-		.. f(1) .. '" stroke-linejoin="round"' .. (extra or "") .. "/>"
+local function draw(s, o, r, yaw)
+	local out = {}
+	o.width, o.dim = U, QUIET
+	G.wireframe(out, SHAPES[s], W / 2 * U, H / 2 * U, r * U, yaw, o)
+	return table.concat(out)
 end
 
--- The tile at the slot's foot, and the cube that stands on it.
-local cx, floor = W / 2, H - RISE - 1.5
-local tile = { { cx, floor - RISE }, { cx + HALF, floor }, { cx, floor + RISE }, { cx - HALF, floor } }
-
-local function cubeFaces(top, left, right)
-	local y = floor - EDGE -- the top face's center
-	return poly({ { cx, y - RISE }, { cx + HALF, y }, { cx, y + RISE }, { cx - HALF, y } }, top, top)
-		.. poly({ { cx - HALF, y }, { cx, y + RISE }, { cx, floor + RISE }, { cx - HALF, floor } }, left, left)
-		.. poly({ { cx, y + RISE }, { cx + HALF, y }, { cx + HALF, floor }, { cx, floor + RISE } }, right, right)
+-- t: 0 resting (as a workspace with windows) .. 1 active. The resting solid fades as the active
+-- one grows out of it, turning onto the corner view and drawing its edges in clockwise.
+local function between(s, t)
+	local e = G.easeInOut(t)
+	local r = G.lerp(REST, FULL, e)
+	local yaw = REST_YAW + e * TURN
+	return draw(s, { stroke = QUIET, alpha = 1 - e, front = true }, r, yaw)
+		.. draw(s, { stroke = "url(#g)", alpha = math.min(1, e * 1.5), draw = e }, r, yaw)
 end
-
--- light from the upper left, like the wallpaper and niri's slab sides: top brightest, right darkest
-local function cube(color)
-	return cubeFaces(color, P.mix(color, C.BG_SURFACE, 0.25), P.mix(color, C.BG_SURFACE, 0.5))
-end
-
-local SLOTS = {
-	empty = poly(tile, "none", QUIET, ' stroke-dasharray="' .. f(1.6) .. " " .. f(1.6) .. '"'),
-	used = poly(tile, QUIET, QUIET),
-	urgent = poly(tile, SIGNAL, SIGNAL),
-	active = poly(tile, "none", QUIET) .. cubeFaces(EDGE_FROM, EDGE_TO, P.mix(EDGE_TO, C.BG_SURFACE, 0.45)),
-	["active-urgent"] = poly(tile, "none", QUIET) .. cube(SIGNAL),
-}
 
 local paths = {}
 do
 	local runtime = noctalia.getenv("XDG_RUNTIME_DIR")
 	local dir = runtime ~= nil and noctalia.mkdirAll(runtime .. "/noctalia-solid") and (runtime .. "/noctalia-solid")
 		or noctalia.pluginDataDir()
-	for name, body in pairs(SLOTS) do
-		local path = dir .. "/ws-" .. name .. ".svg"
-		noctalia.writeFile(path, '<svg xmlns="http://www.w3.org/2000/svg" width="' .. W * U .. '" height="' .. H * U
-			.. '" viewBox="0 0 ' .. W * U .. " " .. H * U .. '" fill="none">' .. body .. "</svg>")
-		paths[name] = path
+	local function write(name, body, s)
+		local path = dir .. "/ws-" .. s .. "-" .. name .. ".svg"
+		noctalia.writeFile(path, frame(body))
+		return path
+	end
+	for s = 1, #SHAPES do
+		local yaw = REST_YAW
+		paths[s] = {
+			empty = write("empty", draw(s, { stroke = QUIET, alpha = 1, dashed = true, front = true }, REST, yaw), s),
+			used = write("used", between(s, 0), s),
+			urgent = write("urgent", draw(s, { stroke = SIGNAL, alpha = 1, front = true }, REST, yaw), s),
+			["active-urgent"] = write("active-urgent", draw(s, { stroke = SIGNAL, alpha = 1 }, FULL, ACTIVE_YAW), s),
+			between = {},
+		}
+		for k = 1, FRAMES do
+			paths[s].between[k] = write(tostring(k), between(s, k / FRAMES), s)
+		end
+		paths[s].active = paths[s].between[FRAMES]
+	end
+	for _, old in ipairs({ "active", "used", "empty", "urgent", "active-urgent" }) do -- the earlier version's slots
+		noctalia.removeFile(dir .. "/ws-" .. old .. ".svg")
 	end
 end
 
 local workspaces = {}
+local phase = {} -- workspace id -> 0 resting .. 1 active, as shown
 
 -- Workspaces of this bar's output that niri keeps or that are in use, in niri's order: not the
 -- empty one niri always adds at the end.
@@ -85,14 +103,17 @@ local function mine()
 	return list
 end
 
-local function state(ws)
-	if ws.is_active then
-		return ws.is_urgent and "active-urgent" or "active"
-	end
+local function pathOf(ws)
+	local s = math.min(ws.idx, #SHAPES)
+	local t = phase[ws.id] or (ws.is_active and 1 or 0)
 	if ws.is_urgent then
-		return "urgent"
+		return ws.is_active and paths[s]["active-urgent"] or paths[s].urgent
+	elseif t >= 1 then
+		return paths[s].active
+	elseif t <= 0 then
+		return ws.active_window_id ~= nil and paths[s].used or paths[s].empty
 	end
-	return ws.active_window_id ~= nil and "used" or "empty"
+	return paths[s].between[math.max(1, math.floor(t * FRAMES + 0.5))]
 end
 
 local function go(ws)
@@ -107,7 +128,7 @@ local function render()
 	local list = mine()
 	local key = {}
 	for _, ws in ipairs(list) do
-		key[#key + 1] = ws.idx .. state(ws) .. (ws.name or "")
+		key[#key + 1] = ws.id .. "=" .. pathOf(ws)
 	end
 	key = table.concat(key, ",")
 	if key == shown then
@@ -118,14 +139,37 @@ local function render()
 	for _, ws in ipairs(list) do
 		slots[#slots + 1] = ui.image({
 			key = "ws" .. ws.id,
-			path = paths[state(ws)],
+			path = pathOf(ws),
 			width = W,
 			height = H,
 			onClick = go(ws),
 			tooltip = "workspace " .. ws.idx,
 		})
 	end
-	barWidget.render(ui.row({ gap = 4, align = "center" }, slots))
+	barWidget.render(ui.row({ gap = 0, align = "center" }, slots))
+end
+
+-- Steps every slot one frame toward its state; true while one is still moving.
+local function step()
+	local moving = false
+	for _, ws in ipairs(workspaces) do
+		local target = ws.is_active and 1 or 0
+		local t = phase[ws.id]
+		if t == nil then
+			phase[ws.id] = target -- a workspace seen for the first time takes its state at once
+		elseif t ~= target then
+			t = target > t and math.min(target, t + 1 / FRAMES) or math.max(target, t - 1 / FRAMES)
+			phase[ws.id] = t
+			moving = moving or t ~= target
+		end
+	end
+	return moving
+end
+
+function update()
+	local moving = step()
+	render()
+	noctalia.setUpdateInterval(moving and FRAME_MS or REST_MS)
 end
 
 function onScroll(axis, steps)
@@ -168,5 +212,5 @@ noctalia.compositor.subscribe(nil, function(event, data)
 	else
 		return
 	end
-	render()
+	update() -- start the move now, not at the next tick
 end)

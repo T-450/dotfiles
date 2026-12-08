@@ -17,14 +17,23 @@ accent (`icon_color = "primary"`). Font: the shell's, IBM Plex Mono.
 
 - **Workspaces** (left; `dotfiles/solid:workspaces`): a slot for each of niri's five named
   workspaces on the bar's output and for any further one in use (not the empty one niri keeps
-  last), each an isometric floor tile, and a solid cube (lit from the upper left, like the wallpaper)
-  standing on the active one. A tile with windows is filled, an empty one dashed, an urgent one
-  in `signal`. Click a slot to go there; scroll for the next or previous workspace.
+  last), each its own solid from the clock's ladder: 1 tetrahedron, 2 cube, 3 octahedron, 4
+  icosahedron, 5 dodecahedron, further ones a stella octangula. The others rest small without
+  their far edges in the quiet color (solid with windows, dashed empty, `signal` when urgent);
+  the active one stands full size on the isometric corner view in the accent gradient.
+  Switching grows the new one, turns it onto that view and draws its edges in (a third of a
+  second); the old one plays the same frames back. The frames are written once at start and
+  nothing ticks at rest. Click a slot to go there; scroll for the next or previous workspace.
 - **Clock** (center; `dotfiles/solid:solid`): the time, a wireframe Platonic solid wrapped around
   an analog dial after the classic plates of polyhedra nested in their duals (hidden edges
-  dashed), and the ISO date over the weekday. Click: control center; right-click: launcher.
-- **Status** (right): Noctalia's own tray, notifications, network, volume and battery widgets,
-  with their own clicks, scrolling and panels.
+  dashed), and the ISO date over the weekday, flanked by the system as geometry: CPU
+  (icosahedron), MEM (dodecahedron) and DISK (cube) on the left, NET (octahedron), TEMP
+  (tetrahedron) and BAT (stella octangula) on the right. Each small solid turns on its own and
+  its edges light clockwise up to the value; past 90% (or a battery ≤15% discharging) it turns
+  `signal` with a rule under the value. Click: the modules fold into the clock for 6 s (again:
+  they open at once); middle-click: control center; right-click: launcher.
+- **Status** (right): Noctalia's own tray, notifications, network and volume widgets, with their
+  own clicks, scrolling and panels (the battery is the clock island's BAT).
 
 The solid is the readout:
 
@@ -39,8 +48,8 @@ The solid is the readout:
 With the plugin's `motion` setting on (the default) the solid is slowly alive: it turns once in
 90 s and each nested dual turns against its parent, breathing on its own phase. It redraws 30
 times a second only while something animates (a new shape, the sweep, music), 5 times a second
-for the idle turn (under a pixel per frame), once a second with motion off, and never writes an
-unchanged frame.
+for the idle turn (under a pixel per frame), 30 during the fold, once a second with motion off,
+and never writes an unchanged frame. The solids' geometry is `geometry.luau`, shared by both.
 
 Contrast holds on every palette: `palette.luau` measures each role against `bg_desktop` and
 `bg_surface` and takes the first that reaches WCAG 3:1 for lines and fills (`fg_muted`, else
@@ -63,6 +72,7 @@ place (Noctalia caches an image by its path and reloads it when its watch fires)
 - `~/.config/noctalia/palettes/palette.json`
 - `~/.config/noctalia/theme.toml`
 - `~/.config/systemd/user/noctalia.service`
+- `~/.local/share/noctalia/plugins/solid/geometry.luau`
 - `~/.local/share/noctalia/plugins/solid/palette.luau`
 - `~/.local/share/noctalia/plugins/solid/plugin.toml`
 - `~/.local/share/noctalia/plugins/solid/solid.luau`

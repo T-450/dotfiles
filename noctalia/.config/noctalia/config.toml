@@ -34,20 +34,21 @@ path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (re
 
 # The bar: a clear strip with three square islands of one style (capsule groups below): the
 # workspaces on the left (isometric slots, a cube on the active one), the clock in the center (a
-# wireframe Platonic solid around a dial, the time and the ISO date), and Noctalia's own status
-# widgets on the right. The first two are the dotfiles/solid plugin
+# wireframe Platonic solid around a dial, the time and the ISO date, flanked by CPU, MEM, DISK,
+# NET, TEMP and BAT as small solids; a click folds them), and Noctalia's own status widgets on
+# the right. The first two are the dotfiles/solid plugin
 # (~/.local/share/noctalia/plugins/solid); docs/apps/noctalia.md#bar. The islands' ends line up
 # with niri's struts and gaps (24 + 16 px), so they stand over the windows' edges.
 [bar.default]
 font_family = "IBM Plex Mono"  # the shell's font
-thickness = 46
-capsule_thickness = 0.92  # 42 px islands
+thickness = 42
+capsule_thickness = 0.95  # 40 px islands
 background_opacity = 0.0
 compositor_blur = false
 border_width = 0.0
 radius = 0
 margin_ends = 40
-margin_edge = 6
+margin_edge = 4
 padding = 0
 widget_spacing = 10
 shadow = false
@@ -58,7 +59,7 @@ end = ["group:status"]
 
 [[bar.default.capsule_group]]
 id = "spaces"
-members = ["cubes"]
+members = ["solids"]
 fill = "surface_container"
 border = "outline_variant"  # the 1 px edge Noctalia's panels have
 border_width = 1.0
@@ -76,22 +77,18 @@ radius = 0.0
 
 [[bar.default.capsule_group]]
 id = "status"
-members = ["tray", "notifications", "network", "volume", "battery"]
+members = ["tray", "notifications", "network", "volume"]  # battery: the clock island's BAT
 fill = "surface_container"
 border = "outline_variant"  # the 1 px edge Noctalia's panels have
 border_width = 1.0
-padding = 12.0
+padding = 10.0
 radius = 0.0
 
-[widget.cubes]
+[widget.solids]
 type = "dotfiles/solid:workspaces"
 
 [widget.solid]
 type = "dotfiles/solid:solid"
-
-[widget.battery]
-type = "battery"
-show_label = true
 
 [widget.network]
 type = "network"
