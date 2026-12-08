@@ -123,6 +123,5 @@ objects, never refs or your index.
 
 **Linked into your home** (stow, `install.sh --link`):
 
-- `~/.local/bin/__pycache__/desktop-vmcpython-314.pyc`
 - `~/.local/bin/desktop-vm`
 <!-- end generated -->
