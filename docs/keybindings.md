@@ -7,14 +7,15 @@ The user session is niri with the Noctalia shell. Binds live in `niri/.config/ni
 and opens, Super+Shift carries the focused window or column (Super+Ctrl too: niri's own move
 layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** opens the cheatsheet (niri's hotkey overlay: every titled bind). Super+Shift+A does the same.
+**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Super+Shift+A is niri's own overlay.
 
 | Key | Command |
 |---|---|
 | **Apps** | |
 | Super+Return, Super+T, F12 | Ghostty |
-| Super+B | the default web browser |
-| Super+E, Super+P | Thunar |
+| Super+B | the browser: focus the open one (again: the next), else start the default ([nirius](apps/niri.md#add-ons)) |
+| Super+E | Thunar: focus the open one, else start it |
+| Super+P | a new Thunar window |
 | **Shell** | |
 | Super+D, Alt+Space, Alt+F1 | Noctalia's launcher |
 | Super+Y | clipboard history |
@@ -45,12 +46,19 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+Ctrl+Home / End | move the column first / last |
 | Super+[ / ] | the window joins the column on that side, or leaves its column |
 | Super+, / . | pull the next window into this column / push the bottom one out |
+| **Stash** | |
+| Super+Shift+Z | stash the window in the scratchpad, or bring a stashed one back |
+| Super+Z | show stashed windows, one per press |
+| Super+Shift+M / Super+G | mark the window / go to marked windows, one per press |
+| Super+Shift+G | go to the urgent window |
+| Super+Shift+T | the window follows you between workspaces (toggle) |
 | **Workspaces** | |
 | Super+1…9 | workspace N; the same key again goes back to the previous workspace |
 | Super+Shift+1…9 (or Super+Ctrl) | move the column to workspace N |
 | Super+U / I | next / previous workspace (Super+Ctrl: carry the column; Super+Shift: move the workspace) |
 | **Layout** | |
-| Super+Ctrl+Return | master-stack: the focused window becomes the master (first column, 60%), the rest stack beside it (`niri-master`) |
+| Super+Ctrl+Space | this workspace: master-stack / scrolling columns ([miri](apps/niri.md#add-ons)) |
+| Super+Ctrl+Return | promote the focused column to master (the first column) |
 | Super+R / Super+Shift+R | cycle the column width / window height presets; Super+Ctrl+R resets the height |
 | Super+- / = | column width -10% / +10% (with Shift: window height) |
 | Super+F / Super+Ctrl+F | maximize the column / fill the remaining width |

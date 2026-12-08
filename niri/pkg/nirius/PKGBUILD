@@ -1,0 +1,31 @@
+# nirius: keyboard utility commands for niri (run-or-raise, a scratchpad, marks, follow mode): a
+# daemon (niriusd, niri/.config/systemd/user/niriusd.service) and its client. Built from the
+# pinned crates.io release (checked by SHA-256) with cargo and the crate's locked dependencies.
+# To update: bump pkgver and sha256sums together, then check `nirius --help` against keybinds.kdl.
+pkgname=nirius
+pkgver=0.10.0
+pkgrel=1
+pkgdesc='Utility commands for the niri compositor'
+arch=(x86_64)
+url='https://sr.ht/~tsdh/nirius'
+license=(GPL-3.0-or-later)
+depends=(gcc-libs glibc)
+makedepends=(cargo)
+source=("$pkgname-$pkgver.tar.gz::https://crates.io/api/v1/crates/$pkgname/$pkgver/download")
+sha256sums=('a9130f5f62ae13e497b5419b104dde7f48e42961c2d28ddae2c9f3a03a98cb15')
+
+prepare() {
+	cd "$pkgname-$pkgver"
+	cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+	cd "$pkgname-$pkgver"
+	CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+package() {
+	cd "$pkgname-$pkgver"
+	install -Dm755 -t "$pkgdir/usr/bin" target/release/nirius target/release/niriusd
+	install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

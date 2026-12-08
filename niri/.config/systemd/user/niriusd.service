@@ -1,0 +1,14 @@
+[Unit]
+Description=niriusd: run-or-raise, scratchpad, marks and follow mode for niri
+Documentation=https://sr.ht/~tsdh/nirius
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/niriusd
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target

@@ -67,7 +67,7 @@ opacity = 0.92
 type = "dotfiles/solid:solid"
 
 [plugins]
-enabled = ["dotfiles/solid"]
+enabled = ["dotfiles/solid", "kenn/keybind-cheatsheet"]  # the bar; Super+/ (searchable keybinds, community)
 auto_update = "official"  # community plugins change only when the repo says so
 
 [brightness]
