@@ -59,7 +59,7 @@ end = ["group:status"]
 
 [[bar.default.capsule_group]]
 id = "spaces"
-members = ["solids"]
+members = ["start", "solids"]  # the start menu heads the workspaces
 fill = "surface_container"
 border = "outline_variant"  # the 1 px edge Noctalia's panels have
 border_width = 1.0
@@ -83,6 +83,9 @@ border = "outline_variant"  # the 1 px edge Noctalia's panels have
 border_width = 1.0
 padding = 8.0
 radius = 0.0
+
+[widget.start]
+type = "dotfiles/solid:start"
 
 [widget.solids]
 type = "dotfiles/solid:workspaces"

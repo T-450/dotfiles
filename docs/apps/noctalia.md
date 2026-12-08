@@ -15,22 +15,30 @@ capsule groups in `surface_container` with Noctalia's 1 px `outline_variant` edg
 panels. They hang from the screen's top edge, the outer two flush with its corners, and every icon is in the
 accent (`icon_color = "primary"`). Font: the shell's, Lilex (the terminal's, built on IBM Plex Mono).
 
+- **Start** (left island's head; `dotfiles/solid:start`, "Geometry Architect"): the Arch logo's
+  A, extruded into a solid and drawn as the others are: its front in the active workspace's hue,
+  its back face dashed in the quiet color. Hovering turns it to show its depth. Click: launcher;
+  right-click: session menu.
 - **Workspaces** (left; `dotfiles/solid:workspaces`): a slot for each of niri's five named
   workspaces on the bar's output and for any further one in use (not the empty one niri keeps
   last), each its own solid from the clock's ladder: 1 tetrahedron, 2 cube, 3 octahedron, 4
   icosahedron, 5 dodecahedron, further ones a stella octangula. The others rest small without
-  their far edges in the quiet color (solid with windows, dashed empty, `signal` when urgent);
-  the active one stands full size on the isometric corner view in the accent gradient.
+  their far edges: in the workspace's own hue with windows, dashed in the quiet color when
+  empty, `signal` when urgent; the active one stands full size on the isometric corner view in
+  its hue's gradient. Hues, by workspace: accent, cyan, magenta, green, orange, badge.
   Switching grows the new one, turns it onto that view and draws its edges in (a third of a
-  second); the old one plays the same frames back. The frames are written once at start and
-  nothing ticks at rest. Click a slot to go there; scroll for the next or previous workspace.
+  second); the old one plays the same frames back. The frames are written the first time
+  they show and nothing ticks at rest. Click a slot to go there; scroll for the next or previous workspace.
 - **Clock** (center; `dotfiles/solid:solid`): the time, a wireframe Platonic solid wrapped around
   an analog dial after the classic plates of polyhedra nested in their duals (hidden edges
   dashed), and the ISO date over the weekday, flanked by the system as geometry: CPU
   (icosahedron), MEM (dodecahedron) and DISK (cube) on the left, NET (octahedron), TEMP
-  (tetrahedron) and BAT (stella octangula) on the right. Each small solid turns on its own and
-  its edges light clockwise up to the value; past 90% (or a battery ≤15% discharging) it turns
-  `signal` with a rule under the value. Click: the modules fold into the clock for 6 s (again:
+  (tetrahedron) and BAT (stella octangula) on the right. Each module has its own hue (CPU cyan,
+  MEM magenta, DISK badge, NET link, TEMP orange, BAT green, `success` while charging); its small
+  solid turns on its own and its edges light clockwise up to the value. Past 75% it turns
+  `warning`, past 90% (or a battery ≤15% discharging) `signal`, each with a rule under the
+  value. **Ambiance:** the clock's solid and the start A take the active workspace's hue. A hue
+  that misses 3:1 on the islands falls back to the accent, small text to 4.5:1 (`palette.luau`). Click: the modules fold into the clock for 6 s (again:
   they open at once); middle-click: control center; right-click: launcher.
 - **Status** (right): Noctalia's own tray, notifications, network and volume widgets, with their
   own clicks, scrolling and panels (the battery is the clock island's BAT).
@@ -42,6 +50,7 @@ The solid is the readout:
 | CPU load (smoothed): <15, <35, <55, <75, more | tetrahedron, cube, octahedron, icosahedron, dodecahedron; a new one draws in edge by edge, clockwise, as the old one fades |
 | memory: <40, <60, <80, more | 1 to 4 levels: each nests the dual, at 0.6 scale, behind the dial's tinted glass |
 | the minute | the minute hand sweeps to it |
+| the active workspace | edges in its hue (the ambiance) |
 | an urgent workspace, battery ≤15% discharging | edges in `signal` (TrackPoint red) |
 | a player playing (MPRIS) | a stella octangula (two tetrahedra) whose vertices pulse with the sound, and a ring of spectrum bars around the dial (PipeWire, the plugin's `audio_spectrum` setting) |
 
@@ -76,6 +85,7 @@ place (Noctalia caches an image by its path and reloads it when its watch fires)
 - `~/.local/share/noctalia/plugins/solid/palette.luau`
 - `~/.local/share/noctalia/plugins/solid/plugin.toml`
 - `~/.local/share/noctalia/plugins/solid/solid.luau`
+- `~/.local/share/noctalia/plugins/solid/start.luau`
 - `~/.local/share/noctalia/plugins/solid/translations/en.json`
 - `~/.local/share/noctalia/plugins/solid/workspaces.luau`
 

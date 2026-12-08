@@ -158,7 +158,8 @@ end
 -- One wireframe; every stroke is at least a pixel wide, so anti-aliasing never thins it below its
 -- contrast. o: stroke, width, alpha, draw (0..1: edges draw in clockwise from twelve, in an order
 -- taken from the unturned solid, so it holds still while the solid turns), lit (0..1: a gauge, the
--- edges in that order lit up to it, the rest in o.dim), dashed (every edge), front (without
+-- edges in that order lit up to it, the rest in o.dim), dashed (every edge), flat (no edge
+-- dashed), front (without
 -- the edges deep behind: the silhouette stays, the far side's tangle goes), pulse (vertex index ->
 -- radius factor).
 local function wireframe(out, shape, cx, cy, r, yaw, o)
@@ -191,7 +192,7 @@ local function wireframe(out, shape, cx, cy, r, yaw, o)
 		if p > 0 and not (o.front and (a[3] + b[3]) / 2 < -0.3) then
 			local dim = o.lit ~= nil and (k - 0.5) / #edges > o.lit
 			line(out, a[1], a[2], lerp(a[1], b[1], p), lerp(a[2], b[2], p), dim and o.dim or o.stroke, width, o.alpha,
-				(hidden or o.dashed) and (' stroke-dasharray="' .. f(1.6 * U) .. " " .. f(1.6 * U) .. '"') or nil)
+				((hidden and not o.flat) or o.dashed) and (' stroke-dasharray="' .. f(1.6 * U) .. " " .. f(1.6 * U) .. '"') or nil)
 		end
 	end
 end

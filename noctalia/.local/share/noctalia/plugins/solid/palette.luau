@@ -81,8 +81,24 @@ local function mix(a, b, amount)
 	return out
 end
 
+-- A hue for lines (3:1, else the accent) and for small text (4.5:1, else the secondary text).
+local function hue(role)
+	return legible(3, role, "ACCENT", "FG_TEXT")
+end
+
+local function ink(role)
+	return legible(4.5, role, "FG_SECONDARY", "FG_TEXT")
+end
+
 return {
 	C = C,
+	hue = hue,
+	ink = ink,
+	-- each module and each workspace owns a hue, so a glance finds it by color
+	MODULE = { CPU = "VP_CYAN", MEM = "VP_MAGENTA", DISK = "BADGE", NET = "LINK", TEMP = "VP_ORANGE", BAT = "VP_GREEN" },
+	WORKSPACE = { "ACCENT", "VP_CYAN", "VP_MAGENTA", "VP_GREEN", "VP_ORANGE", "BADGE" },
+	WARN = hue("WARNING"), -- a module past 75%
+	CHARGE = hue("SUCCESS"), -- the battery while it charges,
 	contrast = contrast,
 	mix = mix,
 	-- signal is optional in a palette (theme falls back to error), and an older colors.sh lacks it

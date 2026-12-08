@@ -81,7 +81,8 @@ mouse wheel are the only second ways in.
 | **Mouse** | |
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
-The bar ([noctalia](apps/noctalia.md#bar)): click a workspace slot to go there, or scroll over
+The bar ([noctalia](apps/noctalia.md#bar)): click the Arch A for the launcher, right-click it for
+the session menu; click a workspace slot to go there, or scroll over
 the slots; click the clock to fold its modules for 6 s, middle-click it for the control center,
 right-click it for the launcher.
 

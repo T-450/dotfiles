@@ -2,9 +2,10 @@
 -- dotfiles/solid:solid, the bar's center island. A wireframe Platonic solid wrapped around an
 -- analog clock, after the classic plates of polyhedra nested in their duals (hidden edges dashed),
 -- the time on its left and the ISO date over the weekday on its right, flanked by the system as
--- geometry: CPU, MEM and DISK to the left, NET, TEMP and BAT to the right, each a small solid
--- turning on its own whose edges light clockwise with the value (a signal rule past 90%, or under
--- a low battery). A click folds the modules into the clock for 6 s; a second click opens them at
+-- geometry: CPU, MEM and DISK to the left, NET, TEMP and BAT to the right, each a small solid in
+-- its own hue turning on its own, whose edges light clockwise with the value (the warning color
+-- and a rule past 75%, signal past 90% or under a low battery). The clock's solid takes the
+-- active workspace's hue: the bar's ambiance follows the workspace. A click folds the modules into the clock for 6 s; a second click opens them at
 -- once. The other islands are the workspaces (workspaces.luau) and Noctalia's own status widgets.
 --   CPU load picks the solid (tetrahedron .. dodecahedron; a change draws the new one in), memory
 --   nests its duals behind the dial's glass, an urgent workspace or a low battery turns its edges
@@ -113,6 +114,17 @@ local function alarm()
 	return battery ~= nil and battery <= 15 and not charging
 end
 
+-- The ambiance: the active workspace's hue, which the clock's solid takes on.
+local function ambient()
+	local output = barWidget.outputName()
+	for _, ws in ipairs(workspaces) do
+		if ws.is_active and (output == nil or ws.output == nil or ws.output == output) then
+			return P.hue(P.WORKSPACE[math.min(ws.idx, #P.WORKSPACE)])
+		end
+	end
+	return EDGE_FROM
+end
+
 -- Clock: hour and minute hands as angles (0 = twelve, clockwise), and the minute.
 local function clockAngles()
 	local h = tonumber(noctalia.formatTime("%H")) or 0
@@ -162,7 +174,7 @@ local function drawHands(out, cx, cy, rad, hourA, minuteA)
 	end
 	hand(hourA, rad * 0.5, 1.4 * U, C.FG_TEXT)
 	hand(minuteA, rad * 0.8, 1 * U, C.FG_TEXT)
-	out[#out + 1] = '<circle cx="' .. f(cx) .. '" cy="' .. f(cy) .. '" r="' .. f(0.9 * U) .. '" fill="' .. EDGE_FROM .. '"/>'
+	out[#out + 1] = '<circle cx="' .. f(cx) .. '" cy="' .. f(cy) .. '" r="' .. f(0.9 * U) .. '" fill="' .. ambient() .. '"/>'
 end
 
 -- The spectrum as a ring of bars around the dial.
@@ -253,8 +265,14 @@ local function metrics()
 		list[#list + 1] = { label = charging and "BAT+" or "BAT", shape = stella, value = battery,
 			text = percent(battery), low = battery <= 15 and not charging }
 	end
+	-- each module in its own hue; past 75% the warning color, past 90% (or a low battery) signal
 	for _, m in ipairs(list) do
-		m.warn = m.low or (m.shape ~= stella and m.value >= 90)
+		local role = P.MODULE[m.label == "BAT+" and "BAT" or m.label]
+		local gauge = m.shape ~= stella
+		m.warn = m.low or (gauge and m.value >= 90)
+		m.high = gauge and m.value >= 75
+		m.color = m.warn and SIGNAL or (m.high and P.WARN or (m.label == "BAT+" and P.CHARGE or P.hue(role)))
+		m.ink = P.ink(role)
 	end
 	return list
 end
@@ -279,18 +297,19 @@ local function drawModules(out, cx, cy, t)
 			local sx = x0 + side * (MODULE / 2) * U
 			drawSolid(out, m.shape, sx, cy, (MODULE / 2) * U * lerp(0.4, 1, lt),
 				(MOTION and A.yaw or math.pi / 4) * (i % 2 == 0 and -1 or 1) + i * 0.7, {
-					stroke = m.warn and "url(#s)" or "url(#g)", width = U, alpha = lt,
+					stroke = m.color, width = U, alpha = lt,
 					lit = clamp(m.value / 100, 0, 1),
 				})
 			local tx = side < 0 and (sx - (MODULE / 2 + 5) * U) or (sx + (MODULE / 2 + 5) * U)
 			local anchor = side < 0 and "end" or "start"
 			text(out, tx, cy + 2 * U, 14, m.text, C.FG_TEXT, anchor, lt, ' font-weight="bold"')
-			text(out, tx, cy + 13 * U, 9, m.label, LABEL, anchor, lt, ' letter-spacing="' .. f(0.5 * U) .. '"')
-			if m.warn then
-				-- a rule over the label: signal is a line color, too faint for small text on some palettes
+			text(out, tx, cy + 13 * U, 9, m.label, m.ink, anchor, lt, ' letter-spacing="' .. f(0.5 * U) .. '"')
+			if m.high or m.warn then
+				-- a rule over the label in the state's color: a line color, too faint for small text
+				-- on some palettes
 				local w = 18 * U
 				out[#out + 1] = '<rect x="' .. f(side < 0 and tx - w or tx) .. '" y="' .. f(cy + 4.5 * U) .. '" width="'
-					.. f(w) .. '" height="' .. f(1.5 * U) .. '" fill="' .. SIGNAL .. '" fill-opacity="' .. f(lt) .. '"/>'
+					.. f(w) .. '" height="' .. f(1.5 * U) .. '" fill="' .. m.color .. '" fill-opacity="' .. f(lt) .. '"/>'
 			end
 		end
 	end
@@ -313,7 +332,8 @@ local function svg(width)
 	}
 	-- the edges' gradient runs along the isometric x axis, like niri's focus ring
 	local dx, dy = math.cos(math.pi / 6) * VH / 2, math.sin(math.pi / 6) * VH / 2
-	gradient(out, "g", cx - dx, cy - dy, cx + dx, cy + dy, EDGE_FROM, EDGE_TO)
+	local hue = ambient()
+	gradient(out, "g", cx - dx, cy - dy, cx + dx, cy + dy, hue, P.mix(hue, EDGE_TO, 0.5))
 	gradient(out, "s", cx - dx, cy - dy, cx + dx, cy + dy, SIGNAL, SIGNAL)
 	out[#out + 1] = "</defs>"
 	drawObject(out, cx, cy)
@@ -475,6 +495,18 @@ end
 noctalia.compositor.subscribe(nil, function(event, data)
 	if event == "WorkspacesChanged" then
 		workspaces = data.workspaces
+	elseif event == "WorkspaceActivated" then
+		local output
+		for _, ws in ipairs(workspaces) do
+			if ws.id == data.id then
+				output = ws.output
+			end
+		end
+		for _, ws in ipairs(workspaces) do
+			if ws.output == output then
+				ws.is_active = ws.id == data.id
+			end
+		end
 	elseif event == "reset" then
 		workspaces = {} -- the compositor's fresh snapshot follows
 	elseif event == "WorkspaceUrgencyChanged" then

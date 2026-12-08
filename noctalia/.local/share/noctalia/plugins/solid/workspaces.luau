@@ -2,10 +2,10 @@
 -- dotfiles/solid:workspaces, the bar's left island: a slot for each workspace of this bar's
 -- output that niri keeps (the named ones, config.kdl) or that is in use, each its own solid from
 -- the clock island's ladder (1 tetrahedron, 2 cube, 3 octahedron, 4 icosahedron, 5 dodecahedron,
--- further ones the stella octangula). The others rest small, without their far edges, in the quiet
--- color (solid with windows, dashed empty, signal when urgent); the active one stands full size in the accent
--- gradient. Switching plays the move between: the new one grows, turns and draws its
--- edges in, the old one plays the same frames back.
+-- further ones the stella octangula), each in its own hue. The others rest small, without their
+-- far edges: in their hue with windows, dashed in the quiet color when empty, signal when urgent;
+-- the active one stands full size in its hue's gradient. Switching plays the move between: the
+-- new one grows, turns and draws its edges in, the old one plays the same frames back.
 -- Click a slot to go there; scroll for the next or previous one.
 -- Each slot is an image in a row the shell lays out (so each is its own click target). The images
 -- cannot be watched, so every frame is its own file, written the first time it shows (the palette
@@ -15,7 +15,7 @@
 
 local P = require("./palette.luau")
 local G = require("./geometry.luau")
-local SIGNAL, QUIET, EDGE_FROM, EDGE_TO = P.SIGNAL, P.QUIET, P.EDGE_FROM, P.EDGE_TO
+local SIGNAL, QUIET, EDGE_TO = P.SIGNAL, P.QUIET, P.EDGE_TO
 local U = G.U
 
 local W, H = 24, 30 -- px per slot
@@ -29,10 +29,15 @@ local SHAPES = { G.tetra, G.cube, G.octa, G.icosa, G.dodeca, G.stella }
 local ACTIVE_YAW, TURN = math.pi / 4, math.pi / 2 - 0.45
 local REST_YAW = ACTIVE_YAW - TURN
 
-local function frame(body)
+-- each workspace's own hue (palette.luau), the bar's ambiance while it is active
+local function hue(s)
+	return P.hue(P.WORKSPACE[s])
+end
+
+local function frame(body, s)
 	local cx, cy = W / 2 * U, H / 2 * U
 	local defs = {}
-	G.gradient(defs, "g", cx - FULL * U, cy - FULL * U, cx + FULL * U, cy + FULL * U, EDGE_FROM, EDGE_TO)
+	G.gradient(defs, "g", cx - FULL * U, cy - FULL * U, cx + FULL * U, cy + FULL * U, hue(s), P.mix(hue(s), EDGE_TO, 0.5))
 	return '<svg xmlns="http://www.w3.org/2000/svg" width="' .. W * U .. '" height="' .. H * U .. '" viewBox="0 0 '
 		.. W * U .. " " .. H * U .. '" fill="none"><defs>' .. defs[1] .. "</defs>" .. body .. "</svg>"
 end
@@ -44,13 +49,13 @@ local function draw(s, o, r, yaw)
 	return table.concat(out)
 end
 
--- t: 0 resting (as a workspace with windows) .. 1 active. The resting solid fades as the active
+-- t: 0 resting (as a workspace with windows, in its hue) .. 1 active. The resting solid fades as the active
 -- one grows out of it, turning onto the corner view and drawing its edges in clockwise.
 local function between(s, t)
 	local e = G.easeInOut(t)
 	local r = G.lerp(REST, FULL, e)
 	local yaw = REST_YAW + e * TURN
-	return draw(s, { stroke = QUIET, alpha = 1 - e, front = true }, r, yaw)
+	return draw(s, { stroke = hue(s), alpha = 1 - e, front = true }, r, yaw)
 		.. draw(s, { stroke = "url(#g)", alpha = math.min(1, e * 1.5), draw = e }, r, yaw)
 end
 
@@ -85,7 +90,7 @@ local function path(s, name)
 	local key = s .. "-" .. name
 	if written[key] == nil then
 		local file = dir .. "/ws-" .. key .. ".svg"
-		noctalia.writeFile(file, frame(body(s, name)))
+		noctalia.writeFile(file, frame(body(s, name), s))
 		written[key] = file
 	end
 	return written[key]

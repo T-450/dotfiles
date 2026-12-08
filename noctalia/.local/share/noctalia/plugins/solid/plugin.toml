@@ -4,7 +4,7 @@
 # from the palette (palette.luau). Enabled by config.toml ([plugins] enabled).
 id = "dotfiles/solid"
 name = "Solid"
-version = "2.0.0"
+version = "2.1.0"
 plugin_api = 54
 author = "dotfiles"
 license = "MIT"
@@ -36,3 +36,8 @@ hover_highlight = false  # the island is square; the shell's hover pill is round
 id = "workspaces"
 entry = "workspaces.luau"
 hover_highlight = false  # each slot is its own click target; the round pill would cover them all
+
+[[widget]]
+id = "start"
+entry = "start.luau"
+hover_highlight = false  # it turns on hover instead
