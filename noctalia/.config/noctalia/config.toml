@@ -14,6 +14,9 @@ date_format = "%Y-%m-%d"  # ISO 8601 everywhere the shell prints a date
 external_ip_enabled = true
 screen_time_enabled = true
 telemetry_enabled = true
+# no first-run wizard: its wallpaper, mode and palette are the repo's (theme), and on a fresh
+# install it would set Noctalia's own palette over them
+setup_wizard_enabled = false
 
 [shell.shadow]
 direction = "down_right"  # the light of the Isoform wallpaper and niri's slab sides: upper left
