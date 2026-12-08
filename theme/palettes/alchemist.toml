@@ -32,6 +32,7 @@ warning         = "#d7875f"  # color09 (WarningMsg, SpellCap)
 success         = "#87af87"  # color10 (MoreMsg, DiffAdd)
 info            = "#87afaf"  # color14 (Directory, Tag, SpecialComment)
 shadow          = "#000000"  # black
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#bcbcbc"  # foreground

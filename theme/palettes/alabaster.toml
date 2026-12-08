@@ -31,6 +31,7 @@ warning         = "#f4b371"  # DiagnosticWarn
 success         = "#6abf40"  # diffadd, terminal_color_2
 info            = "#71ade7"  # helix info = definition
 shadow          = "#000000"  # terminal_color_0
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#cecece"  # Normal fg

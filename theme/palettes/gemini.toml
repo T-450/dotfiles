@@ -32,6 +32,7 @@ warning         = "#ffd166"  # (DiagnosticWarn)
 success         = "#60d673"  # string (String)
 info            = "#60a5fa"  # (DiagnosticInfo)
 shadow          = "#000000"  # (constant)
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#e8e8e8"

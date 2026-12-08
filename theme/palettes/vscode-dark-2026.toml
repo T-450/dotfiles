@@ -34,6 +34,7 @@ warning         = "#e5ba7d"  # warning (DiagnosticWarn)
 success         = "#7ee787"  # green (GitSignsAdd)
 info            = "#6796e6"  # info (DiagnosticInfo)
 shadow          = "#000000"  # (constant)
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#bbbebf"

@@ -35,6 +35,7 @@ warning         = "#e3c78a"  # yellow: DiagnosticWarn / Todo / IncSearch
 success         = "#36c692"  # emerald: DiagnosticOk / lualine insert / Underlined
 info            = "#74b2ff"  # sky: DiagnosticInfo
 shadow          = "#000000"  # constant
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#bdbdbd"  # terminalcolors.com foreground

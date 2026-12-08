@@ -37,6 +37,7 @@ warning         = "#b58900"  # yellow: Search / SpellLocal
 success         = "#859900"  # green: Statement / diffAdded / lualine.insert
 info            = "#268bd2"  # blue: MoreMsg / ModeMsg
 shadow          = "#002b36"  # base03: Solarized darkest tone
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#657b83"  # base00: terminalcolors.com foreground
