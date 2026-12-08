@@ -18,8 +18,8 @@ local G = require("./geometry.luau")
 local SIGNAL, QUIET, EDGE_FROM, EDGE_TO = P.SIGNAL, P.QUIET, P.EDGE_FROM, P.EDGE_TO
 local U = G.U
 
-local W, H = 26, 32 -- px per slot
-local REST, FULL = 6.5, 11 -- px: a resting solid's radius, the active one's
+local W, H = 24, 30 -- px per slot
+local REST, FULL = 6, 10.5 -- px: a resting solid's radius, the active one's
 local FRAMES = 10 -- the move between, at 30 a second: a third of a second
 local FRAME_MS, REST_MS = 33, 60000
 local SHAPES = { G.tetra, G.cube, G.octa, G.icosa, G.dodeca, G.stella }

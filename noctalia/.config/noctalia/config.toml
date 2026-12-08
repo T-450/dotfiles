@@ -41,8 +41,8 @@ path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (re
 # with niri's struts and gaps (24 + 16 px), so they stand over the windows' edges.
 [bar.default]
 font_family = "Lilex Nerd Font"  # the shell's font
-thickness = 42
-capsule_thickness = 0.95  # 40 px islands
+thickness = 38
+capsule_thickness = 0.95  # 36 px islands
 background_opacity = 0.0
 compositor_blur = false
 border_width = 0.0

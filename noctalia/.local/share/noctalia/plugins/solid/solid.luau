@@ -21,13 +21,13 @@ local P = require("./palette.luau")
 local C, SIGNAL, QUIET, EDGE_FROM, EDGE_TO, LABEL = P.C, P.SIGNAL, P.QUIET, P.EDGE_FROM, P.EDGE_TO, P.LABEL
 
 local U = 2 -- SVG units per logical pixel (geometry.luau's)
-local H = 34 -- the object's size in px; its island (a bar capsule) is 40 tall
+local H = 32 -- the object's size in px; its island (a bar capsule) is 36 tall
 local VH = H * U
-local GAP = 8 -- px between the object and the text on each side
-local SIDE = 78 -- px of text room on each side (the date; the time is as wide), so the object is centered
-local SPACE = 10 -- px between the clock's text and the first module
-local MODULE_W = 72 -- px per module: its solid, the value and label, the room to the next
-local MODULE = 24 -- px: a module's solid
+local GAP = 6 -- px between the object and the text on each side
+local SIDE = 78 -- px of text room on each side (the date), so the object is centered
+local SPACE = 8 -- px between the clock's text and the first module
+local MODULE_W = 68 -- px per module: its solid, the value and label, the room to the next
+local MODULE = 22 -- px: a module's solid
 local OPEN_MS, HOLD_MS, CLOSE_MS = 650, 6000, 500
 local FONT = "Lilex Nerd Font" -- the shell's font (config.toml [shell] font_family), the terminal's too
 local NEST_SCALE, NEST_TWIST = 0.6, 0.45
@@ -318,7 +318,7 @@ local function svg(width)
 	out[#out + 1] = "</defs>"
 	drawObject(out, cx, cy)
 	local gap = (H / 2 + GAP) * U
-	text(out, cx - gap, cy + 8.5 * U, 24, noctalia.formatTime("%H:%M"), C.FG_TEXT, "end", 1, ' font-weight="bold"')
+	text(out, cx - gap, cy + 8 * U, 22, noctalia.formatTime("%H:%M"), C.FG_TEXT, "end", 1, ' font-weight="bold"')
 	text(out, cx + gap, cy - 1 * U, 13, noctalia.formatTime("%Y-%m-%d"), C.FG_TEXT, "start", 1, ' font-weight="bold"')
 	text(out, cx + gap, cy + 12 * U, 11, string.upper(noctalia.formatTime("%A")), LABEL, "start", 1,
 		' letter-spacing="' .. f(0.5 * U) .. '"')
