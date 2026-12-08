@@ -2,6 +2,9 @@
 // Layout, animations and overview for niri. Noctalia draws its own surfaces' shapes and shadows.
 layout {
     gaps 16
+    // The wallpaper lives in the backdrop (window-rules.kdl), so it stays put while workspaces
+    // slide; a workspace's own background would cover it.
+    background-color "transparent"
     center-focused-column "on-overflow"
     // A lone window sits in the middle instead of hugging the left edge.
     always-center-single-column
