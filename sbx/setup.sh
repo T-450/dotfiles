@@ -8,7 +8,12 @@ command -v sbx >/dev/null || exit 0
 sbx settings get telemetry.disabled &>/dev/null || { echo "skip    sbx settings (daemon unavailable)"; exit 0; }
 set_() {
 	[[ $(sbx settings get "$1" 2>/dev/null) == "$2" ]] && return 0
-	sbx settings set "$1" "$2" >/dev/null && echo "config  sbx $1"
+	# administrator settings need a signed-in sbx (a fresh machine, CI): skip them until `sbx login`
+	if sbx settings set "$1" "$2" >/dev/null 2>&1; then
+		echo "config  sbx $1"
+	else
+		echo "skip    sbx $1 (sign in first: sbx login)"
+	fi
 }
 set_ telemetry.disabled true
 set_ kit.allowedSources '["docker.io/","dhi.io/","ghcr.io/t-450/"]'
