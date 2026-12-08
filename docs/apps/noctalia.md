@@ -1,14 +1,14 @@
 # noctalia
 
-[Noctalia](https://github.com/noctalia-dev/noctalia) v5, the desktop shell: bar, launcher, notifications, OSD, session menu, polkit agent, tray and wallpaper in one native process.
+[Noctalia](https://github.com/noctalia-dev/noctalia) v5, the desktop shell: bar, launcher, notifications, OSD, session menu, polkit agent, tray, wallpaper, lock screen and idle in one native process.
 
 `noctalia.service` starts it with the session (`Type=notify`, wanted by `graphical-session.target`). It owns `org.freedesktop.Notifications`, the tray watcher and the polkit agent (`polkit_agent = true`). Keys reach it through `noctalia msg` ([keybindings](../keybindings.md)): the launcher (`panel-toggle launcher`), the session menu (`panel-toggle session`), volume and brightness with their OSD, and lock-and-suspend.
 
-The repo sets only what it decides; everything else is upstream's default (`example.toml` in the Noctalia repo). `config.toml` turns on the polkit agent, makes the palette's `isoform.png` the wallpaper, and turns off `lock_before_suspend` while swayidle and gtklock still lock ([swayidle](swayidle.md)). Colors come from `theme`: `palettes/palette.json` is the active palette in Noctalia's 16 palette roles (from the palette's Material roles, `bg_hover`, `shadow` and the terminal colors), and `theme.toml` selects it with `source = "custom"` and the palette's dark or light `mode`. Noctalia's app templates are off: `theme` themes every other app, and its niri template would write an `include` into the linked `config.kdl`. `reload.sh` restarts the unit after `theme set`, so the new palette, mode and picture apply.
+The repo sets only what it decides; everything else is upstream's default (`example.toml` in the Noctalia repo). `config.toml` turns on the polkit agent, makes the palette's `isoform.png` the wallpaper, and `idle.toml` locks at 5 min and turns the displays off at 10 min through `niri-idle` ([session](../session.md#idle)). The lock screen (Super+Shift+Escape, `noctalia msg session lock`) authenticates through PAM's `login` service and locks before every suspend. Colors come from `theme`: `palettes/palette.json` is the active palette in Noctalia's 16 palette roles (from the palette's Material roles, `bg_hover`, `shadow` and the terminal colors), and `theme.toml` selects it with `source = "custom"` and the palette's dark or light `mode`. Noctalia's app templates are off: `theme` themes every other app, and its niri template would write an `include` into the linked `config.kdl`. `reload.sh` restarts the unit after `theme set`, so the new palette, mode and picture apply.
 
 **Settings UI.** Changes made in Noctalia's settings (and `noctalia msg config-set`, `wallpaper-set`, imv's Shift+W) are saved to `~/.local/state/noctalia/settings.toml`, outside the repo, and override the repo's files. `install.sh --check` does not see them. Delete that file to come back to the repo's settings.
 
-**isoform.png** (`render.sh`, run by `theme`): the Isoform wallpaper, drawn from the palette in about a second: rounded slabs, pills and cylinders on an isometric dot floor, flat tops with sides shaded by the way they face, quiet neutral pieces plus one each in `accent`, `badge`, `link` and `warning`, and the upper left kept empty for windows and the greeter card. The layout is seeded by the palette slug, so each palette always gets the same picture; it is remade only when a color or the script changes. One copy is linked to `~/.local/share/backgrounds/isoform.png` (Noctalia, gtklock), one goes to `/usr/share/backgrounds/` (`install.sh --system`, for the greeter).
+**isoform.png** (`render.sh`, run by `theme`): the Isoform wallpaper, drawn from the palette in about a second: rounded slabs, pills and cylinders on an isometric dot floor, flat tops with sides shaded by the way they face, quiet neutral pieces plus one each in `accent`, `badge`, `link` and `warning`, and the upper left kept empty for windows and the greeter card. The layout is seeded by the palette slug, so each palette always gets the same picture; it is remade only when a color or the script changes. One copy is linked to `~/.local/share/backgrounds/isoform.png` (Noctalia's desktop and lock screen), one goes to `/usr/share/backgrounds/` (`install.sh --system`, for the greeter).
 
 ## Reference
 
@@ -18,6 +18,7 @@ The repo sets only what it decides; everything else is upstream's default (`exam
 **Linked into your home** (stow, `install.sh --link`):
 
 - `~/.config/noctalia/config.toml`
+- `~/.config/noctalia/idle.toml`
 - `~/.config/noctalia/palettes/palette.json`
 - `~/.config/noctalia/theme.toml`
 - `~/.config/systemd/user/noctalia.service`

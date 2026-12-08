@@ -2,13 +2,13 @@
 
 The compositor and the session: greetd's ReGreet starts `niri-session`, and niri tiles the windows in scrolling columns.
 
-`niri-session` runs `niri.service` (`niri --session`), which imports the display into the user manager and starts `graphical-session.target`. Every session daemon is a user unit wanted by that target ([Noctalia](noctalia.md), swayidle, blueman), so `config.kdl` spawns nothing. Quitting niri (Mod+Shift+E, Ctrl+Alt+Delete, or Log out in Noctalia's session menu) ends `niri.service`, and the target, bound to it, stops every unit with it.
+`niri-session` runs `niri.service` (`niri --session`), which imports the display into the user manager and starts `graphical-session.target`. Every session daemon is a user unit wanted by that target ([Noctalia](noctalia.md), blueman), so `config.kdl` spawns nothing. Quitting niri (Mod+Shift+E, Ctrl+Alt+Delete, or Log out in Noctalia's session menu) ends `niri.service`, and the target, bound to it, stops every unit with it.
 
 Colors in `visual.kdl` come from the palette, and so do its Isoform shapes: 16 px gaps, every window and popup surface at the `shape_corner_large` token radius, a soft deep shadow. On top of upstream: a lone window is centered, hover focuses without scrolling, keyboard focus warps the pointer, up/down flow on into the next workspace, browsers open at the wide (2/3) preset, utility windows, Noctalia's settings and picture-in-picture float, apps drop client-side decorations (`prefer-no-csd`), and a screencast window wears the error color. The overview's backdrop is the palette's `bg_desktop`. `debug { honor-xdg-activation-with-invalid-serial }` lets Noctalia's notification actions focus their window. `xwayland-satellite` is installed so X11 apps have a server to talk to.
 
 The `environment` block in `config.kdl` is what niri's children see; `.config/environment.d/10-wayland.conf` holds the same values for units (relogin to apply). A variable both need goes in both.
 
-`niri-idle` (`sleep`, `wake`) powers the monitors off and on for swayidle, and while an external display is connected holds a logind lid inhibitor, so closing the lid with every display asleep does not suspend a docked laptop ([session](../session.md#idle)).
+`niri-idle` (`sleep`, `wake`) powers the monitors off and on for Noctalia's idle, and while an external display is connected holds a logind lid inhibitor, so closing the lid with every display asleep does not suspend a docked laptop ([session](../session.md#idle)).
 
 `reload.sh` re-reads the config after `theme set`; niri also reloads on its own when a config file changes. Check a change with `niri validate -c ~/.config/niri/config.kdl`.
 

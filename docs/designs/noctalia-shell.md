@@ -2,7 +2,7 @@
 
 *   **Author:** T-450
 *   **Date:** 2026-12-07
-*   **Status:** draft, awaiting spec approval
+*   **Status:** approved 2026-12-07; M1 and M2 built on branch `noctalia-shell`, desktop-vm pending
 
 ## Overview
 
@@ -152,8 +152,8 @@ logout needs no helper.
 noctalia/
   packages                                   noctalia
   .config/systemd/user/noctalia.service      repo unit (below)
-  .config/noctalia/shell.toml                bar, launcher, notifications, OSD, session menu
-  .config/noctalia/idle.toml                 [idle], [lockscreen] (M2)
+  .config/noctalia/config.toml               polkit agent, wallpaper (everything else: upstream defaults)
+  .config/noctalia/idle.toml                 [idle] (M2)
   .config/noctalia/theme.toml                [theme] source = "custom", custom_palette = "palette";
                                              [theme.templates] enable_builtin_templates = false,
                                              enable_community_templates = false
@@ -206,23 +206,9 @@ updated in the same commit.
 
 ### Idle and lock (M2)
 
-```toml
-[lockscreen]
-lock_before_suspend = true
-
-[idle]
-behavior_order = ["lock", "screen-off"]
-
-[idle.behavior.lock]
-action = "lock"
-timeout = 300
-
-[idle.behavior.screen-off]
-action = "command"
-timeout = 600
-command = "~/.local/bin/niri-idle sleep"
-resume_command = "~/.local/bin/niri-idle wake"
-```
+As built: `noctalia/.config/noctalia/idle.toml` (lock 300 s, screen-off 600 s through
+`niri-idle sleep` / `wake`). `lock_before_suspend` is Noctalia's default (on), so the repo does
+not set it. `noctalia.service` runs `niri-idle wake` before every start, as swayidle did.
 
 `niri-idle` keeps its job: power off the monitors, and hold the logind lid inhibitor while an
 external display is connected. The lid itself stays logind's (`HandleLidSwitch` unchanged), so

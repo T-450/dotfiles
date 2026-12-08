@@ -31,7 +31,7 @@ binds {
     XF86PowerOff hotkey-overlay-title="Session Menu" { spawn-sh "noctalia msg panel-toggle session"; }
     XF86Suspend { spawn-sh "noctalia msg session lock-and-suspend"; }
     XF86Sleep { spawn-sh "systemctl hibernate"; }
-    Super+Shift+Escape hotkey-overlay-title="Lock Screen" { spawn "gtklock" "-d"; }
+    Super+Shift+Escape hotkey-overlay-title="Lock Screen" { spawn-sh "noctalia msg session lock"; }
 
     // Volume through Noctalia: 5% steps, capped at 100%, with its OSD.
     // The allow-when-locked=true property makes them work even when the session is locked.

@@ -36,7 +36,7 @@ A new need either fits one of these or extends install.sh/theme for **every** ap
 - Update the keybindings listing (`docs/keybindings.md`) every time a keybinding is added or changed.
 - Don't write tests: the user runs the required commands and verifies. `tests/run` must still pass.
 - **Check every change in [desktop-vm](docs/apps/desktop-vm.md) before calling it done**, never in
-  the live session (no second niri, no locker such as gtklock, no reloading the user's apps to
+  the live session (no second niri, no locking the screen, no reloading the user's apps to
   test): `desktop-vm up` installs the working tree in a VM, reboots and records the boot;
   `desktop-vm check` logs in at the greeter
   and runs `tests/run` in that session (PASS/FAIL, `verdict.json`). Look at what you changed: the
@@ -64,9 +64,9 @@ A new need either fits one of these or extends install.sh/theme for **every** ap
   it, review `git diff` and keep only changes the user decided on.
 - **Session daemons are user units** with `PartOf=`/`After=`/`Requisite=graphical-session.target`
   and `WantedBy=graphical-session.target`, in the app's `.config/systemd/user/`. No `exec_once`,
-  no `dbus-update-activation-environment`. The lock is `gtklock -d` and
-  swayidle keeps `KillMode=process`. Never `systemctl --user disable`/`reenable` a repo unit:
-  systemd deletes a linked unit file on disable (install.sh --link restores it).
+  no `dbus-update-activation-environment`. Lock and idle are Noctalia's (`noctalia.service`).
+  Never `systemctl --user disable`/`reenable` a repo unit: systemd deletes a linked unit file on
+  disable (install.sh --link restores it).
 - Env vars: the `environment` block in `niri/.config/niri/config.kdl` for niri's children,
   `niri/.config/environment.d/` for units; a variable both need goes in both.
 - Git: work on a branch and merge to `main`; push to `origin` (github.com/T-450/dotfiles, public:

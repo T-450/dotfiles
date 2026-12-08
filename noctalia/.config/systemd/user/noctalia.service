@@ -8,6 +8,9 @@ Requisite=graphical-session.target
 [Service]
 # notify: started means the shell is drawn and owns its D-Bus names (notifications, tray, polkit)
 Type=notify
+# idle's screen-off holds a lid inhibitor that only wake releases; wake is idempotent, so a restart
+# while idle can't leave the lid inhibited
+ExecStartPre=-%h/.local/bin/niri-idle wake
 ExecStart=/usr/bin/noctalia
 Restart=on-failure
 

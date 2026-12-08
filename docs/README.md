@@ -46,7 +46,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor text files open with | mousepad, gspell |
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
 | [niri](apps/niri.md) | The compositor and the session: greetd's ReGreet starts `niri-session`, and niri tiles the windows in scrolling columns | niri, xwayland-satellite |
-| [noctalia](apps/noctalia.md) | [Noctalia](https://github.com/noctalia-dev/noctalia) v5, the desktop shell: bar, launcher, notifications, OSD, session menu, polkit agent, tray and wallpaper in one native process | noctalia, librsvg |
+| [noctalia](apps/noctalia.md) | [Noctalia](https://github.com/noctalia-dev/noctalia) v5, the desktop shell: bar, launcher, notifications, OSD, session menu, polkit agent, tray, wallpaper, lock screen and idle in one native process | noctalia, librsvg |
 | [pi](apps/pi.md) | Pi, the coding agent (`pi`), with the LazyPi extension catalog and a theme for every palette | pi-coding-agent-bin, ripgrep, python-pillow, ffmpeg |
 | [plymouth](apps/plymouth.md) | The boot and shutdown splash: Plymouth with the `i_use_arch_btw` theme (AUR) | plymouth, plymouth-i_use_arch_btw-git |
 | [podman](apps/podman.md) | Containers without a root daemon: rootless Podman behind the `docker` command (podman-docker), `docker compose` through podman-compose, and a Docker-compatible API socket for testcontainers and devcontainers | podman, podman-docker, podman-compose, podman-desktop |
@@ -57,7 +57,6 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [runner-up](apps/runner-up.md) | CI on this machine: [runner-up](https://github.com/kunchenguid/runner-up) runs this repo's GitHub Actions jobs, each in a fresh Arch Linux KVM VM | github-cli, qemu-base |
 | [sbx](apps/sbx.md) | Docker Sandboxes (`sbx`): runs a coding agent (Claude Code, Codex, OpenCode, ...) in its own microVM with your project mounted, so an agent running without approval prompts can't reach the rest of the machine | - |
 | [screenshot](apps/screenshot.md) | grim and slurp, plus `slurp-pick` (slurp in the palette's colors) | grim, slurp, wl-clipboard |
-| [swayidle](apps/swayidle.md) | Idle handling: lock, then displays off | swayidle, gtklock, gtklock-userinfo-module, gtklock-powerbar-module |
 | [tealdeer](apps/tealdeer.md) | tealdeer: `tldr` pages, short examples for command-line tools | tealdeer |
 | [theme](apps/theme.md) | The template renderer: `theme` renders every app's `*.tmpl` from the active palette, runs each `render.sh`, and reloads the apps | python, jq |
 | [thinkpad](apps/thinkpad.md) | ThinkPad T14 hardware: microcode, audio DSP firmware, Intel video drivers, fingerprint reader, firmware updates and TLP power management | intel-ucode, sof-firmware, intel-media-driver, vulkan-intel, fprintd, fwupd, bolt, tlp, powertop, smartmontools, nvme-cli, brightnessctl |

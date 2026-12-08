@@ -1,0 +1,17 @@
+# Idle: lock at 5 min, displays off at 10 min, both counted from the last input (locking does not
+# reset them). The lock screen also locks before every suspend ([lockscreen] lock_before_suspend,
+# on by default), so a closed lid resumes locked. Inhibitors (a playing video) hold both off.
+[idle]
+behavior_order = ["lock", "screen-off"]
+
+[idle.behavior.lock]
+action = "lock"
+timeout = 300
+
+# niri-idle, not the native screen_off: while an external display is connected it also holds a
+# logind lid inhibitor, so a docked laptop with every display asleep does not suspend.
+[idle.behavior.screen-off]
+action = "command"
+timeout = 600
+command = "$HOME/.local/bin/niri-idle sleep"
+resume_command = "$HOME/.local/bin/niri-idle wake"

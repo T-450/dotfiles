@@ -21,7 +21,7 @@ The user session is niri with the Noctalia shell. Binds live in `niri/.config/ni
 | XF86Suspend | `noctalia msg session lock-and-suspend` |
 | XF86Sleep | `systemctl hibernate` |
 | Super+Shift+E, Ctrl+Alt+Delete | quit niri (log out) without asking |
-| Super+Shift+Escape | `gtklock -d` (the palette-styled lock card), the same command swayidle runs |
+| Super+Shift+Escape | Noctalia's lock screen (`noctalia msg session lock`), the same lock idle and suspend use |
 | Print | niri's screenshot UI |
 | Shift+Print | niri `screenshot-screen` |
 | Alt+Print | niri `screenshot-window` (the focused window) |
