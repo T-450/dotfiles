@@ -5,6 +5,147 @@
 
 [shell]
 polkit_agent = true  # the session's polkit agent (pkexec, udisks, NetworkManager prompts)
+font_family = "IBM Plex Mono"
+# Isoform is drawn in straight lines: every shell surface is a square-cornered slab.
+corner_radius_scale = 0.0
+circular_avatar = false
+time_format = "{:%H:%M}"
+date_format = "%Y-%m-%d"  # ISO 8601 everywhere the shell prints a date
+external_ip_enabled = true
+screen_time_enabled = true
+telemetry_enabled = true
+
+[shell.shadow]
+direction = "down_right"  # the light of the Isoform wallpaper and niri's slab sides: upper left
+
+[shell.panel]
+transparency_mode = "soft"
+clipboard_position = "auto"
+polkit_position = "auto"
+
+[shell.screen_corners]
+size = 1
+
+[wallpaper]
+transition_on_startup = true
 
 [wallpaper.default]
 path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (render.sh)
+
+# The bar is one object: a wireframe Platonic solid (the dotfiles/solid plugin, in
+# ~/.local/share/noctalia/plugins/solid) on a single square island in the middle of a clear strip.
+# Load picks the solid, memory nests its duals, the hour turns it, its vertices are the
+# workspaces; the tooltip has the numbers. Launcher, panels and tray-free status are on keys
+# (docs/keybindings.md).
+[bar.default]
+font_family = "Terminess Nerd Font"
+thickness = 40
+background_opacity = 0.0
+compositor_blur = true
+radius = 0
+margin_ends = 16
+margin_edge = 8
+padding = 0
+widget_spacing = 0
+shadow = false
+capsule_thickness = 0.95
+start = []
+center = ["group:solid"]
+end = []
+
+[[bar.default.capsule_group]]
+id = "solid"
+members = ["solid"]
+fill = "surface_container"
+border = "outline_variant"
+border_width = 1.0
+padding = 6.0
+radius = 0.0
+opacity = 0.92
+
+[widget.solid]
+type = "dotfiles/solid:solid"
+
+[plugins]
+enabled = ["dotfiles/solid"]
+auto_update = "official"  # community plugins change only when the repo says so
+
+[brightness]
+enable_scheduled_brightness = true
+sync_all_monitors = true
+
+[location]
+auto_locate = true
+
+[nightlight]
+force = true
+
+[osd.kinds]
+nightlight = false
+
+[lockscreen]
+blurred_desktop = true
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = ["lockscreen-widget-0000000000000001", "lockscreen-login-box@eDP-1", "lockscreen-widget-0000000000000002"]
+
+[lockscreen_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+type = "login_box"
+output = "eDP-1"
+cx = 960.0
+cy = 442.0
+box_width = 400.0
+box_height = 70.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 0.0
+input_radius = 0.0
+center_password_text = false
+input_opacity = 1.0
+layout = "compact"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_media_controls = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+type = "clock"
+output = "eDP-1"
+cx = 960.0
+cy = 116.0
+box_width = 320.0
+box_height = 176.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+clock_style = "digital"
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+type = "label"
+output = "eDP-1"
+cx = 296.0
+cy = 236.0
+box_width = 240.0
+box_height = 80.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0

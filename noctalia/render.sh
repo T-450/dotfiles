@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # noctalia/render.sh: isoform.png, the desktop, greeter and lock wallpaper, drawn from the palette:
-# rounded slabs, pills and cylinders on an isometric floor, flat tops with sides shaded by the way
-# they face, mostly neutral with a few accent pieces. Run by `theme` after rendering templates;
+# square-cornered beams, slabs and towers on an isometric floor, flat tops with sides shaded by the
+# way they face, mostly neutral with a few accent pieces. Run by `theme` after rendering templates;
 # remade only when its inputs changed. The layout is seeded by the palette slug, so a palette
 # always gets the same picture. Usage: render.sh
 set -euo pipefail
@@ -89,17 +89,16 @@ pieces = []
 for _ in range(2000):
     if len(pieces) == 18:
         break
-    kind = rnd.choice(("pill", "pill", "slab", "drum"))
-    if kind == "pill":
+    # straight edges only, like the windows and the shell: r = 0 is a plain box
+    kind = rnd.choice(("beam", "beam", "slab", "tower"))
+    if kind == "beam":
         long, short = rnd.choice((3, 4, 5, 6)), rnd.choice((1, 2))
         w, d = (long, short) if rnd.random() < 0.5 else (short, long)
-        r = short / 2
     elif kind == "slab":
         w, d = rnd.choice(((2, 2), (3, 2), (2, 3), (3, 3)))
-        r = 0.6
     else:
         w = d = rnd.choice((1, 2))
-        r = w / 2
+    r = 0
     x, y = rnd.randrange(1, COLS - w - 1), rnd.randrange(1, ROWS - d - 1)
     cells = {(i, j) for i in range(x - 1, x + w + 1) for j in range(y - 1, y + d + 1)}
     sx, sy = iso(x + w / 2, y + d / 2)
@@ -107,7 +106,7 @@ for _ in range(2000):
     if cells & taken or not (W * 0.08 < sx < W * 0.98 and H * 0.12 < sy < H * 0.98) or (sx < W * 0.45 and sy < H * 0.5):
         continue
     taken |= cells
-    h = rnd.choice((0.5, 1, 1, 1.5, 2)) if kind != "drum" else rnd.choice((1.5, 2.5))
+    h = rnd.choice((0.5, 1, 1, 1.5, 2)) if kind != "tower" else rnd.choice((1.5, 2.5))
     pieces.append([x + y, x, y, w, d, h, r, neutral])
 # few colored pieces, many quiet ones: the maze reads as structure, the accents as points
 for piece, color in zip(rnd.sample(pieces, len(accents)), accents):

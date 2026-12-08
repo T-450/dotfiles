@@ -185,7 +185,7 @@ Which apps use each role (generated from the templates):
 | `shape_corner_large` | greeter, gtk |
 | `shape_corner_medium` | gtk |
 | `shape_corner_none` | niri |
-| `signal` | niri |
+| `signal` | niri, theme |
 | `slug` | fastfetch, firefox, ghostty, greeter, gtk, helix, mousepad, mpv, niri, noctalia, pi, qt, theme |
 | `success` | btop, claude, fastfetch, gtk, mpv, pi, qutebrowser, theme, vim |
 | `syn_boolean` | helix, mousepad, vim |

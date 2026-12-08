@@ -1,0 +1,16 @@
+# The bar as one object: a wireframe Platonic solid after the classic nested-polyhedra plates,
+# reshaped by the desktop's signals (solid.luau). Enabled by config.toml ([plugins] enabled).
+id = "dotfiles/solid"
+name = "Solid"
+version = "1.0.0"
+plugin_api = 54
+author = "dotfiles"
+license = "MIT"
+dependencies = []
+tags = ["bar", "niri"]
+icon = "ikosaedr"
+description = "One wireframe polyhedron for the whole bar: load picks the solid, memory nests its duals, the hour turns it, vertices are workspaces."
+
+[[widget]]
+id = "solid"
+entry = "solid.luau"
