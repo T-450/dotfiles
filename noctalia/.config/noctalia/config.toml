@@ -32,36 +32,26 @@ transition_on_startup = true
 [wallpaper.default]
 path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (render.sh)
 
-# The bar is one object: a wireframe Platonic solid (the dotfiles/solid plugin, in
-# ~/.local/share/noctalia/plugins/solid) on a single square island in the middle of a clear strip.
-# Load picks the solid, memory nests its duals, the hour turns it, its vertices are the
-# workspaces; the tooltip has the numbers. Launcher, panels and tray-free status are on keys
-# (docs/keybindings.md).
+# The bar is one object: a wireframe Platonic solid around a clock (the dotfiles/solid plugin, in
+# ~/.local/share/noctalia/plugins/solid) heading a row of system modules, in the middle of a solid,
+# square, full-width strip with a hairline edge: one more slab of the isoform. Load picks the solid,
+# memory nests its duals, its vertices are the workspaces, a click folds the row, music turns it
+# into a star; docs/apps/noctalia.md#bar.
 [bar.default]
 font_family = "Terminess Nerd Font"
-thickness = 40
-background_opacity = 0.0
-compositor_blur = true
+thickness = 46
+background_opacity = 1.0
+compositor_blur = false
+border_width = 1.0
 radius = 0
-margin_ends = 16
-margin_edge = 8
+margin_ends = 0
+margin_edge = 0
 padding = 0
 widget_spacing = 0
 shadow = false
-capsule_thickness = 0.95
 start = []
-center = ["group:solid"]
+center = ["solid"]
 end = []
-
-[[bar.default.capsule_group]]
-id = "solid"
-members = ["solid"]
-fill = "surface_container"
-border = "outline_variant"
-border_width = 1.0
-padding = 6.0
-radius = 0.0
-opacity = 0.92
 
 [widget.solid]
 type = "dotfiles/solid:solid"

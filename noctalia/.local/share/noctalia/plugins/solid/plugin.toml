@@ -1,16 +1,23 @@
-# The bar as one object: a wireframe Platonic solid after the classic nested-polyhedra plates,
-# reshaped by the desktop's signals (solid.luau). Enabled by config.toml ([plugins] enabled).
+# The bar as one object: a wireframe Platonic solid around a clock, after the classic nested-polyhedra
+# plates, reshaped by the desktop's signals (solid.luau). Enabled by config.toml ([plugins] enabled).
 id = "dotfiles/solid"
 name = "Solid"
-version = "1.0.0"
+version = "1.1.0"
 plugin_api = 54
 author = "dotfiles"
 license = "MIT"
 dependencies = []
 tags = ["bar", "niri"]
 icon = "ikosaedr"
-description = "One wireframe polyhedron for the whole bar: load picks the solid, memory nests its duals, the hour turns it, vertices are workspaces."
+description = "One wireframe polyhedron around a clock heading a row of system modules: load picks the solid, memory nests its duals, vertices are workspaces, music turns it into a star."
 
 [[widget]]
 id = "solid"
 entry = "solid.luau"
+
+  # the PipeWire spectrum behind the media form: a ring of bars, the star's vertices pulse
+  [[widget.setting]]
+  key = "audio_spectrum"
+  type = "bool"
+  label = "Audio spectrum while a player plays"
+  default = true

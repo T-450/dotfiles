@@ -10,24 +10,33 @@ The repo sets only what it decides; everything else is upstream's default (`exam
 
 ## Bar
 
-The bar is one object: a wireframe Platonic solid on a single square island in the middle of a
-clear strip, after the classic plates of polyhedra nested in their duals (accent edges, hidden
-edges dashed). It is the repo's own plugin, `dotfiles/solid`
-(`.local/share/noctalia/plugins/solid/`, enabled in `config.toml`), and the object is the readout:
+The bar is a solid, square, full-width strip (`surface`, a hairline edge, no blur): one more
+slab of the isoform. In its middle sits one object, a wireframe Platonic solid wrapped around an
+analog clock after the classic plates of polyhedra nested in their duals (hidden edges dashed),
+heading a row of system modules. It is the repo's own plugin, `dotfiles/solid`
+(`.local/share/noctalia/plugins/solid/`, enabled in `config.toml`):
 
 | Signal | Shape |
 |---|---|
-| CPU load (smoothed): <15, <35, <55, <75, more | tetrahedron, cube, octahedron, icosahedron, dodecahedron; a change turns it a quarter |
-| memory: <40, <60, <80, more | 1 to 4 levels: each nests the dual inside, at 0.6 scale and turned |
-| the clock | one turn an hour about its vertical axis, from the isometric view |
-| workspaces | its front vertices, left to right; the active one large in `accent` |
-| an urgent workspace, battery ≤15% discharging | edges and that vertex in `signal` (TrackPoint red) |
+| CPU load (smoothed): <15, <35, <55, <75, more | tetrahedron, cube, octahedron, icosahedron, dodecahedron; a new one draws in edge by edge, clockwise, as the old one fades |
+| memory: <40, <60, <80, more | 1 to 4 levels: each nests the dual, at 0.6 scale, behind the dial's tinted glass |
+| the clock | the dial; the minute hand sweeps to each new minute; time and date beside it |
+| workspaces | the solid's front vertices, left to right; the active one large in `accent` |
+| an urgent workspace, battery ≤15% discharging | edges in `signal` (TrackPoint red) |
+| a player playing (MPRIS) | a stella octangula (two tetrahedra) whose vertices pulse with the sound, and a ring of spectrum bars around the dial (PipeWire, the plugin's `audio_spectrum` setting) |
 
-The tooltip has the date, time, CPU, memory, workspace and battery as numbers. Click: control
-center; right-click: launcher. It draws an SVG (librsvg) into its data directory only when what it
-shows changes, checks the stats every 2 s, and runs at 30 frames a second only during the 450 ms
-turn. Colors come from `~/.config/theme/colors.sh`, so `theme set` (which restarts the shell)
-restyles it.
+The row after the clock: one solid per metric (CPU icosahedron, memory dodecahedron, disk cube,
+network octahedron, temperature tetrahedron, battery stella) whose edges light clockwise like a
+gauge, with the value and a label; a `signal` rule under the value at 90% or a low battery. It is
+always slowly alive: the solids turn once in 90 s, each nested dual turns against its parent at its
+own rate and breathes on its own phase. **Click** folds the row into the object alone for 6 s (a
+second click unfolds it); middle-click: control center; right-click: launcher.
+
+Contrast holds on every palette: the plugin measures each role against `bg_desktop` and
+`bg_surface` and takes the first that reaches WCAG 3:1 for lines (`fg_muted`, else `fg_secondary`;
+`badge`, else `accent`) and 4.5:1 for text; there are no faded edges. Every frame is an SVG (librsvg)
+written to `$XDG_RUNTIME_DIR/noctalia-solid/` (tmpfs), 30 a second; the stats are read every second.
+Colors come from `~/.config/theme/colors.sh`, so `theme set` (which restarts the shell) restyles it.
 
 **isoform.png** (`render.sh`, run by `theme`): the Isoform wallpaper, drawn from the palette in about a second: square-cornered beams, slabs and towers on an isometric dot floor, flat tops with sides shaded by the way they face, quiet neutral pieces plus one each in `accent`, `badge`, `link` and `warning`, and the upper left kept empty for windows and the greeter card. The layout is seeded by the palette slug, so each palette always gets the same picture; it is remade only when a color or the script changes. One copy is linked to `~/.local/share/backgrounds/isoform.png` (Noctalia's desktop and lock screen), one goes to `/usr/share/backgrounds/` (`install.sh --system`, for the greeter).
 

@@ -1,35 +1,84 @@
 --!nonstrict
--- dotfiles/solid: the whole bar is one wireframe Platonic solid, after the classic plates of
--- polyhedra nested in their duals (white edges on black, hidden edges dashed). The object is
--- the readout:
---   CPU load        which solid: tetrahedron, cube, octahedron, icosahedron, dodecahedron
---   memory          how deep it nests: each level is the dual inside, smaller and turned
---   the clock       it turns once an hour about its vertical axis (a minute hand)
---   workspaces      its front vertices, left to right; the focused one lit in the accent
---   attention       an urgent workspace or a low battery turns its edges to the signal color
--- The numbers are in the tooltip. Click: control center; right click: launcher.
--- Colors are the palette's (~/.config/theme/colors.sh), so `theme set` restyles it.
+-- dotfiles/solid: the whole bar is one object, a wireframe Platonic solid wrapped around an analog
+-- clock, after the classic plates of polyhedra nested in their duals (hidden edges dashed). It is
+-- always slowly alive: the solid turns, each nested dual turns the other way and breathes on its
+-- own phase. Three states, blended with eased animations:
+--   rest     CPU load picks the solid (tetrahedron .. dodecahedron; a change draws the new one in),
+--            memory nests its duals, its front vertices are the workspaces (the active one lit),
+--            and an urgent workspace or a low battery turns it to the palette's signal color
+--   row      by default it heads a row: the time and date beside it, then one solid per metric
+--            (CPU, memory, disk, network, temperature, battery when there is one) whose edges
+--            light up like a gauge; a click folds the row into the object alone for a few
+--            seconds (a second click unfolds it at once)
+--   media    while a player plays, it becomes a stella octangula (two tetrahedra) whose vertices
+--            and a ring of spectrum bars around the clock move with the sound
+-- Frames are SVG (librsvg) written to the runtime dir (tmpfs), 30 a second.
+-- Plain Lua 5.1 syntax on purpose: Luau runs it, and luajit can test it outside the shell.
 
 local PHI = (1 + math.sqrt(5)) / 2
-local VIEW = 64 -- SVG units, drawn at PX logical pixels
-local PX = 30
+local U = 2 -- SVG units per logical pixel
+local H = 40 -- the object's height in px: the bar is 46, with a 1 px outline
+local VH = H * U
+local MODULE_W = 86 -- px per metric module: solid, gap, value, room before the next
 local ISO_PITCH = math.atan(1 / math.sqrt(2)) -- the isometric view: 35.26 degrees down
-local NEST_SCALE = 0.6
-local NEST_TWIST = 0.45 -- radians each nested level turns against its parent
+local NEST_SCALE, NEST_TWIST = 0.6, 0.45
+local SPIN = 2 * math.pi / 90000 -- radians per ms: one slow turn in 90 s
+local BREATH = 2 * math.pi / 5200 -- the nested duals breathe once in 5.2 s
+local OPEN_MS, HOLD_MS, CLOSE_MS = 650, 6000, 500
+local SHAPE_MS, SWEEP_MS, MUSIC_MS = 900, 600, 500
+local FRAME_MS = 33
+local TAU = 2 * math.pi
 
--- Geometry ------------------------------------------------------------------------------
+-- Maths ------------------------------------------------------------------------------------
 
-type Vec = { number }
-type Solid = { v: { Vec }, e: { { number } } }
+local function clamp(x, a, b)
+	if x < a then
+		return a
+	elseif x > b then
+		return b
+	end
+	return x
+end
 
-local function dist(a: Vec, b: Vec): number
+local function lerp(a, b, t)
+	return a + (b - a) * t
+end
+
+local function easeOut(t)
+	return 1 - (1 - t) ^ 3
+end
+
+local function easeInOut(t)
+	if t < 0.5 then
+		return 4 * t * t * t
+	end
+	return 1 - (-2 * t + 2) ^ 3 / 2
+end
+
+-- math.atan2 is not in every Lua: one that works everywhere
+local function angle(x, y)
+	if x > 0 then
+		return math.atan(y / x)
+	elseif x < 0 then
+		return math.atan(y / x) + (y >= 0 and math.pi or -math.pi)
+	end
+	return y >= 0 and math.pi / 2 or -math.pi / 2
+end
+
+local function f(n)
+	return string.format("%.2f", n)
+end
+
+-- Geometry ---------------------------------------------------------------------------------
+
+local function dist(a, b)
 	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2 + (a[3] - b[3]) ^ 2)
 end
 
 -- Every sign combination of each template point, without the duplicates zeros make.
-local function expand(templates: { Vec }): { Vec }
+local function expand(templates)
 	local out, seen = {}, {}
-	for _, t in templates do
+	for _, t in ipairs(templates) do
 		for sx = -1, 1, 2 do
 			for sy = -1, 1, 2 do
 				for sz = -1, 1, 2 do
@@ -37,7 +86,7 @@ local function expand(templates: { Vec }): { Vec }
 					local key = string.format("%.4f %.4f %.4f", p[1], p[2], p[3])
 					if not seen[key] then
 						seen[key] = true
-						table.insert(out, p)
+						out[#out + 1] = p
 					end
 				end
 			end
@@ -47,13 +96,13 @@ local function expand(templates: { Vec }): { Vec }
 end
 
 -- Scaled to a unit circumradius; the edges join the nearest vertex pairs.
-local function solid(points: { Vec }): Solid
+local function solid(points)
 	local r = 0
-	for _, p in points do
+	for _, p in ipairs(points) do
 		r = math.max(r, math.sqrt(p[1] ^ 2 + p[2] ^ 2 + p[3] ^ 2))
 	end
 	local v = {}
-	for i, p in points do
+	for i, p in ipairs(points) do
 		v[i] = { p[1] / r, p[2] / r, p[3] / r }
 	end
 	local nearest = math.huge
@@ -66,9 +115,27 @@ local function solid(points: { Vec }): Solid
 	for i = 1, #v do
 		for j = i + 1, #v do
 			if dist(v[i], v[j]) < nearest * 1.01 then
-				table.insert(e, { i, j })
+				e[#e + 1] = { i, j }
 			end
 		end
+	end
+	return { v = v, e = e }
+end
+
+-- Two solids drawn as one (a compound): vertices and edges side by side.
+local function compound(a, b)
+	local v, e = {}, {}
+	for i, p in ipairs(a.v) do
+		v[i] = p
+	end
+	for i, p in ipairs(b.v) do
+		v[#a.v + i] = p
+	end
+	for _, x in ipairs(a.e) do
+		e[#e + 1] = x
+	end
+	for _, x in ipairs(b.e) do
+		e[#e + 1] = { x[1] + #a.v, x[2] + #a.v }
 	end
 	return { v = v, e = e }
 end
@@ -79,6 +146,7 @@ local cube = solid(expand({ { 1, 1, 1 } }))
 local octa = solid(expand({ { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }))
 local icosa = solid(expand({ { 0, 1, PHI }, { 1, PHI, 0 }, { PHI, 0, 1 } }))
 local dodeca = solid(expand({ { 1, 1, 1 }, { 0, 1 / PHI, PHI }, { 1 / PHI, PHI, 0 }, { PHI, 0, 1 / PHI } }))
+local stella = compound(tetra, tetraDual)
 
 -- The load ladder, fewest faces first, each with the dual it nests.
 local LADDER = {
@@ -90,7 +158,7 @@ local LADDER = {
 }
 
 -- Rotate about the vertical axis by yaw, then tip toward the viewer by the iso pitch; +z faces us.
-local function project(p: Vec, yaw: number): (number, number, number)
+local function project(p, yaw)
 	local cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(ISO_PITCH), math.sin(ISO_PITCH)
 	local x = p[1] * cy + p[3] * sy
 	local z = -p[1] * sy + p[3] * cy
@@ -99,49 +167,119 @@ local function project(p: Vec, yaw: number): (number, number, number)
 	return x, y, z
 end
 
--- Signals ---------------------------------------------------------------------------------
+-- Palette ----------------------------------------------------------------------------------
 
-local colors: { [string]: string } = {}
-local function loadColors()
+-- Every color comes from the palette (theme writes colors.sh); a missing one draws in the text color.
+local C = setmetatable({}, {
+	__index = function()
+		return "currentColor"
+	end,
+})
+do
 	local text = noctalia.readFile(noctalia.expandPath("~/.config/theme/colors.sh")) or ""
 	for key, hex in string.gmatch(text, 'THEME_([%u_]+)="(#%x+)"') do
-		colors[key] = hex
+		C[key] = hex
 	end
 end
-loadColors()
 
-local function color(key: string, fallback: string): string
-	return colors[key] or fallback
+-- WCAG contrast, so every line holds 3:1 and every word 4.5:1 on the bar (surface: bg_desktop)
+-- and on the dial (bg_surface), whichever palette is active.
+local function luminance(hex)
+	if type(hex) ~= "string" or #hex < 7 then
+		return nil
+	end
+	local sum = 0
+	for i, w in ipairs({ 0.2126, 0.7152, 0.0722 }) do
+		local c = tonumber(string.sub(hex, 2 * i, 2 * i + 1), 16) / 255
+		c = c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4
+		sum = sum + w * c
+	end
+	return sum
 end
 
-local cpu, ram = 0, 0 -- smoothed percentages
-local battery: number?, charging = nil, false
-local workspaces: { any } = {}
+local function contrast(hex)
+	local l = luminance(hex)
+	if l == nil then
+		return 0
+	end
+	local worst = math.huge
+	for _, bg in ipairs({ C.BG_DESKTOP, C.BG_SURFACE }) do
+		local b = luminance(bg)
+		if b ~= nil then
+			worst = math.min(worst, (math.max(l, b) + 0.05) / (math.min(l, b) + 0.05))
+		end
+	end
+	return worst
+end
+
+-- The first role that reaches the ratio; the last one is the safe floor.
+local function legible(ratio, ...)
+	local roles = { ... }
+	for _, role in ipairs(roles) do
+		if contrast(C[role]) >= ratio then
+			return C[role]
+		end
+	end
+	return C[roles[#roles]]
+end
+
+local QUIET = legible(3, "FG_MUTED", "FG_SECONDARY", "FG_TEXT") -- back, nested and unlit edges
+local EDGE_TO = legible(3, "BADGE", "ACCENT", "FG_TEXT") -- the edges' gradient: accent to this
+local EDGE_FROM = legible(3, "ACCENT", "FG_TEXT")
+local LABEL = legible(4.5, "FG_SECONDARY", "FG_TEXT") -- the small labels under the values
+
+-- Signals ----------------------------------------------------------------------------------
+
+local stats = { cpu = 0, ram = 0, disk = 0, net = 0, netBytes = 0, temp = nil } -- smoothed
+local battery, charging = nil, false
+local workspaces = {}
+local media = nil -- the playing MPRIS player, or nil
+local bands = {} -- spectrum, 0..1 each
+local hasDisk = noctalia.diskStats ~= nil
+
+local function trim(s)
+	return (string.gsub(string.gsub(s, "^%s+", ""), "%s+$", ""))
+end
 
 local function readBattery()
 	local cap = noctalia.readFile("/sys/class/power_supply/BAT0/capacity")
 	local status = noctalia.readFile("/sys/class/power_supply/BAT0/status") or ""
-	battery = cap and tonumber(noctalia.string.trim(cap)) or nil
-	charging = noctalia.string.trim(status) ~= "Discharging"
+	battery = cap and tonumber(trim(cap)) or nil
+	charging = trim(status) ~= "Discharging"
 end
 
-local function sampleStats()
+local function sample(alpha)
 	local s = noctalia.systemStats()
-	if s == nil then
-		return
+	if s ~= nil then
+		-- smoothed, so the solid does not flicker between two shapes at a threshold
+		stats.cpu = lerp(stats.cpu, s.cpu.usagePercent, alpha)
+		stats.ram = lerp(stats.ram, s.ram.usagePercent, alpha)
+		local bytes = s.net.rxBytesPerSec + s.net.txBytesPerSec
+		stats.netBytes = lerp(stats.netBytes, bytes, alpha)
+		-- 1 KB/s .. 100 MB/s on a log scale
+		stats.net = clamp((math.log(math.max(stats.netBytes, 1)) / math.log(10) - 3) / 5, 0, 1) * 100
+		if s.cpu.tempC ~= nil then
+			stats.temp = lerp(stats.temp or s.cpu.tempC, s.cpu.tempC, alpha)
+		end
 	end
-	-- smoothed, so the solid does not flicker between two shapes at a threshold
-	cpu += (s.cpu.usagePercent - cpu) * 0.3
-	ram += (s.ram.usagePercent - ram) * 0.3
+	if hasDisk then
+		local d = noctalia.diskStats("/")
+		if d ~= nil then
+			stats.disk = d.usagePercent
+		end
+	end
+	readBattery()
+	local m = noctalia.mediaPlayer and noctalia.mediaPlayer() or nil
+	media = (m ~= nil and m.status == "Playing") and m or nil
 end
 
 -- Workspaces of this bar's output, in niri's order.
-local function myWorkspaces(): { any }
+local function myWorkspaces()
 	local output = barWidget.outputName()
 	local mine = {}
-	for _, ws in workspaces do
+	for _, ws in ipairs(workspaces) do
 		if output == nil or ws.output == nil or ws.output == output then
-			table.insert(mine, ws)
+			mine[#mine + 1] = ws
 		end
 	end
 	table.sort(mine, function(a, b)
@@ -150,19 +288,508 @@ local function myWorkspaces(): { any }
 	return mine
 end
 
-local refresh: (() -> ())? = nil -- set below, once draw() exists
+local function tierOf(percent, steps)
+	local t = 1
+	for i, bound in ipairs(steps) do
+		if percent >= bound then
+			t = i + 1
+		end
+	end
+	return t
+end
 
-noctalia.compositor.subscribe(nil, function(event: string, data: any)
+local function shapeTier()
+	return tierOf(stats.cpu, { 15, 35, 55, 75 })
+end
+
+local function depth()
+	return tierOf(stats.ram, { 40, 60, 80 })
+end
+
+local function alarm()
+	for _, ws in ipairs(myWorkspaces()) do
+		if ws.is_urgent then
+			return true
+		end
+	end
+	return battery ~= nil and battery <= 15 and not charging
+end
+
+-- Clock: hour and minute hands as angles (0 = twelve, clockwise), and the minute.
+local function clockAngles()
+	local h = tonumber(noctalia.formatTime("%H")) or 0
+	local m = tonumber(noctalia.formatTime("%M")) or 0
+	return ((h % 12) + m / 60) / 12 * TAU, m / 60 * TAU, m
+end
+
+-- Animation state ------------------------------------------------------------------------
+
+local A = {
+	now = 0,
+	yaw = math.pi / 4, -- the solid's own slow turn, from the isometric corner view
+	compose = 1, -- 0 folded .. 1 the row (the default)
+	composeTarget = 1,
+	composeUntil = 0,
+	music = 0, -- 0 clock .. 1 star
+	shapeFrom = nil, -- nowMs a new shape started drawing in
+	prevTier = nil, -- the shape fading out meanwhile
+	sweepFrom = nil, -- nowMs the minute hand started sweeping
+	minuteFrom = 0, -- the angle it sweeps from
+	lastMinute = nil,
+	lastTier = nil,
+}
+
+-- Drawing ------------------------------------------------------------------------------------
+
+local function gradient(out, id, x1, y1, x2, y2, from, to)
+	out[#out + 1] = '<linearGradient id="' .. id .. '" gradientUnits="userSpaceOnUse" x1="' .. f(x1)
+		.. '" y1="' .. f(y1) .. '" x2="' .. f(x2) .. '" y2="' .. f(y2) .. '"><stop offset="0" stop-color="'
+		.. from .. '"/><stop offset="1" stop-color="' .. to .. '"/></linearGradient>'
+end
+
+-- One wireframe. o: stroke, width, alpha, draw (0..1 edges drawing in, clockwise), lit (0..1
+-- gauge: edges clockwise from twelve, the rest dim), pulse (vertex index -> radius factor).
+local function drawSolid(out, shape, cx, cy, r, yaw, o)
+	local pts = {}
+	for i, v in ipairs(shape.v) do
+		local x, y, z = project(v, yaw)
+		local k = o.pulse and o.pulse(i) or 1
+		pts[i] = { cx + x * r * k, cy - y * r * k, z }
+	end
+	local order = {}
+	for k, e in ipairs(shape.e) do
+		local a, b = pts[e[1]], pts[e[2]]
+		local mx, my = (a[1] + b[1]) / 2 - cx, (a[2] + b[2]) / 2 - cy
+		order[k] = { e = e, t = (math.pi / 2 - angle(mx, -my)) % TAU }
+	end
+	if o.lit ~= nil or o.draw ~= nil then
+		table.sort(order, function(a, b)
+			return a.t < b.t
+		end)
+	end
+	local n = #order
+	for k, it in ipairs(order) do
+		local a, b = pts[it.e[1]], pts[it.e[2]]
+		local hidden = (a[3] + b[3]) / 2 < 0
+		local p = 1
+		if o.draw ~= nil then
+			p = clamp(o.draw * 1.6 - (k - 1) / n * 0.6, 0, 1)
+		end
+		if p > 0 then
+			local stroke, width, alpha = o.stroke, o.width, o.alpha or 1
+			if o.lit ~= nil and (k - 0.5) / n > o.lit then
+				stroke, width = QUIET, o.width * 0.7
+			end
+			if alpha > 0.01 then
+				local bx, by = lerp(a[1], b[1], p), lerp(a[2], b[2], p)
+				out[#out + 1] = '<line x1="' .. f(a[1]) .. '" y1="' .. f(a[2]) .. '" x2="' .. f(bx) .. '" y2="' .. f(by)
+					.. '" stroke="' .. stroke .. '" stroke-width="' .. f(width) .. '" stroke-opacity="' .. f(alpha) .. '"'
+					.. (hidden and (' stroke-dasharray="' .. f(1.6 * U) .. " " .. f(1.6 * U) .. '"') or "")
+					.. ' stroke-linecap="round"/>'
+			end
+		end
+	end
+	return pts
+end
+
+-- The dial the solid wraps: a disc that hides the outer edges behind it, and 12 ticks.
+local function drawDial(out, cx, cy, rad, alpha)
+	out[#out + 1] = '<circle cx="' .. f(cx) .. '" cy="' .. f(cy) .. '" r="' .. f(rad) .. '" fill="' .. C.BG_SURFACE
+		.. '" fill-opacity="' .. f(0.82 * alpha) .. '" stroke="' .. QUIET .. '" stroke-opacity="'
+		.. f(alpha) .. '" stroke-width="' .. f(0.5 * U) .. '"/>'
+	for i = 0, 11 do
+		local a = i / 12 * TAU
+		local major = i % 3 == 0
+		local r1, r2 = rad * (major and 0.66 or 0.8), rad * 0.9
+		out[#out + 1] = '<line x1="' .. f(cx + math.sin(a) * r1) .. '" y1="' .. f(cy - math.cos(a) * r1) .. '" x2="'
+			.. f(cx + math.sin(a) * r2) .. '" y2="' .. f(cy - math.cos(a) * r2) .. '" stroke="'
+			.. (major and C.FG_TEXT or QUIET) .. '" stroke-opacity="' .. f(alpha) .. '" stroke-width="'
+			.. f((major and 0.7 or 0.45) * U) .. '" stroke-linecap="round"/>'
+	end
+end
+
+-- The hands, over everything inside the dial.
+local function drawHands(out, cx, cy, rad, hourA, minuteA, alpha)
+	local function hand(a, len, width, color)
+		-- a halo in the dial's color first, so the hands read over the duals turning inside
+		out[#out + 1] = '<line x1="' .. f(cx - math.sin(a) * rad * 0.12) .. '" y1="' .. f(cy + math.cos(a) * rad * 0.12)
+			.. '" x2="' .. f(cx + math.sin(a) * len) .. '" y2="' .. f(cy - math.cos(a) * len) .. '" stroke="'
+			.. C.BG_SURFACE .. '" stroke-opacity="' .. f(alpha) .. '" stroke-width="' .. f(width + 1.6 * U)
+			.. '" stroke-linecap="round"/>'
+		out[#out + 1] = '<line x1="' .. f(cx - math.sin(a) * rad * 0.12) .. '" y1="' .. f(cy + math.cos(a) * rad * 0.12)
+			.. '" x2="' .. f(cx + math.sin(a) * len) .. '" y2="' .. f(cy - math.cos(a) * len) .. '" stroke="' .. color
+			.. '" stroke-opacity="' .. f(alpha) .. '" stroke-width="' .. f(width) .. '" stroke-linecap="round"/>'
+	end
+	hand(hourA, rad * 0.5, 1.3 * U, C.FG_TEXT)
+	hand(minuteA, rad * 0.8, 0.9 * U, C.FG_TEXT)
+	out[#out + 1] = '<circle cx="' .. f(cx) .. '" cy="' .. f(cy) .. '" r="' .. f(0.8 * U) .. '" fill="' .. C.ACCENT
+		.. '" fill-opacity="' .. f(alpha) .. '"/>'
+end
+
+-- The spectrum as a ring of bars around the dial.
+local function drawSpectrum(out, cx, cy, rad, amount)
+	local n = #bands
+	if n == 0 or amount <= 0.01 then
+		return
+	end
+	for i = 1, n do
+		local a = (i - 0.5) / n * TAU
+		local len = (0.6 + clamp(bands[i], 0, 1) * 6.5) * U * amount
+		local r1 = rad + 0.9 * U
+		out[#out + 1] = '<line x1="' .. f(cx + math.sin(a) * r1) .. '" y1="' .. f(cy - math.cos(a) * r1) .. '" x2="'
+			.. f(cx + math.sin(a) * (r1 + len)) .. '" y2="' .. f(cy - math.cos(a) * (r1 + len))
+			.. '" stroke="url(#g)" stroke-width="' .. f(0.8 * U) .. '" stroke-linecap="round" stroke-opacity="'
+			.. f(amount) .. '"/>'
+	end
+end
+
+-- The object at rest (and its media form), centered at cx; scale shrinks it as it unfolds.
+local function drawObject(out, cx, cy, scale, alpha)
+	if alpha <= 0.01 then
+		return
+	end
+	local r = (H / 2 - 1) * U * scale
+	local rad = r * 0.42
+	local tier = LADDER[shapeTier()]
+	local edge = alarm() and "url(#s)" or "url(#g)"
+	local music = easeInOut(A.music)
+	local yaw = A.yaw
+	local shapeDraw = nil
+	if A.shapeFrom ~= nil then
+		shapeDraw = easeInOut(clamp((A.now - A.shapeFrom) / SHAPE_MS, 0, 1))
+	end
+	-- the outgoing shape fades while the new one draws in, clockwise
+	if shapeDraw ~= nil and A.prevTier ~= nil then
+		drawSolid(out, LADDER[A.prevTier].outer, cx, cy, r, yaw, {
+			stroke = edge, width = 1.1 * U, alpha = alpha * (1 - music) * (1 - shapeDraw),
+		})
+	end
+	local outer = nil
+	local levels = music < 1 and depth() or 0
+	for level = 0, levels - 1 do
+		do
+			local shape = level % 2 == 0 and tier.outer or tier.dual
+			-- alive: each dual turns against its parent and breathes on its own phase
+			local dir = level % 2 == 0 and 1 or -1
+			local breath = 1 + (level > 0 and 0.06 * math.sin(A.now * BREATH + level * 1.7) or 0)
+			local pts = drawSolid(out, shape, cx, cy, r * NEST_SCALE ^ level * breath,
+				dir * yaw * (1 + 0.35 * level) + level * NEST_TWIST, {
+					stroke = level == 0 and edge or QUIET,
+					width = (level == 0 and 1.1 or 0.5) * U,
+					alpha = alpha * (1 - music) * 1,
+					draw = shapeDraw,
+				})
+			if level == 0 then
+				outer = pts
+			end
+		end
+	end
+	drawDial(out, cx, cy, rad, alpha) -- tinted glass: the duals turn faintly behind it
+	if music > 0 then
+		drawSolid(out, stella, cx, cy, r * 0.98, yaw * 1.6, {
+			stroke = edge,
+			width = 1.1 * U,
+			alpha = alpha * music,
+			pulse = function(i)
+				local n = math.max(#bands, 1)
+				local b = bands[1 + math.floor((i - 1) / 8 * n)] or 0
+				return 0.8 + 0.32 * clamp(b, 0, 1)
+			end,
+		})
+	end
+	drawSpectrum(out, cx, cy, rad, music * alpha)
+	local hourA, minuteA = clockAngles()
+	if A.sweepFrom ~= nil then
+		local t = easeInOut(clamp((A.now - A.sweepFrom) / SWEEP_MS, 0, 1))
+		local from = A.minuteFrom
+		if minuteA < from then
+			from = from - TAU -- 59 -> 0 sweeps forward
+		end
+		minuteA = lerp(from, minuteA, t)
+	end
+	drawHands(out, cx, cy, rad, hourA, minuteA, alpha)
+	-- workspaces: the outer solid's front vertices, left to right (all of them when there are
+	-- more workspaces than front ones: a tetrahedron shows three)
+	if outer ~= nil and music < 1 then
+		local mine = myWorkspaces()
+		local front = {}
+		for _, p in ipairs(outer) do
+			if p[3] >= 0 then
+				front[#front + 1] = p
+			end
+		end
+		if #mine > #front then
+			front = {}
+			for _, p in ipairs(outer) do
+				front[#front + 1] = p
+			end
+		end
+		table.sort(front, function(a, b)
+			return a[1] < b[1]
+		end)
+		for i, ws in ipairs(mine) do
+			local p = front[i]
+			if p == nil then
+				break
+			end
+			local fill = (ws.is_urgent and C.SIGNAL) or (ws.is_active and EDGE_FROM) or QUIET
+			out[#out + 1] = '<circle cx="' .. f(p[1]) .. '" cy="' .. f(p[2]) .. '" r="'
+				.. f((ws.is_active and 1.7 or 1) * U * scale) .. '" fill="' .. fill .. '" fill-opacity="'
+				.. f(alpha * (1 - music)) .. '"/>'
+		end
+	end
+end
+
+-- The row: the clock (the object itself), then one solid per metric this machine has.
+local CLOCK_W = 112 -- px: the object, the time and the date
+
+local function modules()
+	local list = {
+		{ clock = true, w = CLOCK_W, text = noctalia.formatTime("%H:%M"),
+			label = string.upper(noctalia.formatTime("%a %m-%d")) },
+		{ label = "CPU", shape = icosa, value = stats.cpu, text = string.format("%d%%", math.floor(stats.cpu + 0.5)) },
+		{ label = "MEM", shape = dodeca, value = stats.ram, text = string.format("%d%%", math.floor(stats.ram + 0.5)) },
+	}
+	if hasDisk then
+		list[#list + 1] = { label = "DISK", shape = cube, value = stats.disk,
+			text = string.format("%d%%", math.floor(stats.disk + 0.5)) }
+	end
+	local kb = stats.netBytes / 1024
+	local net = kb < 1000 and string.format("%dK", math.floor(kb + 0.5)) or string.format("%.1fM", kb / 1024)
+	list[#list + 1] = { label = "NET", shape = octa, value = stats.net, text = net }
+	if stats.temp ~= nil then
+		list[#list + 1] = { label = "TEMP", shape = tetra, value = clamp(stats.temp, 0, 100),
+			text = string.format("%d°", math.floor(stats.temp + 0.5)) }
+	end
+	if battery ~= nil then
+		list[#list + 1] = { label = charging and "BAT+" or "BAT", shape = stella, value = battery,
+			text = string.format("%d%%", battery), low = battery <= 15 and not charging }
+	end
+	local total = 0
+	for _, m in ipairs(list) do
+		m.w = m.w or MODULE_W
+		m.at = total -- px from the row's left edge
+		total = total + m.w
+	end
+	return list, total
+end
+
+local function label(out, x, m, alpha, warn)
+	out[#out + 1] = '<text x="' .. f(x) .. '" y="' .. f(VH / 2 + 2 * U) .. '" font-family="Terminess Nerd Font" '
+		.. 'font-size="' .. f(17 * U) .. '" font-weight="bold" fill="' .. C.FG_TEXT .. '" fill-opacity="'
+		.. f(alpha) .. '">' .. m.text .. "</text>"
+	out[#out + 1] = '<text x="' .. f(x) .. '" y="' .. f(VH / 2 + 14 * U) .. '" font-family="Terminess Nerd Font" '
+		.. 'font-size="' .. f(10 * U) .. '" letter-spacing="' .. f(1.2 * U) .. '" fill="' .. LABEL
+		.. '" fill-opacity="' .. f(alpha) .. '">' .. m.label .. "</text>"
+	if warn then
+		-- a rule under the value: signal is a line color, too faint for small text on some palettes
+		out[#out + 1] = '<rect x="' .. f(x) .. '" y="' .. f(VH / 2 + 4.5 * U) .. '" width="' .. f(20 * U)
+			.. '" height="' .. f(1.5 * U) .. '" fill="' .. C.SIGNAL .. '" fill-opacity="' .. f(alpha) .. '"/>'
+	end
+end
+
+-- t: 0 folded (the object alone, in the middle) .. 1 the row. The object slides to its place at
+-- the head of the row; the row spreads from the middle as the strip widens, each solid growing
+-- in a little after the one before it, and the numbers appear once the row is in place.
+local function drawRow(out, width, t)
+	local list, total = modules()
+	local ta = clamp((t - 0.75) / 0.25, 0, 1)
+	for i, m in ipairs(list) do
+		local cx = width / 2 + ((m.at + H / 2) * U - total * U / 2) * t
+		local tx = cx + (H / 2 + 6) * U
+		if m.clock then
+			drawObject(out, cx, VH / 2, 1, 1)
+			label(out, tx, m, ta, false)
+		else
+			local lt = easeOut(clamp(t * 1.25 - (i - 1) * 0.05, 0, 1))
+			if lt > 0.01 then
+				local warn = m.low or (m.label ~= "BAT" and m.label ~= "BAT+" and m.value >= 90)
+				drawSolid(out, m.shape, cx, VH / 2, (H / 2 - 2) * U * lerp(0.4, 1, lt),
+					A.yaw * (i % 2 == 0 and -1 or 1) + i * 0.7, {
+						stroke = warn and "url(#s)" or "url(#g)", width = 0.9 * U, alpha = lt,
+						lit = clamp(m.value / 100, 0, 1),
+					})
+				label(out, tx, m, ta, warn)
+			end
+		end
+	end
+end
+
+local function svg(widthPx)
+	local W = widthPx * U
+	local out = {
+		'<svg xmlns="http://www.w3.org/2000/svg" width="' .. W .. '" height="' .. VH .. '" viewBox="0 0 ' .. W .. " "
+			.. VH .. '" fill="none">',
+		"<defs>",
+	}
+	-- the edges' gradient runs along the isometric x axis, like niri's focus ring
+	local dx, dy = math.cos(math.pi / 6) * VH / 2, math.sin(math.pi / 6) * VH / 2
+	gradient(out, "g", W / 2 - dx, VH / 2 - dy, W / 2 + dx, VH / 2 + dy, EDGE_FROM, EDGE_TO)
+	gradient(out, "s", W / 2 - dx, VH / 2 - dy, W / 2 + dx, VH / 2 + dy, C.SIGNAL, C.SIGNAL)
+	out[#out + 1] = "</defs>"
+	drawRow(out, W, easeInOut(A.compose))
+	out[#out + 1] = "</svg>"
+	return table.concat(out, "\n")
+end
+
+local function tooltip()
+	local lines = {
+		noctalia.formatTime("%A %Y-%m-%d  %H:%M"),
+		LADDER[shapeTier()].name .. ": CPU " .. math.floor(stats.cpu + 0.5) .. "%, depth " .. depth() .. ": memory "
+			.. math.floor(stats.ram + 0.5) .. "%",
+	}
+	local mine = myWorkspaces()
+	for i, ws in ipairs(mine) do
+		if ws.is_active then
+			lines[#lines + 1] = "workspace " .. i .. " of " .. #mine
+		end
+	end
+	if battery ~= nil then
+		lines[#lines + 1] = "battery " .. battery .. "%" .. (charging and " (charging)" or "")
+	end
+	if media ~= nil then
+		local who = media.artists and media.artists[1] or media.identity
+		lines[#lines + 1] = "playing: " .. (media.title or "") .. ((who and who ~= "") and (" - " .. who) or "")
+	end
+	lines[#lines + 1] = "click: fold · middle: control center · right: launcher"
+	return table.concat(lines, "\n")
+end
+
+-- Frames -------------------------------------------------------------------------------------
+
+local dir = nil
+do
+	local runtime = noctalia.getenv("XDG_RUNTIME_DIR")
+	if runtime ~= nil and noctalia.mkdirAll(runtime .. "/noctalia-solid") then
+		dir = runtime .. "/noctalia-solid" -- tmpfs: frames never touch the disk
+	else
+		dir = noctalia.pluginDataDir()
+	end
+end
+local frame = 0
+local lastTooltip = ""
+
+local function widthPx()
+	local _, total = modules()
+	return math.floor(lerp(H, total, easeInOut(A.compose)) + 0.5)
+end
+
+local function draw()
+	if dir == nil then
+		return
+	end
+	local w = widthPx()
+	frame = 1 - frame -- two files in turn: the image never reads one half written
+	local path = dir .. "/solid-" .. frame .. ".svg"
+	noctalia.writeFile(path, svg(w))
+	barWidget.setImage(path, false, w, H)
+	local tip = tooltip()
+	if tip ~= lastTooltip then
+		barWidget.setTooltip(tip)
+		lastTooltip = tip
+	end
+end
+
+-- Advances every animation by dt ms.
+local function advance(dt)
+	A.yaw = (A.yaw + dt * SPIN) % (TAU * 20) -- the levels turn at different rates: keep the period long
+	if A.composeTarget == 0 and A.now >= A.composeUntil then
+		A.composeTarget = 1
+	end
+	if A.compose ~= A.composeTarget then
+		local step = dt / (A.composeTarget == 1 and OPEN_MS or CLOSE_MS)
+		A.compose = A.composeTarget == 1 and math.min(1, A.compose + step) or math.max(0, A.compose - step)
+	end
+	local musicTarget = media ~= nil and 1 or 0
+	if A.music ~= musicTarget then
+		local step = dt / MUSIC_MS
+		A.music = musicTarget == 1 and math.min(1, A.music + step) or math.max(0, A.music - step)
+	end
+	if A.shapeFrom ~= nil and A.now - A.shapeFrom >= SHAPE_MS then
+		A.shapeFrom, A.prevTier = nil, nil
+	end
+	if A.sweepFrom ~= nil and A.now - A.sweepFrom >= SWEEP_MS then
+		A.sweepFrom = nil
+	end
+end
+
+-- Starts the animations a change calls for: a new shape draws in, a new minute sweeps.
+local function notice()
+	local tier = shapeTier()
+	if A.lastTier ~= nil and tier ~= A.lastTier then
+		A.prevTier, A.shapeFrom = A.lastTier, A.now
+	end
+	A.lastTier = tier
+	local _, _, m = clockAngles()
+	if A.lastMinute ~= nil and m ~= A.lastMinute then
+		A.minuteFrom = A.lastMinute / 60 * TAU
+		A.sweepFrom = A.now
+	end
+	A.lastMinute = m
+end
+
+local lastTick = nil
+local lastSample = -math.huge
+
+local function tick()
+	A.now = noctalia.nowMs()
+	-- a long gap (suspend, a stalled shell) must not jump the animations
+	local dt = lastTick and math.min(A.now - lastTick, 100) or 0
+	lastTick = A.now
+	if A.now - lastSample >= 1000 then
+		sample(0.4)
+		lastSample = A.now
+	end
+	notice()
+	advance(dt)
+	draw()
+end
+
+function update()
+	noctalia.setUpdateInterval(FRAME_MS)
+	tick()
+end
+
+function onAudioSpectrum(valuesCsv, stateCsv)
+	local active = string.sub(stateCsv or "", 1, 1) == "1"
+	local i = 0
+	for v in string.gmatch(valuesCsv or "", "[^,]+") do
+		i = i + 1
+		local value = active and (tonumber(v) or 0) or 0
+		local old = bands[i] or 0
+		-- fast attack, slow release: bars jump with a beat and settle
+		bands[i] = value > old and value or lerp(old, value, 0.25)
+	end
+end
+
+function onClick()
+	A.now = noctalia.nowMs()
+	if A.composeTarget == 0 then
+		A.composeTarget = 1 -- a second click unfolds it at once
+	else
+		A.composeTarget, A.composeUntil = 0, A.now + CLOSE_MS + HOLD_MS
+	end
+end
+
+function onRightClick()
+	noctalia.runAsync({ "noctalia", "msg", "panel-toggle", "launcher" })
+end
+
+function onMiddleClick()
+	noctalia.runAsync({ "noctalia", "msg", "panel-toggle", "control-center" })
+end
+
+noctalia.compositor.subscribe(nil, function(event, data)
 	if event == "WorkspacesChanged" then
 		workspaces = data.workspaces
 	elseif event == "WorkspaceActivated" then
 		local output
-		for _, ws in workspaces do
+		for _, ws in ipairs(workspaces) do
 			if ws.id == data.id then
 				output = ws.output
 			end
 		end
-		for _, ws in workspaces do
+		for _, ws in ipairs(workspaces) do
 			if ws.output == output then
 				ws.is_active = ws.id == data.id
 			end
@@ -171,205 +798,10 @@ noctalia.compositor.subscribe(nil, function(event: string, data: any)
 			end
 		end
 	elseif event == "WorkspaceUrgencyChanged" then
-		for _, ws in workspaces do
+		for _, ws in ipairs(workspaces) do
 			if ws.id == data.id then
 				ws.is_urgent = data.urgent
 			end
 		end
-	elseif event == "reset" then
-		workspaces = {}
-	end
-	if refresh ~= nil then
-		refresh()
 	end
 end)
-
--- Drawing ---------------------------------------------------------------------------------
-
-local function tierOf(percent: number, steps: { number }): number
-	local t = 1
-	for i, bound in steps do
-		if percent >= bound then
-			t = i + 1
-		end
-	end
-	return t
-end
-
-local function shapeTier(): number
-	return tierOf(cpu, { 15, 35, 55, 75 })
-end
-
-local function depth(): number
-	return tierOf(ram, { 40, 60, 80 })
-end
-
-local function alarm(): boolean
-	for _, ws in myWorkspaces() do
-		if ws.is_urgent then
-			return true
-		end
-	end
-	return battery ~= nil and battery <= 15 and not charging
-end
-
-local function fmt(n: number): string
-	return string.format("%.2f", n)
-end
-
-local function svg(yaw: number): string
-	local tier = LADDER[shapeTier()]
-	local edge = alarm() and color("SIGNAL", "#e2231a") or color("ACCENT", "#a8c7fa")
-	local quiet = color("FG_MUTED", "#808080")
-	local c, r = VIEW / 2, VIEW * 0.45
-	local out = {
-		`<svg xmlns="http://www.w3.org/2000/svg" width="{VIEW}" height="{VIEW}" viewBox="0 0 {VIEW} {VIEW}" `
-			.. `fill="none" stroke-linecap="round">`,
-	}
-	local outerPoints = {}
-	for level = 0, depth() - 1 do
-		local shape = level % 2 == 0 and tier.outer or tier.dual
-		local scale = r * NEST_SCALE ^ level
-		local turn = yaw + level * NEST_TWIST
-		local pts = {}
-		for i, v in shape.v do
-			local x, y, z = project(v, turn)
-			pts[i] = { c + x * scale, c - y * scale, z }
-		end
-		if level == 0 then
-			outerPoints = pts
-		end
-		local stroke = level == 0 and edge or quiet
-		local width = level == 0 and 2.2 or 1.4
-		for _, e in shape.e do
-			local a, b = pts[e[1]], pts[e[2]]
-			local hidden = (a[3] + b[3]) / 2 < 0
-			table.insert(
-				out,
-				`<line x1="{fmt(a[1])}" y1="{fmt(a[2])}" x2="{fmt(b[1])}" y2="{fmt(b[2])}" stroke="{stroke}" `
-					.. `stroke-width="{width}"`
-					.. (hidden and ` stroke-dasharray="2.5 3" stroke-opacity="0.45"/>` or `/>`)
-			)
-		end
-	end
-	-- workspaces: the front vertices of the outer solid, left to right
-	-- (all of its vertices when there are more workspaces than front ones: a tetrahedron shows three)
-	local mine = myWorkspaces()
-	local front = {}
-	for _, p in outerPoints do
-		if p[3] >= 0 then
-			table.insert(front, p)
-		end
-	end
-	if #mine > #front then
-		front = table.clone(outerPoints)
-	end
-	table.sort(front, function(a, b)
-		return a[1] < b[1]
-	end)
-	for i, ws in mine do
-		local p = front[i]
-		if p == nil then
-			break
-		end
-		local fill = ws.is_urgent and color("SIGNAL", "#e2231a")
-			or ws.is_active and color("ACCENT", "#a8c7fa")
-			or quiet
-		local size = ws.is_active and 4.2 or 2.4
-		table.insert(out, `<circle cx="{fmt(p[1])}" cy="{fmt(p[2])}" r="{size}" fill="{fill}"/>`)
-	end
-	table.insert(out, "</svg>")
-	return table.concat(out, "\n")
-end
-
-local function tooltip(): string
-	local lines = {
-		noctalia.formatTime("%A %Y-%m-%d  %H:%M"),
-		`{LADDER[shapeTier()].name}: CPU {math.floor(cpu + 0.5)}%, depth {depth()}: memory {math.floor(ram + 0.5)}%`,
-	}
-	local mine = myWorkspaces()
-	for i, ws in mine do
-		if ws.is_active then
-			table.insert(lines, `workspace {i} of {#mine}`)
-		end
-	end
-	if battery ~= nil then
-		table.insert(lines, `battery {battery}%{charging and " (charging)" or ""}`)
-	end
-	return table.concat(lines, "\n")
-end
-
--- Frames ----------------------------------------------------------------------------------
-
-local dataDir = noctalia.pluginDataDir()
-local frame = 0
-local spinFrom: number? = nil -- nowMs when a shape change started its quarter turn
-local lastKey = ""
-local SPIN_MS = 450
-
-local function hourAngle(): number
-	local minute = tonumber(noctalia.formatTime("%M")) or 0
-	local second = tonumber(noctalia.formatTime("%S")) or 0
-	return math.pi / 4 + (minute * 60 + second) / 3600 * 2 * math.pi
-end
-
-local function draw()
-	if dataDir == nil then
-		return
-	end
-	local yaw = hourAngle()
-	if spinFrom ~= nil then
-		local t = math.min(1, (noctalia.nowMs() - spinFrom) / SPIN_MS)
-		yaw += (1 - (1 - t) ^ 3) * math.pi / 2 -- ease out: the new shape settles into place
-		if t >= 1 then
-			spinFrom = nil
-		end
-	end
-	-- two files in turn: the image never reads one half written
-	frame = 1 - frame
-	local path = `{dataDir}/solid-{frame}.svg`
-	noctalia.writeFile(path, svg(yaw))
-	barWidget.setImage(path, false, PX, PX)
-	barWidget.setTooltip(tooltip())
-end
-
-local lastShape, lastView = "", ""
-
--- Redraws when what the solid shows changed: a new shape or depth turns it a quarter first.
-refresh = function()
-	local shape = `{shapeTier()} {depth()}`
-	local mine = myWorkspaces()
-	local active = 0
-	for i, ws in mine do
-		if ws.is_active then
-			active = i
-		end
-	end
-	local view = `{shape} {alarm()} {#mine} {active} {noctalia.formatTime("%M")}`
-	if lastShape ~= "" and shape ~= lastShape then
-		spinFrom = noctalia.nowMs()
-	end
-	lastShape = shape
-	if view ~= lastView or spinFrom ~= nil then
-		lastView = view
-		draw()
-	end
-end
-
--- Every 2 s at rest (the stats sample rate); 30 frames a second only while it turns.
-function update()
-	if spinFrom == nil then
-		sampleStats()
-		readBattery()
-	end
-	refresh()
-	noctalia.setUpdateInterval(spinFrom ~= nil and 33 or 2000)
-end
-
-function onClick()
-	noctalia.runAsync({ "noctalia", "msg", "panel-toggle", "control-center" })
-end
-
-function onRightClick()
-	noctalia.runAsync({ "noctalia", "msg", "panel-toggle", "launcher" })
-end
