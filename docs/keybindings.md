@@ -55,6 +55,7 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+Shift+T | the window follows you between workspaces (toggle) |
 | **Workspaces** | |
 | Super+1…9 | workspace N; the same key again goes back to the previous workspace |
+| Super+0 | workspace 6, the first after the five named ones (with Shift, Ctrl, Alt and Alt+Shift: as 1…9) |
 | Super+Shift+1…9 (or Super+Ctrl) | move the column to workspace N |
 | Super+Alt+1…9 | move just the focused window to workspace N, and follow it |
 | Super+Alt+Shift+1…9 | send just the focused window to workspace N, stay here |
