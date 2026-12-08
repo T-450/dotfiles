@@ -5,7 +5,7 @@
 
 [shell]
 polkit_agent = true  # the session's polkit agent (pkexec, udisks, NetworkManager prompts)
-font_family = "IBM Plex Mono"
+font_family = "Lilex Nerd Font"  # the terminal's (Ghostty): one mono family on the desktop
 # Isoform is drawn in straight lines: every shell surface is a square-cornered slab.
 corner_radius_scale = 0.0
 circular_avatar = false
@@ -40,7 +40,7 @@ path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (re
 # (~/.local/share/noctalia/plugins/solid); docs/apps/noctalia.md#bar. The islands' ends line up
 # with niri's struts and gaps (24 + 16 px), so they stand over the windows' edges.
 [bar.default]
-font_family = "IBM Plex Mono"  # the shell's font
+font_family = "Lilex Nerd Font"  # the shell's font
 thickness = 42
 capsule_thickness = 0.95  # 40 px islands
 background_opacity = 0.0
