@@ -1377,18 +1377,22 @@ def wait_session(guest, uid, run, rt, timeout=120):
 
 
 def wait_screen_still(rt, still=3, timeout=60):
-    """A frame once its pixels have not changed for `still` seconds."""
+    """A frame once the screen has not changed for `still` seconds, apart from a strip of at most
+    a twentieth of its rows: a live readout (the bar's clock and system modules) never rests,
+    while a session still starting changes far more of the screen."""
     deadline = time.monotonic() + timeout
-    last_hash, since, frame = None, time.monotonic(), None
+    last, since, frame = None, time.monotonic(), None
     while time.monotonic() < deadline:
         try:
             w, h, fb = vnc_grab(rt / "vnc.sock")
         except VmError:
             time.sleep(0.5)
             continue
-        digest = hashlib.sha1(fb + struct.pack(">II", w, h)).hexdigest()
-        if digest != last_hash:
-            last_hash, since = digest, time.monotonic()
+        stride = len(fb) // h if h else 0
+        rows = [fb[y * stride:(y + 1) * stride] for y in range(h)]
+        if last is None or len(last) != h or sum(a != b for a, b in zip(rows, last)) > h // 20:
+            since = time.monotonic()
+        last = rows
         frame = (w, h, fb)
         if time.monotonic() - since >= still:
             return frame

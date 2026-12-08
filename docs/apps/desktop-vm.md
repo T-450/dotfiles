@@ -52,7 +52,8 @@ the current run directory. It never stops the VM, pass or fail, so you can look 
 2. Waits up to 120 s for a session of the user on `seat0` with `Type=wayland` and `Class=user` (the
    `manager` session has no seat and is ignored) and for `graphical-session.target` to be active for
    the user. On timeout it saves `login-failed.png` and fails saying which condition never held.
-3. Waits until the screen has not changed for 3 s (up to 60 s) and saves it as `session.png`.
+3. Waits until the screen has not changed for 3 s (up to 60 s), apart from a strip of at most a
+   twentieth of its rows (the bar's live clock and modules never rest), and saves it as `session.png`.
 4. Runs `tests/run` as the user in the session environment (`WAYLAND_DISPLAY`,
    `MANGO_INSTANCE_SIGNATURE`, ... taken from `systemctl --user show-environment`), with `CI=1` and
    mise's auto-install off as `tests.yml` has it, into `tests.log` (timeout 30 min). A non-zero exit
@@ -122,5 +123,6 @@ objects, never refs or your index.
 
 **Linked into your home** (stow, `install.sh --link`):
 
+- `~/.local/bin/__pycache__/desktop-vmcpython-314.pyc`
 - `~/.local/bin/desktop-vm`
 <!-- end generated -->
