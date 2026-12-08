@@ -10,36 +10,43 @@ The repo sets only what it decides; everything else is upstream's default (`exam
 
 ## Bar
 
-The bar is a clear strip (no background, blur or outline) holding one square island, drawn by the
-repo's own plugin `dotfiles/solid` (`.local/share/noctalia/plugins/solid/`, enabled in
-`config.toml`) and sized to what it holds: a wireframe Platonic solid wrapped around an analog clock,
-after the classic plates of polyhedra nested in their duals (hidden edges dashed), at the island's
-exact center, the time to its left and the date to its right, the system modules split evenly in
-equal slots on both sides, margins at both ends, and a hard slab side (`accent` sunk 60% into
-`bg_desktop`, offset down right) like niri's windows:
+A clear strip (no background, blur or outline) with three square islands of one style: bar
+capsule groups in `surface_container` with Noctalia's 1 px `outline_variant` edge, the same as its
+panels. Their outer ends line up with niri's struts and gaps (40 px), and every icon is in the
+accent (`icon_color = "primary"`). Font: the shell's, IBM Plex Mono.
+
+- **Workspaces** (left; `dotfiles/solid:workspaces`): a slot per workspace of the bar's output,
+  each an isometric floor tile, and a solid cube (lit from the upper left, like the wallpaper)
+  standing on the active one. A tile with windows is filled, an empty one dashed, an urgent one
+  in `signal`. Click a slot to go there; scroll for the next or previous workspace.
+- **Clock** (center; `dotfiles/solid:solid`): the time, a wireframe Platonic solid wrapped around
+  an analog dial after the classic plates of polyhedra nested in their duals (hidden edges
+  dashed), and the ISO date over the weekday. Click: control center; right-click: launcher.
+- **Status** (right): Noctalia's own tray, notifications, network, volume and battery widgets,
+  with their own clicks, scrolling and panels.
+
+The solid is the readout:
 
 | Signal | Shape |
 |---|---|
 | CPU load (smoothed): <15, <35, <55, <75, more | tetrahedron, cube, octahedron, icosahedron, dodecahedron; a new one draws in edge by edge, clockwise, as the old one fades |
 | memory: <40, <60, <80, more | 1 to 4 levels: each nests the dual, at 0.6 scale, behind the dial's tinted glass |
-| the clock | the dial; the minute hand sweeps to each new minute; time and date beside it |
-| workspaces | the island's first module, at its far left: an isometric tile each (two rows past two), the active one filled in `accent`, one with windows outlined, an empty one dashed, an urgent one in `signal`; `active/count` beside them. Scroll over the bar for the next or previous workspace |
+| the minute | the minute hand sweeps to it |
 | an urgent workspace, battery ≤15% discharging | edges in `signal` (TrackPoint red) |
 | a player playing (MPRIS) | a stella octangula (two tetrahedra) whose vertices pulse with the sound, and a ring of spectrum bars around the dial (PipeWire, the plugin's `audio_spectrum` setting) |
 
-After the workspaces, one solid per metric (CPU icosahedron, memory dodecahedron, disk cube,
-network octahedron, temperature tetrahedron, battery stella) whose edges light clockwise like a
-gauge, with the value and a label; a `signal` rule under the value at 90% or a low battery. It is
-always slowly alive: the solids turn once in 90 s, each nested dual turns against its parent at its
-own rate and breathes on its own phase. **Click** folds the island into the object alone for 6 s (a
-second click unfolds it): the row grows out of the object and folds back into it; middle-click: control center; right-click: launcher.
+With the plugin's `motion` setting on (the default) the solid is slowly alive: it turns once in
+90 s and each nested dual turns against its parent, breathing on its own phase. It redraws 30
+times a second only while something animates (a new shape, the sweep, music), 5 times a second
+for the idle turn (under a pixel per frame), once a second with motion off, and never writes an
+unchanged frame.
 
-Contrast holds on every palette: the plugin measures each role against `bg_desktop` and
-`bg_surface` and takes the first that reaches WCAG 3:1 for lines (`fg_muted`, else `fg_secondary`;
-`badge`, else `accent`) and 4.5:1 for text; there are no faded edges. Every frame is an SVG (librsvg)
-written to `$XDG_RUNTIME_DIR/noctalia-solid/solid.svg` (tmpfs) and renamed into place, 30 a second
-(Noctalia caches an image by its path and reloads it when its watch fires); the stats are read every second.
-Colors come from `~/.config/theme/colors.sh`, so `theme set` (which restarts the shell) restyles it.
+Contrast holds on every palette: `palette.luau` measures each role against `bg_desktop` and
+`bg_surface` and takes the first that reaches WCAG 3:1 for lines and fills (`fg_muted`, else
+`fg_secondary`; `badge`, else `accent`) and 4.5:1 for text, and no stroke is under a pixel. Frames
+are SVG (librsvg) in `$XDG_RUNTIME_DIR/noctalia-solid/` (tmpfs), one file per output, renamed into
+place (Noctalia caches an image by its path and reloads it when its watch fires). Colors come from
+`~/.config/theme/colors.sh`, so `theme set` (which restarts the shell) restyles both.
 
 **isoform.png** (`render.sh`, run by `theme`): the Isoform wallpaper, drawn from the palette in about a second: square-cornered beams, slabs and towers on an isometric dot floor, flat tops with sides shaded by the way they face, quiet neutral pieces plus one each in `accent`, `badge`, `link` and `warning`, and the upper left kept empty for windows and the greeter card. The layout is seeded by the palette slug, so each palette always gets the same picture; it is remade only when a color or the script changes. One copy is linked to `~/.local/share/backgrounds/isoform.png` (Noctalia's desktop and lock screen), one goes to `/usr/share/backgrounds/` (`install.sh --system`, for the greeter).
 
@@ -55,9 +62,11 @@ Colors come from `~/.config/theme/colors.sh`, so `theme set` (which restarts the
 - `~/.config/noctalia/palettes/palette.json`
 - `~/.config/noctalia/theme.toml`
 - `~/.config/systemd/user/noctalia.service`
+- `~/.local/share/noctalia/plugins/solid/palette.luau`
 - `~/.local/share/noctalia/plugins/solid/plugin.toml`
 - `~/.local/share/noctalia/plugins/solid/solid.luau`
 - `~/.local/share/noctalia/plugins/solid/translations/en.json`
+- `~/.local/share/noctalia/plugins/solid/workspaces.luau`
 
 **Rendered from the palette** (`theme`):
 
