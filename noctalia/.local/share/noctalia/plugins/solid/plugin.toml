@@ -19,5 +19,5 @@ entry = "solid.luau"
   [[widget.setting]]
   key = "audio_spectrum"
   type = "bool"
-  label = "Audio spectrum while a player plays"
+  label_key = "settings.audio_spectrum.label"
   default = true
