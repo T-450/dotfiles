@@ -56,6 +56,8 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | **Workspaces** | |
 | Super+1…9 | workspace N; the same key again goes back to the previous workspace |
 | Super+Shift+1…9 (or Super+Ctrl) | move the column to workspace N |
+| Super+Alt+1…9 | move just the focused window to workspace N, and follow it |
+| Super+Alt+Shift+1…9 | send just the focused window to workspace N, stay here |
 | Super+U / I | next / previous workspace (Super+Ctrl: carry the column; Super+Shift: move the workspace) |
 | **Layout** | |
 | Super+Ctrl+Space | this workspace: master-stack / scrolling columns ([miri](apps/niri.md#add-ons)) |
