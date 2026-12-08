@@ -8,9 +8,9 @@
 -- edges in, the old one plays the same frames back.
 -- Click a slot to go there; scroll for the next or previous one.
 -- Each slot is an image in a row the shell lays out (so each is its own click target). The images
--- cannot be watched, so every frame is its own file, written once at start (the palette only
--- changes with a restart; the shell keeps 128 decoded images, more than these); an animation is
--- a walk through the paths, 30 a second, and nothing ticks at rest.
+-- cannot be watched, so every frame is its own file, written the first time it shows (the palette
+-- only changes with a restart; the shell keeps 128 decoded images, more than these); an animation
+-- is a walk through the paths, 30 a second, and nothing ticks at rest.
 -- Plain Lua 5.1 syntax on purpose: Luau runs it, and luajit can test it outside the shell.
 
 local P = require("./palette.luau")
@@ -54,33 +54,41 @@ local function between(s, t)
 		.. draw(s, { stroke = "url(#g)", alpha = math.min(1, e * 1.5), draw = e }, r, yaw)
 end
 
-local paths = {}
+-- A slot's look, by name: its resting states, the active ones, or frame k of the move between.
+local function body(s, name)
+	if name == "empty" then
+		return draw(s, { stroke = QUIET, alpha = 1, dashed = true, front = true }, REST, REST_YAW)
+	elseif name == "used" then
+		return between(s, 0)
+	elseif name == "urgent" then
+		return draw(s, { stroke = SIGNAL, alpha = 1, front = true }, REST, REST_YAW)
+	elseif name == "active-urgent" then
+		return draw(s, { stroke = SIGNAL, alpha = 1 }, FULL, ACTIVE_YAW)
+	end
+	return between(s, name / FRAMES)
+end
+
+-- Frames are written the first time they are shown, not all at start: the dodecahedron's alone
+-- would take a load past the shell's CPU budget.
+local dir = nil
 do
 	local runtime = noctalia.getenv("XDG_RUNTIME_DIR")
-	local dir = runtime ~= nil and noctalia.mkdirAll(runtime .. "/noctalia-solid") and (runtime .. "/noctalia-solid")
+	dir = runtime ~= nil and noctalia.mkdirAll(runtime .. "/noctalia-solid") and (runtime .. "/noctalia-solid")
 		or noctalia.pluginDataDir()
-	local function write(name, body, s)
-		local path = dir .. "/ws-" .. s .. "-" .. name .. ".svg"
-		noctalia.writeFile(path, frame(body))
-		return path
-	end
-	for s = 1, #SHAPES do
-		local yaw = REST_YAW
-		paths[s] = {
-			empty = write("empty", draw(s, { stroke = QUIET, alpha = 1, dashed = true, front = true }, REST, yaw), s),
-			used = write("used", between(s, 0), s),
-			urgent = write("urgent", draw(s, { stroke = SIGNAL, alpha = 1, front = true }, REST, yaw), s),
-			["active-urgent"] = write("active-urgent", draw(s, { stroke = SIGNAL, alpha = 1 }, FULL, ACTIVE_YAW), s),
-			between = {},
-		}
-		for k = 1, FRAMES do
-			paths[s].between[k] = write(tostring(k), between(s, k / FRAMES), s)
-		end
-		paths[s].active = paths[s].between[FRAMES]
-	end
 	for _, old in ipairs({ "active", "used", "empty", "urgent", "active-urgent" }) do -- the earlier version's slots
 		noctalia.removeFile(dir .. "/ws-" .. old .. ".svg")
 	end
+end
+local written = {}
+
+local function path(s, name)
+	local key = s .. "-" .. name
+	if written[key] == nil then
+		local file = dir .. "/ws-" .. key .. ".svg"
+		noctalia.writeFile(file, frame(body(s, name)))
+		written[key] = file
+	end
+	return written[key]
 end
 
 local workspaces = {}
@@ -107,13 +115,11 @@ local function pathOf(ws)
 	local s = math.min(ws.idx, #SHAPES)
 	local t = phase[ws.id] or (ws.is_active and 1 or 0)
 	if ws.is_urgent then
-		return ws.is_active and paths[s]["active-urgent"] or paths[s].urgent
-	elseif t >= 1 then
-		return paths[s].active
+		return path(s, ws.is_active and "active-urgent" or "urgent")
 	elseif t <= 0 then
-		return ws.active_window_id ~= nil and paths[s].used or paths[s].empty
+		return path(s, ws.active_window_id ~= nil and "used" or "empty")
 	end
-	return paths[s].between[math.max(1, math.floor(t * FRAMES + 0.5))]
+	return path(s, math.max(1, math.floor(t * FRAMES + 0.5))) -- frame FRAMES is the active look
 end
 
 local function go(ws)

@@ -37,18 +37,18 @@ path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (re
 # wireframe Platonic solid around a dial, the time and the ISO date, flanked by CPU, MEM, DISK,
 # NET, TEMP and BAT as small solids; a click folds them), and Noctalia's own status widgets on
 # the right. The first two are the dotfiles/solid plugin
-# (~/.local/share/noctalia/plugins/solid); docs/apps/noctalia.md#bar. The islands' ends line up
-# with niri's struts and gaps (24 + 16 px), so they stand over the windows' edges.
+# (~/.local/share/noctalia/plugins/solid); docs/apps/noctalia.md#bar. The islands hang from the
+# screen's top edge, the outer two flush with its corners: no gap anywhere.
 [bar.default]
 font_family = "Lilex Nerd Font"  # the shell's font
-thickness = 38
-capsule_thickness = 0.95  # 36 px islands
+thickness = 36
+capsule_thickness = 1.0  # the islands are the bar's full height
 background_opacity = 0.0
 compositor_blur = false
 border_width = 0.0
 radius = 0
-margin_ends = 40
-margin_edge = 4
+margin_ends = 0  # flush with the screen's corners
+margin_edge = 0  # hung from the screen's top edge
 padding = 0
 widget_spacing = 10
 shadow = false
@@ -81,7 +81,7 @@ members = ["tray", "notifications", "network", "volume"]  # battery: the clock i
 fill = "surface_container"
 border = "outline_variant"  # the 1 px edge Noctalia's panels have
 border_width = 1.0
-padding = 10.0
+padding = 8.0
 radius = 0.0
 
 [widget.solids]

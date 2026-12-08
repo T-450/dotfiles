@@ -12,7 +12,7 @@ The repo sets only what it decides; everything else is upstream's default (`exam
 
 A clear strip (no background, blur or outline) with three square islands of one style: bar
 capsule groups in `surface_container` with Noctalia's 1 px `outline_variant` edge, the same as its
-panels. Their outer ends line up with niri's struts and gaps (40 px), and every icon is in the
+panels. They hang from the screen's top edge, the outer two flush with its corners, and every icon is in the
 accent (`icon_color = "primary"`). Font: the shell's, Lilex (the terminal's, built on IBM Plex Mono).
 
 - **Workspaces** (left; `dotfiles/solid:workspaces`): a slot for each of niri's five named
