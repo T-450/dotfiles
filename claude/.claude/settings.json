@@ -4,6 +4,11 @@
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "model": "opus",
+  "statusLine": {
+    "type": "command",
+    "command": "printf '[%s@%s %s]' \"$(whoami)\" \"$(hostname -s)\" \"$(basename \"$(pwd)\")\""
+  },
+  "clawdFileProgressEnabled": true,
   "hooks": {
     "SessionStart": [
       {
@@ -82,7 +87,7 @@
     }
   },
   "tui": "fullscreen",
-  "theme": "custom:mango",
+  "theme": "auto",
   "agentPushNotifEnabled": true,
   "autoMode": {
     "allow": [

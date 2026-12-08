@@ -25,7 +25,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [btop](apps/btop.md) | btop, the system monitor (CPU, memory, disks, network, processes), in the palette's colors | btop |
 | [chrome](apps/chrome.md) | Google Chrome stable, tuned for speed on this T14 and with ads blocked by uBlock Origin Lite | google-chrome |
 | [clang](apps/clang.md) | C and C++ from Arch: the clang compiler with clangd, clang-format and clang-tidy, the lldb debugger, the mold linker, and meson | clang, lldb, mold, meson |
-| [claude](apps/claude.md) | Claude Code: its settings and a custom theme rendered from the palette | claude-code, claude-desktop |
+| [claude](apps/claude.md) | Claude Code: its settings and global instructions | claude-code, claude-desktop |
 | [clipboard](apps/clipboard.md) | One clipboard for every app, and the same keys everywhere: **Ctrl+C** copies and **Ctrl+V** pastes | wl-clipboard |
 | [desktop-vm](apps/desktop-vm.md) | A hand-run QEMU/KVM VM that boots this repo's desktop from the working tree and shows what CI cannot: the boot, the greeter and the session on a screen, without touching your live session | edk2-ovmf, qemu-hw-display-virtio-gpu-gl, qemu-hw-display-virtio-vga-gl, qemu-ui-egl-headless, tigervnc |
 | [fastfetch](apps/fastfetch.md) | System summary in three labelled groups beside a λ drawn in the palette's colors, shown by Ghostty through the kitty graphics protocol | fastfetch |
