@@ -4,20 +4,20 @@ The user session is niri with the Noctalia shell. Binds live in `niri/.config/ni
 (upstream niri, with this desktop's commands substituted), in groups the cheatsheet shows.
 
 **The modifier names the group, the key the action** ([design](designs/keybindings.md)): Super goes
-and opens, Super+Shift carries the focused window or column (Super+Ctrl too: niri's own move
-layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
+and opens, Super+Shift carries the focused window or column, Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Super+Shift+A is niri's own overlay.
+**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Super+Shift+A is niri's own overlay. One key per action: hardware keys (XF86, Print) and the
+mouse wheel are the only second ways in.
 
 | Key | Command |
 |---|---|
 | **Apps** | |
-| Super+Return, Super+T, F12 | Ghostty |
+| Super+Return | Ghostty |
 | Super+B | the browser: focus the open one (again: the next), else start the default ([nirius](apps/niri.md#add-ons)) |
 | Super+E | Thunar: focus the open one, else start it |
 | Super+P | a new Thunar window |
 | **Shell** | |
-| Super+D, Alt+Space, Alt+F1 | Noctalia's launcher |
+| Super+D | Noctalia's launcher |
 | Super+Y | clipboard history |
 | Super+N | notifications (control center) |
 | Super+Shift+N | do not disturb on / off |
@@ -27,23 +27,23 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+Shift+Escape | Noctalia's lock screen, the same lock idle and suspend use |
 | XF86Suspend | lock and suspend |
 | XF86Sleep | hibernate |
-| Super+Shift+E, Ctrl+Alt+Delete | quit niri (log out) without asking |
+| Super+Shift+E | quit niri (log out) without asking |
 | Super+Shift+P | monitors off (any input wakes them) |
 | Super+Escape | pass every key to the focused app (remote desktops, VMs); again to stop |
 | **Capture** | |
-| Print, Super+Shift+S | niri's screenshot UI (select) |
+| Print | niri's screenshot UI (select) |
 | Shift+Print / Alt+Print | screenshot the screen / the focused window |
 | Ctrl+Print | `gpurecord toggle` |
 | **Focus** | |
-| Super+H/J/K/L, arrows | focus left / down / up / right; down/up past a column's last window go on to the next workspace |
+| Super+H/J/K/L | focus left / down / up / right; down/up past a column's last window go on to the next workspace |
 | Super+Home / End | first / last column |
 | Super+O | overview |
 | Super+Q | close the window |
 | Alt+Tab, Super+Tab | recent windows switcher (Shift: backwards; Alt+\` / Super+\`: windows of the same app) |
 | Super+Shift+V | focus between floating and tiled windows |
 | **Move** | |
-| Super+Shift+H/J/K/L (or Super+Ctrl) | move the column or window the same way (a window carries on to the next workspace too) |
-| Super+Ctrl+Home / End | move the column first / last |
+| Super+Shift+H/J/K/L | move the column or window the same way (a window carries on to the next workspace too) |
+| Super+Ctrl+Home / End | move the column first (master-stack: promote it to master) / last |
 | Super+[ / ] | the window joins the column on that side, or leaves its column |
 | Super+, / . | pull the next window into this column / push the bottom one out |
 | Super+Shift+[ / ] | swap the window with the one to the left / right (up and down in a column: Super+Shift+K / J) |
@@ -55,14 +55,13 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+Shift+T | the window follows you between workspaces (toggle) |
 | **Workspaces** | |
 | Super+1…9 | workspace N; the same key again goes back to the previous workspace |
-| Super+0 | workspace 6, the first after the five named ones (with Shift, Ctrl, Alt and Alt+Shift: as 1…9) |
-| Super+Shift+1…9 (or Super+Ctrl) | move the column to workspace N |
+| Super+0 | workspace 6, the first after the five named ones (with Shift, Alt and Alt+Shift: as 1…9) |
+| Super+Shift+1…9 | move the column to workspace N |
 | Super+Alt+1…9 | move just the focused window to workspace N, and follow it |
 | Super+Alt+Shift+1…9 | send just the focused window to workspace N, stay here |
 | Super+U / I | next / previous workspace (Super+Ctrl: carry the column; Super+Shift: move the workspace) |
 | **Layout** | |
 | Super+Ctrl+Space | this workspace: master-stack / scrolling columns ([miri](apps/niri.md#add-ons)) |
-| Super+Ctrl+Return | promote the focused column to master (the first column) |
 | Super+R / Super+Shift+R | cycle the column width / window height presets; Super+Ctrl+R resets the height |
 | Super+- / = | column width -10% / +10% (with Shift: window height) |
 | Super+F / Super+Ctrl+F | maximize the column / fill the remaining width |
@@ -73,8 +72,8 @@ layer), Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 | Super+W | tabbed column |
 | Super+V | float / tile the focused window |
 | **Monitors** | |
-| Super+Alt+H/J/K/L, Super+Shift+arrows | focus the monitor in that direction |
-| Super+Shift+Ctrl+H/J/K/L or arrows | move the column to that monitor |
+| Super+Alt+H/J/K/L | focus the monitor in that direction |
+| Super+Shift+Ctrl+H/J/K/L | move the column to that monitor |
 | **Media** | |
 | XF86 audio | Noctalia volume up, down (5%, capped at 100%), mute, mic mute, with its OSD |
 | XF86 brightness | Noctalia brightness up / down, with its OSD |

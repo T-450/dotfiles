@@ -6,7 +6,7 @@
 
 - Environment for units: `niri/.config/environment.d/10-wayland.conf` (relogin). The same values are in the niri config's `environment` block, because niri's children never see `environment.d`. `QT_QPA_PLATFORMTHEME=lxqt` (Qt styling through `lxqt-qtplugin`, see [qt](apps/qt.md)) and `GTK_CSD=0` are in both.
 - Wayland is the session. GTK, SDL, Firefox and Electron pick Wayland on their own. X11 programs need `xwayland-satellite` (niri talks to it; the package is not bundled).
-- Logout is Log out in Noctalia's session menu (Super+Alt+L), Mod+Shift+E or Ctrl+Alt+Delete: niri quits, `niri.service` ends, and `graphical-session.target`, bound to it, stops every unit. Linger keeps the user manager up for the next login.
+- Logout is Log out in Noctalia's session menu (Super+X) or Mod+Shift+E: niri quits, `niri.service` ends, and `graphical-session.target`, bound to it, stops every unit. Linger keeps the user manager up for the next login.
 - The repo's units are links in `~/.config/systemd/user/`. systemd treats a linked unit file as "linked", and `systemctl --user disable` (or `reenable`) **deletes that link**. Stop units with `systemctl --user stop`; to change which units run, change the repo and run `./install.sh`. It restarts a running unit whose file changed, so the change applies at once. If a link went missing, `./install.sh --check` reports it and `./install.sh --link` restores it.
 - Noctalia owns the desktop wallpaper. Nothing else paints the background.
 

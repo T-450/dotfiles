@@ -1,6 +1,6 @@
 # ghostty
 
-The terminal (`Super+T` and `F12`). It is also every app's terminal: `xdg-terminals.list` names it for xdg-terminal-exec, which GLib uses to start `Terminal=true` apps (helix, vim).
+The terminal (`Super+Return`). It is also every app's terminal: `xdg-terminals.list` names it for xdg-terminal-exec, which GLib uses to start `Terminal=true` apps (helix, vim).
 
 Every window is its own process (`gtk-single-instance = false`), as kitty's were. Ghostty's single instance opens each new window in `~` instead of the directory it was launched from (Thunar's "Open Terminal Here"). A window takes about 0.3 s to open and 75 MB.
 

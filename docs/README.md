@@ -31,7 +31,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [fastfetch](apps/fastfetch.md) | System summary in three labelled groups beside a λ drawn in the palette's colors, shown by Ghostty through the kitty graphics protocol | fastfetch |
 | [firefox](apps/firefox.md) | Firefox with palette-colored browser chrome; Chrome is the default browser | firefox |
 | [fonts](apps/fonts.md) | Fonts: Inter for the UI (Qt, GTK, greeter and lock: a neutral, rounded-feeling grotesque for the Isoform look), IBM Plex Sans (still used by qutebrowser and mpv), Lilex Nerd Font for the terminal (a coding face with ligatures), JetBrains Mono Nerd Font, Terminess Nerd Font (a pixel face), Noto for coverage and emoji | ttf-jetbrains-mono-nerd, ttf-lilex-nerd, noto-fonts, noto-fonts-cjk, noto-fonts-emoji, ttf-dejavu, inter-font, ttf-ibm-plex, ttf-ibmplex-mono-nerd, ttf-liberation, ttf-nerd-fonts-symbols, ttf-nerd-fonts-symbols-mono, ttf-terminus-nerd |
-| [ghostty](apps/ghostty.md) | The terminal (`Super+T` and `F12`) | ghostty, xdg-terminal-exec |
+| [ghostty](apps/ghostty.md) | The terminal (`Super+Return`) | ghostty, xdg-terminal-exec |
 | [git](apps/git.md) | git, with the GitHub CLI as the credential helper for GitHub over HTTPS and delta for diffs | git, github-cli, git-delta |
 | [greeter](apps/greeter.md) | The login screen: `greetd` running ReGreet (GTK 4) in a greeter-only niri | greetd, greetd-regreet |
 | [grok](apps/grok.md) | Grok CLI: xAI's Grok coding agent in the terminal (`grok`) | grok-build |

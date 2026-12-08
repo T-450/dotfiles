@@ -32,7 +32,7 @@ archinstall's minimal profile is enough.
 
 Every later change uses these two checks, so run them once now.
 
-1. In a terminal (Super+T), run:
+1. In a terminal (Super+Return), run:
 
 	```bash
 	cd ~/dotfiles && ./install.sh --check
