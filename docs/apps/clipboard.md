@@ -1,8 +1,24 @@
 # clipboard
 
-Wayland clipboard utilities (`wl-clipboard`): `wl-copy` and `wl-paste`.
+One clipboard for every app, and the same keys everywhere: **Ctrl+C** copies and **Ctrl+V** pastes
+in GUI apps, the terminal and the TUIs in it.
 
-There is no clipboard history and no persistence daemon. A copy lives until the source app exits, unless that app keeps the offer itself.
+- **Terminal** ([Ghostty](ghostty.md)): select, then Ctrl+C copies (with no selection it is ^C).
+  Ctrl+V pastes text; with no text on the clipboard (an image) it goes through to the app as ^V,
+  so Claude Code and other TUIs paste images by reading the clipboard themselves (`wl-paste`).
+  TUIs and remote shells copy out through OSC 52. Selecting also fills the primary selection:
+  middle click pastes it anywhere.
+- **Screenshots**: niri copies every screenshot (Print, Shift+Print, Alt+Print) to the clipboard
+  as a PNG and saves it under `~/Pictures/Screenshots`, so it pastes straight into a chat, an
+  image editor or Claude Code.
+- **History and persistence** ([Noctalia](noctalia.md)): Super+Y opens the clipboard history,
+  text and images; picking an entry pastes it into the focused app. A copy outlives the app it
+  came from (`clipboard_keep_from_closed_apps`, on by default).
+- **X11 apps** share the same clipboard through xwayland-satellite.
+- **Scripts**: `wl-copy` and `wl-paste` (`wl-paste --list-types` shows what is on it).
+
+No Super+C / Super+V layer as on Hyprland desktops (Omarchy): that layer exists to give terminals
+the GUI keys, which Ghostty already has here, and niri cannot send keys to apps.
 
 ## Reference
 

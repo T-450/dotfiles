@@ -1,0 +1,206 @@
+// Upstream niri binds with this desktop's commands: Ghostty, Noctalia's launcher, panels, session
+// menu, lock, volume and brightness (each with its OSD), niri's screenshot, gpurecord, playerctl.
+// Paths under ~/.local/bin are absolute: niri's PATH has no home bin.
+//
+// The modifier names the group, the key the action (docs/designs/keybindings.md):
+//   Super          go and open: focus, workspaces, apps, panels
+//   Super+Shift    carry the focused window or column
+//   Super+Ctrl     layout and view: master-stack, widths, centering
+//   Super+Alt      monitors
+// A `// #"Group"` line starts a group of the cheatsheet; hotkey-overlay-title names a row.
+binds {
+    // #"Help"
+    // Super+/ is the cheatsheet this desktop always used: a searchable Noctalia panel of these
+    // groups (kenn/keybind-cheatsheet). Super+Shift+A is niri's own overlay.
+    Mod+Slash hotkey-overlay-title="Cheatsheet" { spawn "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet"; }
+    Mod+Shift+A hotkey-overlay-title="Cheatsheet (niri overlay)" { show-hotkey-overlay; }
+
+    // #"Apps"
+    Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty"; }
+    // Browser and files are run-or-raise (nirius): focus the open one, cycling if several, else start it.
+    Mod+B hotkey-overlay-title="Browser (focus or start)" { spawn-sh "nirius focus-or-spawn --app-id '^(firefox|chromium|google-chrome|brave-browser|org\\.qutebrowser\\.qutebrowser)$' gtk-launch \"$(xdg-settings get default-web-browser)\""; }
+    Mod+E hotkey-overlay-title="Files (focus or start)" { spawn "nirius" "focus-or-spawn" "--app-id" "^[Tt]hunar$" "thunar"; }
+    Mod+P hotkey-overlay-title="Files (Thunar)" { spawn "thunar"; }
+
+    // #"Shell"
+    Mod+D hotkey-overlay-title="Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Mod+Y hotkey-overlay-title="Clipboard history" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+N hotkey-overlay-title="Notifications" { spawn-sh "noctalia msg panel-toggle control-center notifications"; }
+    Mod+Shift+N hotkey-overlay-title="Do not disturb" { spawn-sh "noctalia msg notification-dnd-toggle"; }
+    Mod+A hotkey-overlay-title="Control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+
+    // #"Session"
+    Mod+X hotkey-overlay-title="Session menu" { spawn-sh "noctalia msg panel-toggle session"; }
+    XF86PowerOff hotkey-overlay-title="Session menu" { spawn-sh "noctalia msg panel-toggle session"; }
+    Super+Shift+Escape hotkey-overlay-title="Lock screen" { spawn-sh "noctalia msg session lock"; }
+    XF86Suspend hotkey-overlay-title="Lock and suspend" { spawn-sh "noctalia msg session lock-and-suspend"; }
+    XF86Sleep hotkey-overlay-title="Hibernate" { spawn-sh "systemctl hibernate"; }
+    // Quitting ends niri.service, and graphical-session.target (bound to it) stops every unit.
+    Mod+Shift+E hotkey-overlay-title="Quit session" { quit skip-confirmation=true; }
+    // Any input turns them back on.
+    Mod+Shift+P hotkey-overlay-title="Monitors off" { power-off-monitors; }
+    // An escape hatch for apps that inhibit shortcuts (remote desktops, VMs).
+    Mod+Escape allow-inhibiting=false hotkey-overlay-title="Pass keys to the app" { toggle-keyboard-shortcuts-inhibit; }
+
+    // #"Media"
+    // Volume through Noctalia: 5% steps, capped at 100%, with its OSD; they work while locked.
+    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "noctalia msg volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "noctalia msg volume-down"; }
+    XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute" { spawn-sh "noctalia msg volume-mute"; }
+    XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Microphone mute" { spawn-sh "noctalia msg mic-mute"; }
+    XF86AudioPlay allow-when-locked=true hotkey-overlay-title="Play / pause" { spawn-sh "playerctl play-pause"; }
+    XF86AudioNext allow-when-locked=true hotkey-overlay-title="Next track" { spawn-sh "playerctl next"; }
+    XF86AudioPrev allow-when-locked=true hotkey-overlay-title="Previous track" { spawn-sh "playerctl previous"; }
+    // Brightness through Noctalia (backlight), with its OSD.
+    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn-sh "noctalia msg brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn-sh "noctalia msg brightness-down"; }
+
+    // #"Capture"
+    // niri's own screenshot UI; Super+Shift+S is the key most desktops use for it.
+    Print hotkey-overlay-title="Screenshot (select)" { screenshot; }
+    Shift+Print hotkey-overlay-title="Screenshot screen" { screenshot-screen; }
+    Alt+Print hotkey-overlay-title="Screenshot window" { screenshot-window; }
+    Ctrl+Print hotkey-overlay-title="Record screen (toggle)" { spawn-sh "$HOME/.local/bin/gpurecord toggle"; }
+
+    // #"Focus"
+    Mod+O repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+Q repeat=false hotkey-overlay-title="Close window" { close-window; }
+    // Past the last window of a column, up/down carry on to the next workspace: one motion
+    // scrolls the whole desktop. hjkl: left, down, up, right.
+    Mod+H hotkey-overlay-title="Focus column left" { focus-column-left; }
+    Mod+J hotkey-overlay-title="Focus window down" { focus-window-or-workspace-down; }
+    Mod+K hotkey-overlay-title="Focus window up" { focus-window-or-workspace-up; }
+    Mod+L hotkey-overlay-title="Focus column right" { focus-column-right; }
+    Mod+Home hotkey-overlay-title="First column" { focus-column-first; }
+    Mod+End  hotkey-overlay-title="Last column" { focus-column-last; }
+    Mod+Shift+V hotkey-overlay-title="Floating <-> tiled focus" { switch-focus-between-floating-and-tiling; }
+
+    // #"Move"
+    // Shift+hjkl moves, the vim pairing. One key per action: no arrow or Ctrl aliases.
+    Mod+Shift+H hotkey-overlay-title="Move column left" { spawn "miri" "override" "move-column-left"; }
+    Mod+Shift+J hotkey-overlay-title="Move window down" { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K hotkey-overlay-title="Move window up" { move-window-up-or-to-workspace-up; }
+    Mod+Shift+L hotkey-overlay-title="Move column right" { spawn "miri" "override" "move-column-right"; }
+    Mod+Ctrl+Home hotkey-overlay-title="Move column first (promote master)" { spawn "miri" "override" "move-column-to-first"; }
+    Mod+Ctrl+End  hotkey-overlay-title="Move column last" { spawn "miri" "override" "move-column-to-last"; }
+    // Into and out of a column: alone, a window joins the column beside it; in one, it leaves.
+    Mod+BracketLeft  hotkey-overlay-title="Join/leave column left" { consume-or-expel-window-left; }
+    Mod+BracketRight hotkey-overlay-title="Join/leave column right" { consume-or-expel-window-right; }
+    Mod+Comma  hotkey-overlay-title="Pull next window into column" { consume-window-into-column; }
+    Mod+Period hotkey-overlay-title="Push bottom window out" { expel-window-from-column; }
+    // Swap: the focused window trades places with the window beside it (Shift+hjkl carries the
+    // whole column; up and down inside a column are Shift+J/K).
+    Mod+Shift+BracketLeft  hotkey-overlay-title="Swap window left" { swap-window-left; }
+    Mod+Shift+BracketRight hotkey-overlay-title="Swap window right" { swap-window-right; }
+
+    // #"Stash"
+    // nirius: a scratchpad (niri has no hidden workspace, so stashed windows wait on the last one),
+    // marks to jump back to, and windows that follow you between workspaces.
+    Mod+Shift+Z hotkey-overlay-title="Stash window / bring it back" { spawn "nirius" "scratchpad-toggle"; }
+    Mod+Z hotkey-overlay-title="Show stashed (cycle)" { spawn "nirius" "scratchpad-show"; }
+    Mod+Shift+M hotkey-overlay-title="Mark window" { spawn "nirius" "toggle-mark"; }
+    Mod+G hotkey-overlay-title="Go to marked (cycle)" { spawn "nirius" "focus-marked"; }
+    Mod+Shift+G hotkey-overlay-title="Go to urgent window" { spawn "nirius" "focus" "--urgent"; }
+    Mod+Shift+T hotkey-overlay-title="Window follows me (toggle)" { spawn "nirius" "toggle-follow-mode"; }
+
+    // #"Workspaces"
+    // niri's workspaces are dynamic: an index past the last goes to the empty one at the end.
+    Mod+1 hotkey-overlay-title="Focus workspace 1" { focus-workspace 1; }
+    Mod+2 hotkey-overlay-title="Focus workspace 2" { focus-workspace 2; }
+    Mod+3 hotkey-overlay-title="Focus workspace 3" { focus-workspace 3; }
+    Mod+4 hotkey-overlay-title="Focus workspace 4" { focus-workspace 4; }
+    Mod+5 hotkey-overlay-title="Focus workspace 5" { focus-workspace 5; }
+    Mod+6 hotkey-overlay-title="Focus workspace 6" { focus-workspace 6; }
+    Mod+7 hotkey-overlay-title="Focus workspace 7" { focus-workspace 7; }
+    Mod+8 hotkey-overlay-title="Focus workspace 8" { focus-workspace 8; }
+    Mod+9 hotkey-overlay-title="Focus workspace 9" { focus-workspace 9; }
+    // 0 is the sixth workspace: the first after the five named ones (config.kdl)
+    Mod+0 hotkey-overlay-title="Focus workspace 6" { focus-workspace 6; }
+    // Shift carries, like Shift+hjkl.
+    Mod+Shift+1 hotkey-overlay-title="Move column to workspace 1" { spawn "miri" "override" "move-column-to-workspace" "1"; }
+    Mod+Shift+2 hotkey-overlay-title="Move column to workspace 2" { spawn "miri" "override" "move-column-to-workspace" "2"; }
+    Mod+Shift+3 hotkey-overlay-title="Move column to workspace 3" { spawn "miri" "override" "move-column-to-workspace" "3"; }
+    Mod+Shift+4 hotkey-overlay-title="Move column to workspace 4" { spawn "miri" "override" "move-column-to-workspace" "4"; }
+    Mod+Shift+5 hotkey-overlay-title="Move column to workspace 5" { spawn "miri" "override" "move-column-to-workspace" "5"; }
+    Mod+Shift+6 hotkey-overlay-title="Move column to workspace 6" { spawn "miri" "override" "move-column-to-workspace" "6"; }
+    Mod+Shift+7 hotkey-overlay-title="Move column to workspace 7" { spawn "miri" "override" "move-column-to-workspace" "7"; }
+    Mod+Shift+8 hotkey-overlay-title="Move column to workspace 8" { spawn "miri" "override" "move-column-to-workspace" "8"; }
+    Mod+Shift+9 hotkey-overlay-title="Move column to workspace 9" { spawn "miri" "override" "move-column-to-workspace" "9"; }
+    Mod+Shift+0 hotkey-overlay-title="Move column to workspace 6" { spawn "miri" "override" "move-column-to-workspace" "6"; }
+    // One window, not its column: Alt moves it and follows, Alt+Shift sends it and stays.
+    Mod+Alt+1 hotkey-overlay-title="Move window to workspace 1" { move-window-to-workspace 1; }
+    Mod+Alt+2 hotkey-overlay-title="Move window to workspace 2" { move-window-to-workspace 2; }
+    Mod+Alt+3 hotkey-overlay-title="Move window to workspace 3" { move-window-to-workspace 3; }
+    Mod+Alt+4 hotkey-overlay-title="Move window to workspace 4" { move-window-to-workspace 4; }
+    Mod+Alt+5 hotkey-overlay-title="Move window to workspace 5" { move-window-to-workspace 5; }
+    Mod+Alt+6 hotkey-overlay-title="Move window to workspace 6" { move-window-to-workspace 6; }
+    Mod+Alt+7 hotkey-overlay-title="Move window to workspace 7" { move-window-to-workspace 7; }
+    Mod+Alt+8 hotkey-overlay-title="Move window to workspace 8" { move-window-to-workspace 8; }
+    Mod+Alt+9 hotkey-overlay-title="Move window to workspace 9" { move-window-to-workspace 9; }
+    Mod+Alt+0 hotkey-overlay-title="Move window to workspace 6" { move-window-to-workspace 6; }
+    Mod+Alt+Shift+1 hotkey-overlay-title="Send window to workspace 1, stay" { move-window-to-workspace 1 focus=false; }
+    Mod+Alt+Shift+2 hotkey-overlay-title="Send window to workspace 2, stay" { move-window-to-workspace 2 focus=false; }
+    Mod+Alt+Shift+3 hotkey-overlay-title="Send window to workspace 3, stay" { move-window-to-workspace 3 focus=false; }
+    Mod+Alt+Shift+4 hotkey-overlay-title="Send window to workspace 4, stay" { move-window-to-workspace 4 focus=false; }
+    Mod+Alt+Shift+5 hotkey-overlay-title="Send window to workspace 5, stay" { move-window-to-workspace 5 focus=false; }
+    Mod+Alt+Shift+6 hotkey-overlay-title="Send window to workspace 6, stay" { move-window-to-workspace 6 focus=false; }
+    Mod+Alt+Shift+7 hotkey-overlay-title="Send window to workspace 7, stay" { move-window-to-workspace 7 focus=false; }
+    Mod+Alt+Shift+8 hotkey-overlay-title="Send window to workspace 8, stay" { move-window-to-workspace 8 focus=false; }
+    Mod+Alt+Shift+9 hotkey-overlay-title="Send window to workspace 9, stay" { move-window-to-workspace 9 focus=false; }
+    Mod+Alt+Shift+0 hotkey-overlay-title="Send window to workspace 6, stay" { move-window-to-workspace 6 focus=false; }
+    Mod+U              hotkey-overlay-title="Next workspace" { focus-workspace-down; }
+    Mod+I              hotkey-overlay-title="Previous workspace" { focus-workspace-up; }
+    Mod+Ctrl+U hotkey-overlay-title="Move column to next workspace" { spawn "miri" "override" "move-column-to-workspace-down"; }
+    Mod+Ctrl+I hotkey-overlay-title="Move column to previous workspace" { spawn "miri" "override" "move-column-to-workspace-up"; }
+    Mod+Shift+U         hotkey-overlay-title="Move workspace down" { move-workspace-down; }
+    Mod+Shift+I         hotkey-overlay-title="Move workspace up" { move-workspace-up; }
+
+    // #"Layout"
+    // Master-stack per workspace (miri): the first column is the master, every other window
+    // stacks beside it, and new windows join the stack.
+    Mod+Ctrl+Space hotkey-overlay-title="Toggle master-stack / scrolling" { spawn "miri" "action" "cycle-focused-workspace-mode"; }
+    Mod+R hotkey-overlay-title="Cycle column width" { switch-preset-column-width; }
+    Mod+Shift+R hotkey-overlay-title="Cycle window height" { switch-preset-window-height; }
+    Mod+Ctrl+R hotkey-overlay-title="Reset window height" { reset-window-height; }
+    Mod+Minus hotkey-overlay-title="Column width -10%" { set-column-width "-10%"; }
+    Mod+Equal hotkey-overlay-title="Column width +10%" { set-column-width "+10%"; }
+    Mod+Shift+Minus hotkey-overlay-title="Window height -10%" { set-window-height "-10%"; }
+    Mod+Shift+Equal hotkey-overlay-title="Window height +10%" { set-window-height "+10%"; }
+    Mod+F hotkey-overlay-title="Maximize column" { maximize-column; }
+    Mod+Ctrl+F hotkey-overlay-title="Fill remaining width" { expand-column-to-available-width; }
+    // Fill the screen edge to edge (no gaps), still a tiled window.
+    Mod+M hotkey-overlay-title="Maximize to edges" { maximize-window-to-edges; }
+    Mod+Shift+F hotkey-overlay-title="Fullscreen" { fullscreen-window; }
+    // The app thinks it is fullscreen (video players, presentations) but keeps its column.
+    Mod+Ctrl+Shift+F hotkey-overlay-title="Windowed fullscreen" { toggle-windowed-fullscreen; }
+    Mod+C hotkey-overlay-title="Center column" { center-column; }
+    Mod+Ctrl+C hotkey-overlay-title="Center visible columns" { center-visible-columns; }
+    Mod+W hotkey-overlay-title="Tabbed column" { toggle-column-tabbed-display; }
+    Mod+V hotkey-overlay-title="Float / tile" { toggle-window-floating; }
+
+    // #"Monitors"
+    Mod+Alt+H hotkey-overlay-title="Focus monitor left" { focus-monitor-left; }
+    Mod+Alt+J hotkey-overlay-title="Focus monitor down" { focus-monitor-down; }
+    Mod+Alt+K hotkey-overlay-title="Focus monitor up" { focus-monitor-up; }
+    Mod+Alt+L hotkey-overlay-title="Focus monitor right" { focus-monitor-right; }
+    Mod+Shift+Ctrl+H hotkey-overlay-title="Move column to monitor left" { spawn "miri" "override" "move-column-to-monitor-left"; }
+    Mod+Shift+Ctrl+J hotkey-overlay-title="Move column to monitor down" { spawn "miri" "override" "move-column-to-monitor-down"; }
+    Mod+Shift+Ctrl+K hotkey-overlay-title="Move column to monitor up" { spawn "miri" "override" "move-column-to-monitor-up"; }
+    Mod+Shift+Ctrl+L hotkey-overlay-title="Move column to monitor right" { spawn "miri" "override" "move-column-to-monitor-right"; }
+
+    // #"Mouse"
+    // Wheel ticks follow natural-scroll; the cooldown stops a flick racing through workspaces.
+    Mod+WheelScrollDown      cooldown-ms=150 hotkey-overlay-title="Next workspace" { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 hotkey-overlay-title="Previous workspace" { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 hotkey-overlay-title="Move column to next workspace" { spawn "miri" "override" "move-column-to-workspace-down"; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 hotkey-overlay-title="Move column to previous workspace" { spawn "miri" "override" "move-column-to-workspace-up"; }
+    Mod+WheelScrollRight hotkey-overlay-title="Focus column right" { focus-column-right; }
+    Mod+WheelScrollLeft hotkey-overlay-title="Focus column left" { focus-column-left; }
+    Mod+Ctrl+WheelScrollRight hotkey-overlay-title="Move column right" { spawn "miri" "override" "move-column-right"; }
+    Mod+Ctrl+WheelScrollLeft hotkey-overlay-title="Move column left" { spawn "miri" "override" "move-column-left"; }
+    // Shift+wheel scrolls sideways in apps; with Super it scrolls the columns.
+    Mod+Shift+WheelScrollDown hotkey-overlay-title="Focus column right" { focus-column-right; }
+    Mod+Shift+WheelScrollUp hotkey-overlay-title="Focus column left" { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown hotkey-overlay-title="Move column right" { spawn "miri" "override" "move-column-right"; }
+    Mod+Ctrl+Shift+WheelScrollUp hotkey-overlay-title="Move column left" { spawn "miri" "override" "move-column-left"; }
+}

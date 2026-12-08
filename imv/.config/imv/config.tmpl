@@ -21,4 +21,4 @@ title_text = ${imv_current_file##*/}
 # y copies the image, Y its path; W makes it the wallpaper
 y = exec wl-copy < "$imv_current_file"
 <Shift+Y> = exec printf %s "$imv_current_file" | wl-copy
-<Shift+W> = exec pcmanfm-qt --set-wallpaper "$imv_current_file"
+<Shift+W> = exec noctalia msg wallpaper-set "$imv_current_file"

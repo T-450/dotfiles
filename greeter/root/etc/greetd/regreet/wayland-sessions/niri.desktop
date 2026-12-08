@@ -1,7 +1,0 @@
-[Desktop Entry]
-# Shadows /usr/share/wayland-sessions/niri.desktop for ReGreet only (see niri.kdl): plain niri has
-# no config in this repo; the desktop is LXQt (Wayland), which runs niri itself.
-Type=Application
-Name=niri
-Exec=niri-session
-Hidden=true

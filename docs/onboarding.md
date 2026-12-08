@@ -26,13 +26,13 @@ archinstall's minimal profile is enough.
 	run's full log. If a phase fails, the run stops there and names the failing command, its line
 	and a likely fix.
 
-3. Reboot. ReGreet appears (`greetd`). Press Enter, type your password, and LXQt on niri starts.
+3. Reboot. ReGreet appears (`greetd`). Press Enter, type your password, and niri starts with Noctalia's bar.
 
 ## Check that it matches the repo
 
 Every later change uses these two checks, so run them once now.
 
-1. In a terminal (Super+T), run:
+1. In a terminal (Super+Return), run:
 
 	```bash
 	cd ~/dotfiles && ./install.sh --check
@@ -81,7 +81,8 @@ Every later change uses these two checks, so run them once now.
 	```
 
 	You see the palette name and how many files it rendered. Window borders and GTK colors change at
-	once. Open a new terminal to see its new colors. pcmanfm-qt keeps the wallpaper you set.
+	once. Open a new terminal to see its new colors. Noctalia restarts with the new colors and the
+	palette's Isoform wallpaper; a wallpaper you set yourself (imv's `Shift+W`) stays.
 
 3. Switch back with `theme set moonfly`, or pick a palette with `theme pick`.
 

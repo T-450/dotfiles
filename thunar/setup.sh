@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # thunar/setup.sh: Thunar's settings (xfconf, which saves by rename, so not a linked file),
-# automount, and xarchiver as the default archive app. pcmanfm-qt is the folder app.
+# automount, and Thunar as the folder app and xarchiver as the archive app.
 # xfconf needs a dbus session; skipped without one.
 . "$(dirname -- "${BASH_SOURCE[0]}")/../tools/setup-lib.sh"
-default_app pcmanfm-qt.desktop inode/directory
+default_app thunar.desktop inode/directory
 mapfile -t archives < <(sed -n 's/^MimeType=//p' /usr/share/applications/xarchiver.desktop | tr ';' '\n' | sed '/^$/d')
 default_app xarchiver.desktop "${archives[@]}"
 if ! user_bus; then

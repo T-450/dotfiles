@@ -33,6 +33,7 @@ warning         = "#cd9731"  # warn (WarningMsg, DiagnosticWarn)
 success         = "#7ee787"  # diff_add_fg (GitSignsAdd)
 info            = "#6796e6"  # info (DiagnosticInfo)
 shadow          = "#000000"  # (constant)
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#cccccc"

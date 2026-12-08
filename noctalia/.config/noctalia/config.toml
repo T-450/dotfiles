@@ -1,0 +1,185 @@
+# Noctalia: only what this repo decides. Everything else stays at upstream's defaults
+# (example.toml in github.com/noctalia-dev/noctalia). Colors and templates: theme.toml; idle: idle.toml.
+# Settings changed in Noctalia's UI are saved to ~/.local/state/noctalia/settings.toml, which
+# overrides these files; delete it to come back to the repo's settings.
+
+[shell]
+polkit_agent = true  # the session's polkit agent (pkexec, udisks, NetworkManager prompts)
+font_family = "Lilex Nerd Font"  # the terminal's (Ghostty): one mono family on the desktop
+# Isoform is drawn in straight lines: every shell surface is a square-cornered slab.
+corner_radius_scale = 0.0
+circular_avatar = false
+time_format = "{:%H:%M}"
+date_format = "%Y-%m-%d"  # ISO 8601 everywhere the shell prints a date
+external_ip_enabled = true
+screen_time_enabled = true
+telemetry_enabled = true
+# no first-run wizard: its wallpaper, mode and palette are the repo's (theme), and on a fresh
+# install it would set Noctalia's own palette over them
+setup_wizard_enabled = false
+
+[shell.shadow]
+direction = "down_right"  # the light of the Isoform wallpaper and niri's slab sides: upper left
+
+[shell.panel]
+transparency_mode = "soft"
+clipboard_position = "auto"
+polkit_position = "auto"
+
+[shell.screen_corners]
+size = 1
+
+[wallpaper]
+transition_on_startup = true
+
+[wallpaper.default]
+path = "~/.local/share/backgrounds/isoform.png"  # the palette's Isoform art (render.sh)
+
+# The bar: a clear strip with three square islands of one style (capsule groups below): the
+# workspaces on the left (isometric slots, a cube on the active one), the clock in the center (a
+# wireframe Platonic solid around a dial, the time and the ISO date, flanked by CPU, MEM, DISK,
+# NET, TEMP and BAT as small solids; a click folds them), and Noctalia's own status widgets on
+# the right. The first two are the dotfiles/solid plugin
+# (~/.local/share/noctalia/plugins/solid); docs/apps/noctalia.md#bar. The islands hang from the
+# screen's top edge, the outer two flush with its corners: no gap anywhere.
+[bar.default]
+font_family = "Lilex Nerd Font"  # the shell's font
+thickness = 36
+capsule_thickness = 1.0  # the islands are the bar's full height
+background_opacity = 0.0
+compositor_blur = false
+border_width = 0.0
+radius = 0
+margin_ends = 0  # flush with the screen's corners
+margin_edge = 0  # hung from the screen's top edge
+padding = 0
+widget_spacing = 10
+shadow = false
+icon_color = "primary"  # every icon in the accent, like the workspace cube and the solid's edges
+start = ["group:spaces"]
+center = ["group:clock"]
+end = ["group:status"]
+
+[[bar.default.capsule_group]]
+id = "spaces"
+members = ["start", "solids"]  # the start menu heads the workspaces
+fill = "surface_container"
+border = "outline_variant"  # the 1 px edge Noctalia's panels have
+border_width = 1.0
+padding = 8.0
+radius = 0.0
+
+[[bar.default.capsule_group]]
+id = "clock"
+members = ["solid"]
+fill = "surface_container"
+border = "outline_variant"  # the 1 px edge Noctalia's panels have
+border_width = 1.0
+padding = 8.0
+radius = 0.0
+
+[[bar.default.capsule_group]]
+id = "status"
+members = ["tray", "notifications", "network", "volume"]  # battery: the clock island's BAT
+fill = "surface_container"
+border = "outline_variant"  # the 1 px edge Noctalia's panels have
+border_width = 1.0
+padding = 8.0
+radius = 0.0
+
+[widget.start]
+type = "dotfiles/solid:start"
+
+[widget.solids]
+type = "dotfiles/solid:workspaces"
+
+[widget.solid]
+type = "dotfiles/solid:solid"
+
+[widget.network]
+type = "network"
+show_label = false  # the icon; the network name is in its tooltip and panel
+
+[plugins]
+enabled = ["dotfiles/solid", "kenn/keybind-cheatsheet"]  # the bar; Super+/ (searchable keybinds, community)
+auto_update = "official"  # community plugins change only when the repo says so
+
+[brightness]
+enable_scheduled_brightness = true
+sync_all_monitors = true
+
+[location]
+auto_locate = true
+
+[nightlight]
+force = true
+
+[osd.kinds]
+nightlight = false
+
+[lockscreen]
+blurred_desktop = true
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = ["lockscreen-widget-0000000000000001", "lockscreen-login-box@eDP-1", "lockscreen-widget-0000000000000002"]
+
+[lockscreen_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+type = "login_box"
+output = "eDP-1"
+cx = 960.0
+cy = 442.0
+box_width = 400.0
+box_height = 70.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 0.0
+input_radius = 0.0
+center_password_text = false
+input_opacity = 1.0
+layout = "compact"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_media_controls = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+type = "clock"
+output = "eDP-1"
+cx = 960.0
+cy = 116.0
+box_width = 320.0
+box_height = 176.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
+clock_style = "digital"
+
+[lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+type = "label"
+output = "eDP-1"
+cx = 296.0
+cy = 236.0
+box_width = 240.0
+box_height = 80.0
+placement_width = 1920.0
+placement_height = 1080.0
+rotation = 0.0

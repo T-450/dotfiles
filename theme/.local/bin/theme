@@ -66,8 +66,9 @@ SYNTAX = {
 # Mousepad), as `diff_<name>` roles; without it, the status colors and the terminal's blue.
 DIFF = {"add": "success", "remove": "error", "change": "ansi4"}
 # Optional roles in [colors], each defaulting to another role: `info`, the third diagnostic tier
-# after error and warning (helix, Mousepad).
-OPTIONAL = {"info": "ansi4"}
+# after error and warning (helix, Mousepad); `signal`, the one color for "look here now" (an urgent
+# window, a window being screencast) on the desktop chrome.
+OPTIONAL = {"info": "ansi4", "signal": "error"}
 # Optional [material] table: the Material 3 color roles (docs/designs/material-shapeshifter/SPEC-theme.md),
 # all 45 or none, as `m3_<role>`. A palette without it derives them (material_defaults), so a
 # template written against M3 roles renders under every palette.

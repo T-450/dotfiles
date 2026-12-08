@@ -1,0 +1,33 @@
+# miri: master-stack for niri, per workspace, as a daemon (niri/.config/systemd/user/miri.service)
+# that re-tiles a workspace in master mode, and a client for its actions and the column moves it
+# must see (`miri override`, which falls back to the plain niri action when the daemon is down).
+# Built from the pinned release tag (checked by SHA-256) with cargo and its locked dependencies.
+# To update: bump pkgver and sha256sums together, then check `miri action` and `miri override`
+# against keybinds.kdl and the niri version it supports.
+pkgname=miri
+pkgver=0.1.3
+pkgrel=1
+pkgdesc='Optional master-stack tiling layout for the niri compositor'
+arch=(x86_64)
+url='https://github.com/MintyDoggo/miri'
+license=(MIT)
+depends=(gcc-libs glibc niri)
+makedepends=(cargo)
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('7db991686b99993c845ca8716702185899f5e0e3cfd85631490e8f3ed6942517')
+
+prepare() {
+	cd "$pkgname-$pkgver"
+	cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+	cd "$pkgname-$pkgver"
+	CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+package() {
+	cd "$pkgname-$pkgver"
+	install -Dm755 target/release/miri "$pkgdir/usr/bin/miri"
+	install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE
+}

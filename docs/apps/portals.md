@@ -2,7 +2,7 @@
 
 XDG desktop portals: gnome for screencast and portal screenshots, GTK for file choosers, gnome-keyring for secrets.
 
-`XDG_CURRENT_DESKTOP=LXQt:niri:wlroots` is looked up as `lxqt-portals.conf` first. The LXQt portal backend registers with an empty app id and the host rejects it, so file choosers stay on GTK. This file sets `ScreenCast=gnome` and `Screenshot=gnome`. `xdg-desktop-portal-wlr` is not used.
+`XDG_CURRENT_DESKTOP=niri` is looked up as `niri-portals.conf`. This file overrides the niri package's own (gnome first): file choosers and notifications stay on GTK, and it sets `ScreenCast=gnome` and `Screenshot=gnome`. `xdg-desktop-portal-wlr` is not used.
 
 Print uses niri's own screenshot, not the portal.
 
@@ -13,5 +13,5 @@ Print uses niri's own screenshot, not the portal.
 
 **Linked into your home** (stow, `install.sh --link`):
 
-- `~/.config/xdg-desktop-portal/lxqt-portals.conf`
+- `~/.config/xdg-desktop-portal/niri-portals.conf`
 <!-- end generated -->

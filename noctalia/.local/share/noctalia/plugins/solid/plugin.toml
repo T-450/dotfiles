@@ -1,0 +1,43 @@
+# The bar's own islands (config.toml): the workspaces as isometric slots with a cube on the active
+# one (workspaces.luau), and a wireframe Platonic solid around a clock after the classic
+# nested-polyhedra plates, reshaped by the desktop's signals (solid.luau). Both take their colors
+# from the palette (palette.luau). Enabled by config.toml ([plugins] enabled).
+id = "dotfiles/solid"
+name = "Solid"
+version = "2.1.0"
+plugin_api = 54
+author = "dotfiles"
+license = "MIT"
+dependencies = []
+tags = ["bar", "niri"]
+icon = "ikosaedr"
+description = "A wireframe polyhedron around a clock (load picks the solid, memory nests its duals, music turns it into a star) and the workspaces as isometric slots with a cube on the active one."
+
+[[widget]]
+id = "solid"
+entry = "solid.luau"
+hover_highlight = false  # the island is square; the shell's hover pill is round
+
+  # the PipeWire spectrum behind the media form: a ring of bars, the star's vertices pulse
+  [[widget.setting]]
+  key = "audio_spectrum"
+  type = "bool"
+  label_key = "settings.audio_spectrum.label"
+  default = true
+
+  # off: no idle turn or breathing, no draw-in or sweep; one frame a second
+  [[widget.setting]]
+  key = "motion"
+  type = "bool"
+  label_key = "settings.motion.label"
+  default = true
+
+[[widget]]
+id = "workspaces"
+entry = "workspaces.luau"
+hover_highlight = false  # each slot is its own click target; the round pill would cover them all
+
+[[widget]]
+id = "start"
+entry = "start.luau"
+hover_highlight = false  # it turns on hover instead

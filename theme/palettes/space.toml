@@ -94,6 +94,7 @@ error           = "#f43841"
 warning         = "#d5c956"
 success         = "#73d936"
 shadow          = "#000000"
+signal          = "#e2231a"  # ThinkPad TrackPoint red: urgent and screencast windows (personal, not from the scheme)
 
 [terminal]
 fg     = "#e4e1e9"

@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-# Drop the hold unit first. The target refuses a manual stop and ends itself once
-# nothing Requires it. Then quit niri.
-systemctl --user stop lxqt-graphical-session.service
-exec niri msg action quit -s

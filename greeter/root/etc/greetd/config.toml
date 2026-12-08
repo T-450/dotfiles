@@ -4,6 +4,6 @@ vt = "next"
 
 [default_session]
 # a greeter-only niri (niri.kdl) runs ReGreet and quits after it. ReGreet starts the session the
-# user picks; its list holds only LXQt (regreet/wayland-sessions hides plain niri).
+# user picks: niri (niri-session, from the niri package).
 command = "dbus-run-session niri --config /etc/greetd/niri.kdl"
 user = "greeter"

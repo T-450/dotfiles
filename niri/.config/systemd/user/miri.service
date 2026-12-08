@@ -1,0 +1,14 @@
+[Unit]
+Description=miri: master-stack layout for niri workspaces
+Documentation=https://github.com/MintyDoggo/miri
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/miri service start
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target

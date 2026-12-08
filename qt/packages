@@ -1,3 +1,4 @@
 qt6-base
 qt6-wayland
 qt6-svg      # SVG icon themes (Tela) in Qt apps
+lxqt-qtplugin  # QT_QPA_PLATFORMTHEME=lxqt: the palette, fonts and icons from ~/.config/lxqt/lxqt.conf

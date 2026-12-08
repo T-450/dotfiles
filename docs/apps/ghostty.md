@@ -1,6 +1,6 @@
 # ghostty
 
-The terminal (`Super+T` and `F12`). It is also every app's terminal: `xdg-terminals.list` names it for xdg-terminal-exec, which GLib uses to start `Terminal=true` apps (helix, vim).
+The terminal (`Super+Return`). It is also every app's terminal: `xdg-terminals.list` names it for xdg-terminal-exec, which GLib uses to start `Terminal=true` apps (helix, vim).
 
 Every window is its own process (`gtk-single-instance = false`), as kitty's were. Ghostty's single instance opens each new window in `~` instead of the directory it was launched from (Thunar's "Open Terminal Here"). A window takes about 0.3 s to open and 75 MB.
 
@@ -9,7 +9,7 @@ helix's `space t f` and `space t s` spawn Ghostty with the app id `com.mitchellh
 Copy and paste work like in GUI apps:
 
 - **Ctrl+C** copies the selection and clears it; with nothing selected it is ^C (interrupt) as always, so the next Ctrl+C after a copy interrupts again (a `performable:` bind with `selection-clear-on-copy`).
-- **Ctrl+V** pastes the clipboard (bracketed paste: the shell inserts it without running it). Ctrl+Shift+C/V still work.
+- **Ctrl+V** pastes the clipboard's text (bracketed paste: the shell inserts it without running it); with only an image on the clipboard it goes through to the app as ^V, so Claude Code pastes the image ([clipboard](clipboard.md)). Ctrl+Shift+C/V still work.
 - A literal ^V (vim's block select, zsh's quoted-insert) is **Ctrl+Shift+Alt+V**.
 - Selecting text fills the primary selection, so middle click pastes it anywhere.
 - **Ctrl+click** opens a link (Ghostty underlines it while Ctrl is held).

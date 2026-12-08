@@ -1,10 +1,10 @@
 # thunar
 
-Thunar, a file manager with thumbnails, archives, network places and automounting. It is not a session daemon. The session file manager is pcmanfm-qt (`Super+P`).
+Thunar, the file manager (`Super+P`), with thumbnails, archives, network places and automounting. It is not a session daemon.
 
 The plugins and helpers come from `packages`: archives through the context menu (thunar-archive-plugin with xarchiver, the only archiver, so it never asks which one), media tags, tumbler thumbnails for video, PDF, office, e-book, RAW and HEIF files, and gvfs for the trash, phones (MTP, gphoto2, AFC) and network shares (SMB, NFS). "Open Terminal Here" opens Ghostty in that folder (`~/.config/xfce4/helpers.rc`).
 
-`setup.sh` makes pcmanfm-qt the default for folders and xarchiver the default for every archive type it handles, and sets Thunar's preferences in xfconf (which saves by renaming its file, so the repo can't link it): delete in the context menu, middle click opens a tab, ISO dates, item counts and thumbnails only for local files, and automount for drives and media. Without a session bus (a bare VM) it sets the defaults and skips xfconf. thunar-volman mounts media only while a Thunar process is running.
+`setup.sh` makes Thunar the default for folders and xarchiver the default for every archive type it handles, and sets Thunar's preferences in xfconf (which saves by renaming its file, so the repo can't link it): delete in the context menu, middle click opens a tab, ISO dates, item counts and thumbnails only for local files, and automount for drives and media. Without a session bus (a bare VM) it sets the defaults and skips xfconf. thunar-volman mounts media only while a Thunar process is running.
 
 ## Reference
 
@@ -15,5 +15,5 @@ The plugins and helpers come from `packages`: archives through the context menu 
 
 - `~/.config/xfce4/helpers.rc`
 
-**`setup.sh`** (run by `install.sh --setup`): Thunar's settings (xfconf, which saves by rename, so not a linked file), automount, and xarchiver as the default archive app. pcmanfm-qt is the folder app. xfconf needs a dbus session; skipped without one.
+**`setup.sh`** (run by `install.sh --setup`): Thunar's settings (xfconf, which saves by rename, so not a linked file), automount, and Thunar as the folder app and xarchiver as the archive app. xfconf needs a dbus session; skipped without one.
 <!-- end generated -->

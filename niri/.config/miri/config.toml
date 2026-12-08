@@ -1,0 +1,17 @@
+# miri: master-stack per workspace (Super+Ctrl+Space toggles a workspace between niri's scrolling
+# columns and master-stack). Upstream's keys: github.com/MintyDoggo/miri, "Configuration".
+
+[global]
+# Workspaces start as niri's scrolling strip; master-stack is a choice per workspace.
+default_workspace_mode = "scroll"
+
+[master]
+# The master takes 60%, the stack the rest; a lone window stays centered at its own width
+# (always-center-single-column) rather than filling the screen.
+column_width_percentage = 60.0
+maximize_single_window = false
+
+[scroll]
+maintain_focus_on_new_window = false
+spread_windows_on_enter = true
+column_width_percentage = 50.0

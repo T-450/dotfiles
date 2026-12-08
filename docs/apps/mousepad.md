@@ -1,6 +1,8 @@
 # mousepad
 
-Mousepad, the plain-text editor GTK apps open text files with.
+Mousepad, the plain-text editor text files open with.
+
+`setup.sh` makes it the `text/plain` default. Without one, `text/plain` falls to `Helix.desktop` (`Terminal=true`), and `xdg-open` (which does not recognise `XDG_CURRENT_DESKTOP=niri` and so runs the entry itself) starts helix in the caller's terminal; from a GUI caller there is none, and a headless helix is left behind.
 
 Its editor colors come from the palette: `theme` renders the GtkSourceView scheme `mango.xml` (surfaces from the palette roles; syntax from the palette's `syn_*` roles and diffs from its `diff_*` ones (the same as vim's and helix's), through `|legible:bg_desktop`, so every color reads at 4.5:1 on the editor background), and `setup.sh` selects it (`org.xfce.mousepad.preferences.view color-scheme`). Open windows keep their colors after `theme set`; reopen Mousepad. The window chrome is GTK's ([gtk](gtk.md)).
 
