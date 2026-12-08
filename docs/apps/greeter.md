@@ -6,6 +6,8 @@ The login screen: `greetd` running ReGreet (GTK 4) in a greeter-only niri.
 
 The look is the palette's: `niri.kdl`, `regreet.toml` and `regreet.css` are rendered from their `.tmpl` (Isoform: the palette's isoform wallpaper from [noctalia](noctalia.md) under one rounded card, Inter, Tela-circle icons, Bibata cursor). The greeter can't read a home, so the wallpaper is the copy in `/usr/share/backgrounds/`; after `theme set`, `./install.sh --system` brings these files up to date. The greeter user may reboot or power off (`/etc/polkit-1/rules.d/85-greeter-power.rules`).
 
+The login password also unlocks gnome-keyring ([portals](portals.md)): `/etc/pam.d/greetd` is greetd's own with `pam_gnome_keyring` added, so a fresh install creates the `login` keyring from that password and no app asks for a keyring password. A keyring made earlier under another name keeps its own password.
+
 If the login screen doesn't come up, you get a text login instead. greetd then logs only "greeter exited without creating a session" (`journalctl -b -u greetd`). Once the cause is fixed, `sudo systemctl restart greetd` brings the login screen back without a reboot.
 
 ## Reference
@@ -25,6 +27,7 @@ If the login screen doesn't come up, you get a text login instead. greetd then l
 - `/etc/greetd/niri.kdl`
 - `/etc/greetd/regreet.css`
 - `/etc/greetd/regreet.toml`
+- `/etc/pam.d/greetd`
 - `/etc/polkit-1/rules.d/85-greeter-power.rules`
 
 **`setup.sh`** (run by `install.sh --setup`): start greetd at boot. Its config comes from greeter/root/ via install.sh --system. A second run changes nothing.

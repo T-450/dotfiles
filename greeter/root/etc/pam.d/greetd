@@ -1,0 +1,13 @@
+#%PAM-1.0
+# greetd's own file, with gnome-keyring (portals) unlocked by the login password: the auth line
+# keeps the password, the session line opens the login keyring with it, so apps never ask for a
+# keyring password. No auto_start: the greeter user signs in without a password, so nothing runs
+# for it; the user's daemon comes from its systemd socket.
+
+auth       required     pam_securetty.so
+auth       requisite    pam_nologin.so
+auth       include      system-local-login
+auth       optional     pam_gnome_keyring.so
+account    include      system-local-login
+session    include      system-local-login
+session    optional     pam_gnome_keyring.so
