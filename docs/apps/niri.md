@@ -4,7 +4,7 @@ The compositor and the session: greetd's ReGreet starts `niri-session`, and niri
 
 `niri-session` runs `niri.service` (`niri --session`), which imports the display into the user manager and starts `graphical-session.target`. Every session daemon is a user unit wanted by that target ([Noctalia](noctalia.md), blueman), so `config.kdl` spawns nothing. Quitting niri (Mod+Shift+E, Ctrl+Alt+Delete, or Log out in Noctalia's session menu) ends `niri.service`, and the target, bound to it, stops every unit with it.
 
-Colors in `visual.kdl` come from the palette, and so do its Isoform shapes: 16 px gaps, every window and popup surface at the `shape_corner_large` token radius, a soft deep shadow. On top of upstream: a lone window is centered, hover focuses without scrolling, keyboard focus warps the pointer, up/down flow on into the next workspace, browsers open at the wide (2/3) preset, utility windows, Noctalia's settings and picture-in-picture float, apps drop client-side decorations (`prefer-no-csd`), and a screencast window wears the error color. The overview's backdrop is the palette's `bg_desktop`. `debug { honor-xdg-activation-with-invalid-serial }` lets Noctalia's notification actions focus their window. `xwayland-satellite` is installed so X11 apps have a server to talk to.
+Colors in `visual.kdl` come from the palette, and so do its Isoform shapes: windows are square-cornered (`shape_corner_none`) isometric slabs with a hard side face 7 px right and 4 px down (the 30° iso axis; the focused slab's side is `accent` toward the background, the rest `border_inactive`), 16 px gaps, 24 px struts so neighbouring columns peek in, and a focus ring that is one `accent`→`badge` oklch gradient laid along the iso axis across the whole view. Windows open by sliding up the iso axis and close by sinking back (custom shaders, 150/120 ms). A top-level `blur` block tunes the xray blur that Noctalia's bar and panels ask for, and the Isoform wallpaper sits under the overview and between workspaces (`place-within-backdrop`). On top of upstream: a lone window is centered, hover focuses without scrolling, keyboard focus warps the pointer, up/down flow on into the next workspace, browsers open at the wide (2/3) preset, utility windows, Noctalia's settings and picture-in-picture float, apps drop client-side decorations (`prefer-no-csd`), and urgent and screencast windows wear the palette's `signal` color (ring and side face). `debug { honor-xdg-activation-with-invalid-serial }` lets Noctalia's notification actions focus their window. `xwayland-satellite` is installed so X11 apps have a server to talk to.
 
 The `environment` block in `config.kdl` is what niri's children see; `.config/environment.d/10-wayland.conf` holds the same values for units (relogin to apply). A variable both need goes in both.
 
@@ -30,7 +30,7 @@ The `environment` block in `config.kdl` is what niri's children see; `.config/en
 
 **Rendered from the palette** (`theme`):
 
-- `niri/.config/niri/visual.kdl.tmpl` → `niri/.config/niri/visual.kdl`: `accent`, `bg_desktop`, `border_hairline`, `border_inactive`, `error`, `name`, `selection_bg`, `shadow`, `shape_corner_extra_small`, `shape_corner_large`, `slug`
+- `niri/.config/niri/visual.kdl.tmpl` → `niri/.config/niri/visual.kdl`: `accent`, `badge`, `bg_desktop`, `border_hairline`, `border_inactive`, `name`, `selection_bg`, `shape_corner_none`, `signal`, `slug`
 
 **`reload.sh`** (run by `theme set`): after `theme set`, niri re-reads the rendered visual.kdl. Outside a session there is nothing to reload.
 <!-- end generated -->

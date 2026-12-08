@@ -14,6 +14,12 @@ layout {
 
     default-column-width { proportion 0.5; }
 
+    // Neighbouring columns peek in at the screen edges: the strip you scroll along stays in view.
+    struts {
+        left 24
+        right 24
+    }
+
     // Mod+Shift+R cycles a window's height inside a stacked column.
     preset-window-heights {
         proportion 0.33333
@@ -21,10 +27,13 @@ layout {
         proportion 0.66667
     }
 
+    // One gradient for the whole view, laid along the isometric x axis (30 degrees below
+    // horizontal: CSS angle 120), so the ring's hue drifts as the strip scrolls.
     focus-ring {
         width 2
-        active-color "{{accent}}"
+        active-gradient from="{{accent}}" to="{{badge}}" angle=120 relative-to="workspace-view" in="oklch shorter hue"
         inactive-color "{{border_inactive}}"
+        urgent-color "{{signal}}"
     }
 
     border {
@@ -32,16 +41,18 @@ layout {
         width 2
         active-color "{{accent}}"
         inactive-color "{{border_hairline}}"
-        urgent-color "{{error}}"
+        urgent-color "{{signal}}"
     }
 
+    // Isometric slabs: a hard side face, 7 px right and 4 px down (the 30 degree iso axis), lit
+    // from the upper left like the Isoform wallpaper. The focused slab's side takes the accent.
     shadow {
         on
-        softness 32
+        softness 0
         spread 0
-        offset x=0 y=8
-        color "{{shadow|hex:66}}"
-        inactive-color "{{shadow|hex:33}}"
+        offset x=7 y=4
+        color "{{accent|mix:bg_desktop:0.6}}"
+        inactive-color "{{border_inactive}}"
     }
 
     tab-indicator {
@@ -50,10 +61,10 @@ layout {
         length total-proportion=0.5
         position "left"
         place-within-column
-        corner-radius {{shape_corner_extra_small}}
+        corner-radius {{shape_corner_none}}
         active-color "{{accent}}"
         inactive-color "{{border_inactive}}"
-        urgent-color "{{error}}"
+        urgent-color "{{signal}}"
     }
 
     insert-hint {
@@ -69,9 +80,9 @@ overview {
 recent-windows {
     highlight {
         active-color "{{accent|hex:ff}}"
-        urgent-color "{{error|hex:ff}}"
+        urgent-color "{{signal|hex:ff}}"
         padding 24
-        corner-radius {{shape_corner_large}}
+        corner-radius {{shape_corner_none}}
     }
 }
 
@@ -79,18 +90,20 @@ recent-windows {
 window-rule {
     match is-window-cast-target=true
 
+    // A gradient outranks a color, so the layout's ring gradient is replaced by a flat one.
     focus-ring {
-        active-color "{{error}}"
-        inactive-color "{{error|mix:bg_desktop:0.5}}"
+        active-gradient from="{{signal}}" to="{{signal}}"
+        inactive-color "{{signal|mix:bg_desktop:0.5}}"
     }
 
     shadow {
-        color "{{error|hex:55}}"
+        color "{{signal|mix:bg_desktop:0.4}}"
+        inactive-color "{{signal|mix:bg_desktop:0.6}}"
     }
 
     tab-indicator {
-        active-color "{{error}}"
-        inactive-color "{{error|mix:bg_desktop:0.5}}"
+        active-color "{{signal}}"
+        inactive-color "{{signal|mix:bg_desktop:0.5}}"
     }
 }
 
@@ -104,13 +117,35 @@ animations {
         duration-ms 150
         curve "ease-out-cubic"
     }
+    // Slab rise: a new window slides up the isometric axis (from 24 px down-left) and fades in,
+    // clipped to its own frame; closing sinks it back the same way.
     window-open {
         duration-ms 150
         curve "ease-out-expo"
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                vec2 at = coords_geo.xy + vec2(0.8660254, -0.5) * 24.0 * (1.0 - p) / size_geo.xy;
+                if (any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0))))
+                    return vec4(0.0);
+                vec3 tex = niri_geo_to_tex * vec3(at, 1.0);
+                return texture2D(niri_tex, tex.st) * p;
+            }
+        "
     }
     window-close {
         duration-ms 120
         curve "ease-out-quad"
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float p = niri_clamped_progress;
+                vec2 at = coords_geo.xy + vec2(0.8660254, -0.5) * 24.0 * p / size_geo.xy;
+                if (any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0))))
+                    return vec4(0.0);
+                vec3 tex = niri_geo_to_tex * vec3(at, 1.0);
+                return texture2D(niri_tex, tex.st) * (1.0 - p);
+            }
+        "
     }
     window-resize {
         duration-ms 150
@@ -126,8 +161,17 @@ animations {
     }
 }
 
-// Isoform shape language: every window and popup surface shares the large token radius.
+// Isometric geometry: windows are square-cornered slabs, like the shell's surfaces.
 window-rule {
-    geometry-corner-radius {{shape_corner_large}}
+    geometry-corner-radius {{shape_corner_none}}
     clip-to-geometry true
+}
+
+// Background blur for surfaces that ask for it (Noctalia's bar islands and panels) or that a rule
+// gives it: xray, the blurred wallpaper computed once, so it costs nothing per frame.
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.2
 }

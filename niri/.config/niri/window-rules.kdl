@@ -72,3 +72,10 @@ window-rule {
     // Use this instead if you want them visible on third-party screenshot tools.
     // block-out-from "screencast"
 }
+
+// The Isoform floor runs under the overview and between workspaces, so zooming out shows the
+// slabs standing on it instead of a flat backdrop color.
+layer-rule {
+    match namespace="^noctalia-wallpaper$"
+    place-within-backdrop true
+}

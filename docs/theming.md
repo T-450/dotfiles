@@ -77,7 +77,9 @@ An optional `[diff]` table (`add`, `remove`, `change`; roles `diff_add`, `diff_r
 `diff_change`) colors added, removed and changed lines in vim, helix, delta (git's pager and
 lazygit's), Pi, Claude Code and Mousepad; without it they are `success`, `error` and `ansi4`. An
 optional `info` in `[colors]` is the third diagnostic tier after error and warning (helix); without
-it, `ansi4`. Moonfly sets add emerald, remove crimson, change blue, and info sky. Solarized
+it, `ansi4`. An optional `signal` in `[colors]` is the one "look here now" color on the desktop
+chrome (niri's urgent and screencast windows); without it, `error`. Every palette sets it to the
+ThinkPad TrackPoint red, the desktop's personal mark, not a color from the scheme. Moonfly sets add emerald, remove crimson, change blue, and info sky. Solarized
 Light sets add green, remove red, change blue, and info blue. Every editor (vim, helix,
 Mousepad, Pi) takes its syntax from the `syn_*` roles.
 
@@ -131,7 +133,7 @@ Which apps use each role (generated from the templates):
 | `ansi7` | ghostty, noctalia |
 | `ansi8` | ghostty, noctalia |
 | `ansi9` | ghostty, helix, noctalia |
-| `badge` | helix, lazygit, mousepad, mpv, theme |
+| `badge` | helix, lazygit, mousepad, mpv, niri, theme |
 | `bg_desktop` | firefox, greeter, gtk, helix, imv, mousepad, mpv, niri, qt, qutebrowser, theme, vim |
 | `bg_hover` | claude, firefox, greeter, helix, lazygit, mousepad, noctalia, theme, vim |
 | `bg_surface` | claude, firefox, greeter, gtk, helix, mousepad, qt, qutebrowser, theme, vim |
@@ -142,7 +144,7 @@ Which apps use each role (generated from the templates):
 | `diff_add` | git, helix, mousepad, pi, vim |
 | `diff_change` | helix, mousepad, vim |
 | `diff_remove` | git, helix, mousepad, pi, vim |
-| `error` | btop, claude, fastfetch, greeter, gtk, helix, lazygit, mousepad, mpv, niri, pi, qutebrowser, theme, vim |
+| `error` | btop, claude, fastfetch, greeter, gtk, helix, lazygit, mousepad, mpv, pi, qutebrowser, theme, vim |
 | `fg_bright` | btop, claude, fastfetch, firefox, helix, mousepad, pi, qutebrowser, theme, vim |
 | `fg_disabled` | btop, claude, gtk, helix, mousepad, qutebrowser, theme, vim |
 | `fg_editor` | gtk, helix, mousepad, pi, qt, theme, vim |
@@ -177,12 +179,13 @@ Which apps use each role (generated from the templates):
 | `repo` | runner-up |
 | `selection_bg` | btop, firefox, ghostty, gtk, helix, mousepad, niri, noctalia, qt, qutebrowser, theme, vim |
 | `selection_fg` | btop, firefox, ghostty, gtk, helix, mousepad, noctalia, qt, qutebrowser, theme, vim |
-| `shadow` | greeter, niri, noctalia, theme |
+| `shadow` | greeter, noctalia, theme |
 | `shape_corner_extra_large` | greeter |
-| `shape_corner_extra_small` | niri |
 | `shape_corner_full` | greeter, gtk |
-| `shape_corner_large` | greeter, gtk, niri |
+| `shape_corner_large` | greeter, gtk |
 | `shape_corner_medium` | gtk |
+| `shape_corner_none` | niri |
+| `signal` | niri |
 | `slug` | fastfetch, firefox, ghostty, greeter, gtk, helix, mousepad, mpv, niri, noctalia, pi, qt, theme |
 | `success` | btop, claude, fastfetch, gtk, mpv, pi, qutebrowser, theme, vim |
 | `syn_boolean` | helix, mousepad, vim |
@@ -238,10 +241,13 @@ back to VS Code's own defaults (`terminalColorRegistry.ts`). `meta.variant` (`da
 
 ## Isoform
 
-The desktop's shape language, after minimalist isometric rounded-shape art: flat surfaces, large
-round corners, soft deep shadows, and one generated picture shared by desktop, greeter and lock.
+The desktop's shape language, after minimalist isometric art: flat surfaces, straight edges on
+the desktop's own chrome (niri windows and Noctalia are square-cornered slabs with a hard side
+face along the 30° iso axis), and one generated picture of isometric blocks shared by desktop,
+greeter and lock. Inside apps (GTK, the greeter) the rounded radii below still apply.
 
-- Radii come from `theme/tokens.toml`, never a number in a config: windows, popups and cards
+- Radii come from `theme/tokens.toml`, never a number in a config: niri windows, the tab
+  indicator and the window switcher `{{shape_corner_none}}` (0), GTK popups and cards
   `{{shape_corner_large}}` (16), lock and greeter cards `{{shape_corner_extra_large}}` (28), rows
   and inputs `{{shape_corner_medium}}` (12), entries and buttons on the lock and greeter
   `{{shape_corner_full}}` (pill).
