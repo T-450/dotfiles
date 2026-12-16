@@ -1,13 +1,16 @@
 // mascot: a sprite above Pi's editor (left end; PI_MASCOT_SIDE=right for the right) that acts out
-// what the model is doing. The frames come from `pi-mascot-import SHEET`
-// (~/.local/share/pi-mascot/zero: frames/*.png and poses.json); they stay on this machine. Drawn with the Kitty graphics protocol (Ghostty): one image id, each frame
-// replaces the last in place. Terminals without image support get no widget.
+// what the model is doing. The frames come from `pi-mascot-import SHEET` (Mega Man X5's Zero sheet;
+// ~/.local/share/pi-mascot/zero: frames/*.png and poses.json); they stay on this machine. Every
+// frame shares one canvas, so he keeps his size and spot from pose to pose. Drawn with the Kitty
+// graphics protocol (Ghostty): one image id, each frame replaces the last in place. Terminals
+// without image support get no widget.
 //
 // Activity poses loop while the model does something: idle (waiting for you), think (thinking),
-// talk (writing a reply), and one per tool (read/search run, bash dashes, edit slashes, write
-// combos, web jumps, subagents crescent-slash). Moments play once and then hold their last
-// frame: teleport (Pi starts: he beams in), ready (a run starts), hurt (a tool failed), mad (a
-// run was aborted), giga (the context was compacted), win (a run finished).
+// talk (writing a reply: he walks), alert (a dialog waits for you: he charges his buster), and one
+// per tool (read/search dash, bash W-Shredder, edit slashes, write combos, web jumps, subagents
+// spin-slash, anything else the ice dive). Moments play once and then hold their last frame:
+// teleport (Pi starts: he beams in), ready (a run starts), hurt (a tool failed), mad (a run was
+// aborted: shocked to one knee), giga (the context was compacted), win (a run finished).
 // `/mascot` toggles it; `/mascot POSE` previews one (`/mascot win`).
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -17,7 +20,7 @@ import { allocateImageId, deleteKittyImage, getCapabilities, renderImage } from 
 
 const DIR = process.env.PI_MASCOT_DIR ??
 	join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "pi-mascot", "zero");
-const ROWS = Number(process.env.PI_MASCOT_ROWS) || 5; // terminal rows the sprite stands in
+const ROWS = Number(process.env.PI_MASCOT_ROWS) || 6; // terminal rows the sprite stands in
 const SIDE = process.env.PI_MASCOT_SIDE === "right" ? "right" : "left"; // he faces right: on the left he looks in
 const MARGIN = 2; // columns between the sprite and its edge
 
