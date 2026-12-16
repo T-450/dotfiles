@@ -19,11 +19,16 @@
 // then. Frames: PI_MASCOT_BRIEF (default ~/Projects/ascii-motion-projects/zero-brief/brief.json,
 // made by that project's build.py); PI_MASCOT_ARMOR picks the palette (crimson, obsidian).
 // `/mascot brief` previews it outside plan mode.
+//
+// Mode border: the input editor's border turns heavy (━) in a bright terminal color from his armor,
+// so the mode reads at a glance: cyan (the helmet gem) while planning, the armor color (crimson
+// red, obsidian magenta) otherwise. Bright ANSI colors, so the terminal's palette sets the shade.
+// Bash mode (`!`) keeps Pi's own border.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { allocateImageId, deleteKittyImage, getCapabilities, renderImage } from "@earendil-works/pi-tui";
+import { allocateImageId, deleteKittyImage, Editor, getCapabilities, renderImage } from "@earendil-works/pi-tui";
 
 const DIR = process.env.PI_MASCOT_DIR ??
 	join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "pi-mascot", "zero");
@@ -36,6 +41,32 @@ const BRIEF_MIN_WIDTH = 100; // narrower terminals keep the sprite: the portrait
 const BRIEF_TICK_MS = 110; // mouth frame time while talking
 const MOUTH_CYCLE = [1, 2, 1, 0];
 const BLINK_CYCLE = [1, 2, 1]; // eye frames of one blink, a tick each
+const ARMOR_SGR: Record<string, string> = { crimson: "91", obsidian: "95" }; // bright red, bright magenta
+const PLAN_SGR = "96"; // bright cyan
+const BORDER_PATCH = Symbol.for("pi-mascot:mode-border");
+
+// Every editor (Pi's, and the ones other extensions wrap or subclass) draws through Editor's render,
+// so the border is swapped there, whatever order the extensions load in. The patch outlives /reload,
+// so it asks the latest load's mode check, kept in a global slot.
+function patchEditorBorder(planning: () => boolean) {
+	const slot = globalThis as unknown as Record<symbol, () => boolean>;
+	slot[BORDER_PATCH] = planning;
+	const proto = Editor.prototype as unknown as Record<string | symbol, unknown> & { render(width: number): string[] };
+	if (proto[BORDER_PATCH]) return;
+	proto[BORDER_PATCH] = true;
+	const render = proto.render;
+	proto.render = function (this: { borderColor: (s: string) => string; getText(): string }, width: number) {
+		if (this.getText().startsWith("!")) return render.call(this, width);
+		const own = this.borderColor;
+		const sgr = slot[BORDER_PATCH]() ? PLAN_SGR : ARMOR_SGR[ARMOR] ?? ARMOR_SGR.crimson;
+		this.borderColor = (s) => `\x1b[1;${sgr}m${s.replaceAll("─", "━")}\x1b[22;39m`;
+		try {
+			return render.call(this, width);
+		} finally {
+			this.borderColor = own;
+		}
+	};
+}
 
 type Pose = { frames: string[]; fps: number; loop: boolean; width: number; height: number; durations?: number[] };
 type Frame = { data: string; widthPx: number; heightPx: number };
@@ -120,6 +151,7 @@ export default function mascot(pi: ExtensionAPI) {
 		const tools = pi.getActiveTools();
 		return previewBrief || (tools.length > 0 && !tools.includes("edit") && !tools.includes("write"));
 	};
+	patchEditorBorder(planning);
 	const briefLines = (width: number): string[] | null => {
 		if (!brief || width < BRIEF_MIN_WIDTH || !planning()) return null;
 		const mouth = activity === "talk" ? MOUTH_CYCLE[tick % MOUTH_CYCLE.length] : 0;
