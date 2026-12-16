@@ -28,9 +28,21 @@
 // so the mode reads at a glance: cyan (the helmet gem) while planning, the armor color (crimson
 // red, obsidian magenta) otherwise. Bright ANSI colors, so the terminal's palette sets the shade.
 // Bash mode (`!`) keeps Pi's own border.
-import { readFileSync } from "node:fs";
+//
+// Music: zero-score, played by `pi-mascot-music` (one player per user, shared by every Pi session;
+// it follows the session that spoke last). Briefing while planning, Mission (five metal movements)
+// while a run works, Standby while idle (it fades out after 10 min). The quiet bed plays while you
+// read (Pi writing a reply, you typed in the last 4 s, or the 20 s after a reply); the full loop while
+// you wait. In-key stings land on the beat: a blip per tool (climbing with tools in a row), a bend on
+// a failed tool, a sweep on abort, the victory figure when a run that used tools finishes, a soft
+// tick per keystroke; alt+m plays a lick and a fidget. `/mascot music [on|off|0-100|lean|normal|full]`
+// (lean: the bed only; full: the full loop always), kept in ~/.local/state/pi-mascot/music.json;
+// default on at 30%. No player or no stems (zero-score's build.py): no music.
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createConnection, type Socket } from "node:net";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { allocateImageId, Editor, getCapabilities, renderImage } from "@earendil-works/pi-tui";
 
@@ -52,6 +64,83 @@ const BLINK_CYCLE = [1, 2, 1]; // eye frames of one blink, a tick each
 const ARMOR_SGR: Record<string, string> = { crimson: "91", obsidian: "95" }; // bright red, bright magenta
 const PLAN_SGR = "96"; // bright cyan
 const BORDER_PATCH = Symbol.for("pi-mascot:mode-border");
+const PLAYER = join(homedir(), ".local/bin/pi-mascot-music");
+const MUSIC = process.env.PI_MASCOT_MUSIC ??
+	join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "pi-mascot", "music");
+const SOCK = join(process.env.XDG_RUNTIME_DIR ?? `/run/user/${process.getuid?.() ?? 1000}`, "pi-mascot-music.sock");
+const PREFS = join(process.env.XDG_STATE_HOME ?? join(homedir(), ".local/state"), "pi-mascot", "music.json");
+const TYPED_MS = 4000; // you typed this recently: you're reading or writing, the bed plays
+const REPLIED_MS = 20_000; // after a reply you read it
+const INTENSITIES = ["lean", "normal", "full"];
+
+type Prefs = { on: boolean; volume: number; intensity: string };
+
+// One connection to the shared player, spawned when its socket is missing. State goes out on change
+// (and whole on connect); a sting while disconnected is dropped: late would be off the beat.
+function musicClient() {
+	const session = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+	const usable = existsSync(PLAYER) && existsSync(join(MUSIC, "music.json"));
+	let sock: Socket | undefined;
+	let ready = false;
+	let wanted = false;
+	let spawns = 0; // a player that keeps dying isn't restarted forever
+	let retry: ReturnType<typeof setTimeout> | undefined;
+	let state: Record<string, unknown> = {};
+	const send = (msg: Record<string, unknown>) => {
+		if (ready) sock!.write(`${JSON.stringify({ session, ...msg })}\n`);
+	};
+	const connect = (attempt: number) => {
+		const s = createConnection(SOCK);
+		sock = s;
+		s.on("connect", () => { ready = true; send(state); });
+		s.on("error", () => {}); // "close" follows
+		s.on("close", () => {
+			const lost = ready; // it was playing: the player died, start a new one
+			if (sock === s) { sock = undefined; ready = false; }
+			if (!wanted || sock) return;
+			if ((lost || attempt === 0) && spawns < 5) {
+				spawns++;
+				spawn(PLAYER, [], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
+			}
+			if (lost || attempt < 20) retry = setTimeout(() => connect(lost ? 1 : attempt + 1), 150); // ~3 s for it to start
+		});
+	};
+	return {
+		usable,
+		set(next: Record<string, unknown>) {
+			const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => state[k] !== v));
+			state = { ...state, ...next };
+			if (Object.keys(changed).length) send(changed);
+		},
+		sting: (name: string) => send({ sting: name }),
+		start() {
+			if (!usable || wanted) return;
+			wanted = true;
+			connect(0);
+		},
+		stop() {
+			wanted = false;
+			clearTimeout(retry);
+			sock?.end();
+			sock = undefined;
+			ready = false;
+		},
+	};
+}
+
+function loadPrefs(): Prefs | null {
+	try {
+		return { on: true, volume: 30, intensity: "normal", ...JSON.parse(readFileSync(PREFS, "utf8")) };
+	} catch {
+		return null; // first run
+	}
+}
+function savePrefs(prefs: Prefs) {
+	try {
+		mkdirSync(dirname(PREFS), { recursive: true });
+		writeFileSync(PREFS, `${JSON.stringify(prefs)}\n`);
+	} catch {}
+}
 
 // Every editor (Pi's, and the ones other extensions wrap or subclass) draws through Editor's render,
 // so the border is swapped there, whatever order the extensions load in. The patch outlives /reload,
@@ -182,6 +271,50 @@ export default function mascot(pi: ExtensionAPI) {
 		return previewBrief || (tools.length > 0 && !tools.includes("edit") && !tools.includes("write"));
 	};
 	patchEditorBorder(planning);
+
+	const music = musicClient();
+	let prefs: Prefs = loadPrefs() ?? { on: true, volume: 30, intensity: "normal" };
+	let working = false; // a run is in progress
+	let streak = 0; // tools in this run: the blip climbs with them
+	let typedAt = 0;
+	let repliedAt = 0;
+	let wasPlanning = false;
+	let readCheck: ReturnType<typeof setTimeout> | undefined;
+	let unlistenInput: (() => void) | undefined;
+	// mode and reading from what the mascot already tracks; the client sends only what changed
+	const syncMusic = () => {
+		clearTimeout(readCheck);
+		const now = Date.now();
+		const ends = [typedAt + TYPED_MS, repliedAt + REPLIED_MS].filter((t) => t > now);
+		if (ends.length) readCheck = setTimeout(syncMusic, Math.min(...ends) - now + 10);
+		wasPlanning = planning();
+		music.set({
+			mode: wasPlanning ? "plan" : working ? "act" : "idle",
+			reading: activity === "talk" || activity === "alert" || ends.length > 0,
+			volume: prefs.on ? prefs.volume : 0,
+			intensity: prefs.intensity,
+		});
+	};
+	const startMusic = (ctx: ExtensionContext) => {
+		if (!prefs.on || !music.usable || !ctx.hasUI || ctx.mode !== "tui") return;
+		unlistenInput ??= ctx.ui.onTerminalInput((data) => {
+			// printable text or backspace: you're typing (escape sequences are keys, mouse and reports)
+			if (data === "\x7f" || /^[^\x00-\x1f\x7f]/.test(data)) {
+				typedAt = Date.now();
+				music.sting("type");
+				syncMusic();
+			}
+			return undefined;
+		});
+		syncMusic();
+		music.start();
+	};
+	const stopMusic = () => {
+		unlistenInput?.();
+		unlistenInput = undefined;
+		clearTimeout(readCheck);
+		music.stop();
+	};
 	const briefFits = () => !!brief && lastWidth >= BRIEF_MIN_WIDTH &&
 		(process.stdout.rows ?? 0) >= brief.rows + BRIEF_ROOM && planning();
 	const blinking = () => tick >= blinkAt && tick < blinkAt + BLINK_CYCLE.length;
@@ -263,6 +396,7 @@ export default function mascot(pi: ExtensionAPI) {
 	const setActivity = (name: string) => {
 		if (!poses.has(name) || name === activity) return;
 		activity = name;
+		syncMusic();
 		// a moment that has played out and only holds its last frame gives way to new work at once
 		const held = moment && frame >= current().frames.length - 1;
 		if (held) moment = null;
@@ -288,6 +422,7 @@ export default function mascot(pi: ExtensionAPI) {
 				// portrait's first frame and no frame leaves a stale image behind
 				render(width: number): string[] {
 					lastWidth = width;
+					if (planning() !== wasPlanning) syncMusic(); // plan mode toggled: no event says so, but Pi redraws
 					// plan mode, the width or the height changed: start the cut toward the new state
 					if (!cutting && cut !== (briefFits() ? CUT_STEPS : 0)) schedule();
 					return brief && cut > 0 ? [...portrait(brief, width), ""] : sprite(width);
@@ -310,14 +445,26 @@ export default function mascot(pi: ExtensionAPI) {
 		activity = "idle"; moment = null; frame = 0; running = 0; errors = 0;
 		if (enabled) show(ctx);
 		play("teleport");
+		working = false;
+		if (!loadPrefs() && music.usable && ctx.hasUI && ctx.mode === "tui") {
+			savePrefs(prefs);
+			ctx.ui.notify("mascot: music on at 30% (/mascot music off, 0-100, lean, normal, full)", "info");
+		}
+		startMusic(ctx);
 	});
-	pi.on("session_shutdown", async (_event, ctx) => hide(ctx));
+	pi.on("session_shutdown", async (_event, ctx) => {
+		hide(ctx);
+		stopMusic();
+	});
 
 	pi.on("agent_start", async () => {
 		running = 0;
 		errors = 0;
+		working = true;
+		streak = 0;
 		setActivity("think");
 		play("ready");
+		syncMusic();
 	});
 	pi.on("message_update", async (event) => {
 		if (running > 0) return; // a tool's pose wins while it runs
@@ -328,11 +475,13 @@ export default function mascot(pi: ExtensionAPI) {
 	pi.on("tool_execution_start", async (event) => {
 		running++;
 		setActivity(TOOL_POSE[event.toolName] ?? "dive");
+		music.sting(`tool${Math.min(streak++, 3)}`);
 	});
 	pi.on("tool_execution_end", async (event) => {
 		running = Math.max(0, running - 1);
 		errors = event.isError ? errors + 1 : 0;
 		if (errors) play(errors >= 3 ? "mad" : "hurt");
+		if (errors) music.sting("error");
 		if (running === 0) setActivity("think");
 	});
 	pi.on("session_compact", async () => play("giga"));
@@ -340,14 +489,42 @@ export default function mascot(pi: ExtensionAPI) {
 	pi.on("ui_prompt_end", async () => setActivity("think"));
 	pi.on("agent_settled", async (event) => {
 		running = 0;
+		// the victory is earned: a run that did work (used tools); a plain answer gets no fanfare
+		if (event.aborted || streak > 0) music.sting(event.aborted ? "abort" : "win");
+		working = false;
+		repliedAt = Date.now();
 		setActivity("idle");
 		play(event.aborted ? "mad" : "win");
+		syncMusic();
+	});
+
+	pi.registerShortcut("alt+m", {
+		description: "Mascot fidget: a lick in the music's key and a move",
+		handler: async () => {
+			music.sting("lick");
+			if (enabled && cut === 0) play(FIDGETS[Math.floor(Math.random() * FIDGETS.length)]);
+		},
 	});
 
 	pi.registerCommand("mascot", {
-		description: `Show or hide the mascot, or preview a pose: ${[...poses.keys()].join(", ")}, brief`,
+		description: `Show or hide the mascot, preview a pose (${[...poses.keys()].join(", ")}, brief), or set its music: music [on|off|0-100|lean|normal|full]`,
 		handler: async (args, ctx) => {
 			const pose = String(args ?? "").trim();
+			if (pose === "music" || pose.startsWith("music ")) {
+				if (!music.usable) return ctx.ui.notify(`mascot: no music (needs ${PLAYER} and ${MUSIC}/music.json)`, "warning");
+				const arg = pose.slice(5).trim();
+				const volume = Number(arg);
+				if (arg === "on" || arg === "off") prefs = { ...prefs, on: arg === "on" };
+				else if (INTENSITIES.includes(arg)) prefs = { ...prefs, intensity: arg };
+				else if (arg && Number.isInteger(volume) && volume >= 0 && volume <= 100) prefs = { ...prefs, on: true, volume };
+				else if (arg) return ctx.ui.notify("mascot: /mascot music [on|off|0-100|lean|normal|full]", "warning");
+				else prefs = { ...prefs, on: !prefs.on };
+				savePrefs(prefs);
+				if (prefs.on) startMusic(ctx);
+				else stopMusic();
+				syncMusic();
+				return ctx.ui.notify(`mascot: music ${prefs.on ? `on, ${prefs.volume}%, ${prefs.intensity}` : "off"}`, "info");
+			}
 			if (pose === "brief") {
 				if (!brief) return ctx.ui.notify(`mascot: no briefing frames in ${BRIEF}`, "warning");
 				previewBrief = !previewBrief;

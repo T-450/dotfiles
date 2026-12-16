@@ -88,3 +88,5 @@ right-click it for the launcher.
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.
+
+Inside apps: in Pi, Alt+M is the mascot's fidget (a lick in the music's key and a move; [pi](apps/pi.md)).

@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""pi-mascot-music: the mascot's soundtrack player, one per user, shared by every Pi session.
+
+usage: pi-mascot-music            (started by the mascot extension; exits 5 s after its last client)
+
+Listens on $XDG_RUNTIME_DIR/pi-mascot-music.sock for JSON lines from each session:
+  {"session": ID, "mode": "plan"|"act"|"idle", "reading": bool}   the state, sent on change
+  {"session": ID, "sting": "tool0".."tool3"|"type"|"error"|"abort"|"lick"|"win"}
+  {"session": ID, "volume": 0-100, "intensity": "lean"|"normal"|"full"}
+and plays the state of the session that spoke last. Loops, stings and music.json come from
+$PI_MASCOT_MUSIC (default ~/.local/share/pi-mascot/music, built by zero-score's build.py).
+
+Musical rules: a piece changes on a bar line (the old one fades over a bar, the new one starts on
+its downbeat); the full layer enters on the next bar while Pi works and leaves after 2 bars of
+reading; stings land on the next 16th; Mission's movements rotate every 15-25 min at loop end;
+Standby fades out after 10 min.
+"""
+import fcntl, json, os, random, selectors, socket, subprocess, sys, time
+import numpy as np
+
+DIR = os.environ.get("PI_MASCOT_MUSIC") or os.path.join(
+	os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "pi-mascot", "music")
+SOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "pi-mascot-music.sock")
+BLOCK = 960                   # 20 ms at 48 kHz
+PIPE = 8192                   # bytes queued for pw-cat: ~43 ms, so a sting is heard within a 16th
+PIECE = {"plan": "briefing", "act": "mission", "idle": "standby"}
+IDLE_FADE = 600               # s of Standby before it fades out
+LINGER = 5                    # s the player stays after its last client leaves
+QUIET_CLOSE = 10              # s of silence before pw-cat closes (lets the sink suspend)
+
+class Voice:
+	"""One movement playing: its full and bed loops read from disk, mixed by the full layer's gain."""
+	def __init__(self, piece, m):
+		self.piece, self.m = piece, m
+		self.fds = [os.open(os.path.join(DIR, m[k]), os.O_RDONLY) for k in ("bed", "full")]
+		self.pos = 0                          # frames played since its downbeat
+		self.gain = 0.0                       # full layer, 0..1
+		self.ramp = None                      # (start frame, target, gain at start) of the next full-layer ramp
+		self.fade = None                      # frame the fade-out starts; it lasts one bar
+		self.started = time.monotonic()
+
+	def next_line(self, unit, after=None):
+		"""First multiple of `unit` frames at or after `after` (default: now)."""
+		after = self.pos if after is None else after
+		return int(-(-after // unit) * unit)
+
+	def read(self, fd, n):
+		total = self.m["frames"]; out = bytearray(); p = self.pos % total
+		while len(out) < n * 4:
+			k = min(n - len(out) // 4, total - p)
+			out += os.pread(fd, k * 4, p * 4); p = (p + k) % total
+		return np.frombuffer(bytes(out), "<i2").reshape(-1, 2).astype(np.float32) / 32768
+
+	def render(self, n):
+		idx = self.pos + np.arange(n)
+		g = np.full(n, self.gain, np.float32)
+		if self.ramp and idx[-1] >= self.ramp[0]:
+			at, target, start = self.ramp
+			start = self.gain if start is None else start            # the gain it ramps from, taken when it begins
+			k = np.clip((idx - at + 1) / self.m["beat"], 0, 1)          # linear, over one beat
+			g = np.where(idx >= at, start + k * (target - start), g).astype(np.float32)
+			self.gain, self.ramp = (target, None) if k[-1] >= 1 else (float(g[-1]), (at, target, start))
+		bed, full = (self.read(fd, n) for fd in self.fds)
+		x = bed * (1 - g)[:, None] + full * g[:, None]
+		if self.fade is not None:
+			x *= np.clip(1 - (idx - self.fade) / self.m["bar"], 0, 1)[:, None]
+		self.pos += n
+		return x
+
+	def done(self):
+		return self.fade is not None and self.pos >= self.fade + self.m["bar"]
+
+	def close(self):
+		for fd in self.fds: os.close(fd)
+
+class Player:
+	def __init__(self):
+		self.manifest = json.load(open(os.path.join(DIR, "music.json")))
+		self.sessions = {}                    # id -> state dict
+		self.order = []                       # session ids, most recent last
+		self.conns = {}                       # socket -> (id, buffer)
+		self.voice = None
+		self.stings = []                      # [array, start frame on the voice clock or None, offset]
+		self.last_sting = {}                  # kind -> voice frame it last landed on
+		self.cache = {}
+		self.hold_until = 0                   # voice frame before which the piece doesn't change
+		self.mission_last = None
+		self.rotate_at = 0
+		self.reading_since = None
+		self.out = None; self.wfd = None; self.quiet_since = time.monotonic()
+		self.empty_since = time.monotonic()
+
+	# ----- state -----
+
+	def state(self):
+		sid = self.order[-1] if self.order else None
+		return self.sessions.get(sid, {})
+
+	def message(self, sid, msg):
+		st = self.sessions.setdefault(sid, {"mode": "idle", "reading": True, "volume": 30, "intensity": "normal",
+		                                     "since": time.monotonic()})
+		if sid in self.order: self.order.remove(sid)
+		self.order.append(sid)
+		for k in ("mode", "reading", "volume", "intensity"):
+			if k in msg:
+				if k == "mode" and msg[k] != st["mode"]: st["since"] = time.monotonic()
+				st[k] = msg[k]
+		if msg.get("reading") is False or "mode" in msg and msg["mode"] != "idle": st["since"] = time.monotonic()
+		if "sting" in msg: self.sting(msg["sting"])
+
+	def target_piece(self):
+		st = self.state()
+		if not st or st["volume"] <= 0: return None
+		if st["mode"] == "idle" and time.monotonic() - st["since"] > IDLE_FADE: return None
+		return PIECE.get(st["mode"])
+
+	def pick(self, piece):
+		ms = self.manifest["pieces"][piece]
+		if piece == "mission":
+			if self.mission_last is None: m = ms[0]                 # a session opens on gallop, home
+			else:
+				pool = [m for m in ms if m["name"] != self.mission_last] or ms
+				m = random.choices(pool, [m["weight"] for m in pool])[0]
+			self.mission_last = m["name"]
+			self.rotate_at = time.monotonic() + random.uniform(900, 1500)
+			return m
+		return ms[0]
+
+	# ----- stings -----
+
+	def shot(self, name):
+		pc = self.voice.m["pc"] if self.voice else 0
+		key = (pc, name)
+		if key not in self.cache:
+			try:
+				raw = open(os.path.join(DIR, "stings", str(pc), f"{name}.pcm"), "rb").read()
+				self.cache[key] = np.frombuffer(raw, "<i2").reshape(-1, 2).astype(np.float32) / 32768
+			except OSError:
+				self.cache[key] = None
+		return self.cache[key]
+
+	def sting(self, name):
+		if not self.voice or self.voice.fade is not None: return    # no music, no stings
+		if name == "type": name = f"type{random.randrange(3)}"
+		x = self.shot(name)
+		if x is None: return
+		kind = name.rstrip("0123456789")
+		m = self.voice.m
+		at = self.voice.next_line(m["step"])                         # the next 16th
+		spacing = m["step"] if kind == "type" else m["beat"]          # tools: one per beat, a burst becomes a rhythm
+		last = self.last_sting.get(kind)
+		if last is not None and at < last + spacing:
+			at = self.voice.next_line(m["step"], last + spacing)
+		if at - self.voice.pos > m["beat"] * 2: return              # too far behind: drop it
+		self.last_sting[kind] = at
+		self.stings.append([x, at, 0])
+		if kind == "win": self.hold_until = at + len(x)               # the victory plays out over this piece
+
+	# ----- one block -----
+
+	def update_layers(self):
+		v, st = self.voice, self.state()
+		want = {"lean": False, "full": True}.get(st.get("intensity"), not st.get("reading", True))
+		target = 1.0 if want else 0.0
+		if want: self.reading_since = None
+		elif self.reading_since is None: self.reading_since = v.pos
+		if v.ramp and v.ramp[1] == target or not v.ramp and v.gain == target: return
+		at = v.next_line(v.m["bar"]) if want else v.next_line(v.m["bar"], self.reading_since + 2 * v.m["bar"])
+		v.ramp = (at, target, None)
+
+	def schedule_change(self):
+		v, piece = self.voice, self.target_piece()
+		if v and v.fade is not None and piece == v.piece and v.pos < v.fade:
+			v.fade = None                                                # back before the fade began: play on
+		if v and v.fade is None:
+			end_of_loop = v.pos % v.m["frames"] > v.m["frames"] - BLOCK * 2
+			rotate = v.piece == "mission" and piece == "mission" and time.monotonic() > self.rotate_at and end_of_loop
+			if (piece != v.piece or rotate) and (not piece or v.pos >= self.hold_until):
+				v.fade = v.next_line(v.m["bar"])
+		if v and v.done():
+			for s in self.stings: s[1] -= v.pos                         # ringing stings carry on over the next piece
+			v.close(); self.voice = v = None
+			self.last_sting.clear(); self.hold_until = 0
+		if not v and piece:
+			self.voice = Voice(piece, self.pick(piece))
+			self.reading_since = None
+			self.voice.gain = 0.0 if self.state().get("reading", True) else 1.0
+
+	def block(self):
+		self.schedule_change()
+		x = np.zeros((BLOCK, 2), np.float32)
+		if self.voice:
+			self.update_layers()
+			start = self.voice.pos
+			x += self.voice.render(BLOCK)
+			keep = []
+			for s in self.stings:
+				arr, at, off = s
+				begin = max(0, at - start) if off == 0 else 0
+				if begin >= BLOCK: keep.append(s); continue
+				k = min(BLOCK - begin, len(arr) - off)
+				x[begin:begin + k] += arr[off:off + k]
+				s[2] = off + k
+				if s[2] < len(arr): keep.append(s)
+			self.stings = keep
+		vol = min(max(self.state().get("volume", 30), 0), 100) / 100   # the hearing ceiling: never above the master
+		return (np.clip(x * vol, -1, 1) * 32767).astype("<i2").tobytes(), bool(self.voice)
+
+	# ----- output -----
+
+	def open_out(self):
+		r, w = os.pipe()
+		fcntl.fcntl(w, fcntl.F_SETPIPE_SZ, PIPE)
+		self.out = subprocess.Popen(["pw-cat", "--playback", "--raw", "--rate", "48000", "--channels", "2", "--format", "s16",
+		                             "--latency", "60ms", "--media-role", "Music", "-P", "{ media.name = pi-mascot-music }", "-"],
+		                            stdin=r, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+		os.close(r); self.wfd = w
+
+	def close_out(self):
+		if self.out:
+			os.close(self.wfd); self.out.wait(); self.out = None
+
+	# ----- loop -----
+
+	def run(self):
+		srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+		try:
+			srv.bind(SOCK)
+		except OSError:
+			probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+			if probe.connect_ex(SOCK) == 0: return                  # another player owns it
+			os.unlink(SOCK); srv.bind(SOCK)                          # stale socket from a crash
+		srv.listen(8); srv.setblocking(False)
+		sel = selectors.DefaultSelector(); sel.register(srv, selectors.EVENT_READ)
+		try:
+			while True:
+				for key, _ in sel.select(0 if self.out else 0.25):
+					if key.fileobj is srv:
+						c, _ = srv.accept(); c.setblocking(False)
+						sel.register(c, selectors.EVENT_READ); self.conns[c] = [None, b""]
+					else:
+						self.read(key.fileobj, sel)
+				now = time.monotonic()
+				if not self.conns:
+					if self.voice and self.voice.fade is None: self.voice.fade = self.voice.next_line(self.voice.m["bar"])
+					if now - self.empty_since > LINGER: return
+				else:
+					self.empty_since = now
+				data, sounding = self.block() if self.out or self.target_piece() else (b"", False)
+				if sounding: self.quiet_since = now
+				if data and not self.out: self.open_out()
+				if self.out:
+					try: os.write(self.wfd, data)                     # blocks: the sound card sets the pace
+					except BrokenPipeError: os.close(self.wfd); self.out = None   # pw-cat died: reopen on the next block
+					if now - self.quiet_since > QUIET_CLOSE: self.close_out()
+		finally:
+			self.close_out()
+			sel.close(); srv.close()
+			try: os.unlink(SOCK)
+			except OSError: pass
+
+	def read(self, c, sel):
+		try: chunk = c.recv(4096)
+		except OSError: chunk = b""
+		sid, buf = self.conns[c]
+		if not chunk:
+			sel.unregister(c); c.close(); del self.conns[c]
+			if sid and sid not in (s for s, _ in self.conns.values()):
+				self.sessions.pop(sid, None)
+				if sid in self.order: self.order.remove(sid)
+			return
+		buf += chunk
+		*lines, buf = buf.split(b"\n")
+		for line in lines:
+			try: msg = json.loads(line)
+			except ValueError: continue
+			sid = str(msg.get("session", sid))
+			self.message(sid, msg)
+		self.conns[c] = [sid, buf]
+
+if __name__ == "__main__":
+	if not os.path.exists(os.path.join(DIR, "music.json")): sys.exit(f"pi-mascot-music: no {DIR}/music.json")
+	Player().run()
