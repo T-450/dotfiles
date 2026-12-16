@@ -12,6 +12,13 @@
 // teleport (Pi starts: he beams in), ready (a run starts), hurt (a tool failed), mad (a run was
 // aborted: shocked to one knee), giga (the context was compacted), win (a run finished).
 // `/mascot` toggles it; `/mascot POSE` previews one (`/mascot win`).
+//
+// Briefing: while Pi plans (its active tools have neither edit nor write: pi-plan's read-only mode),
+// a darkened close-up portrait replaces the sprite at the right end, drawn in truecolor half-blocks
+// (plain text: no image protocol). Its mouth moves while the model writes and it blinks now and
+// then. Frames: PI_MASCOT_BRIEF (default ~/Projects/ascii-motion-projects/zero-brief/brief.json,
+// made by that project's build.py); PI_MASCOT_ARMOR picks the palette (crimson, obsidian).
+// `/mascot brief` previews it outside plan mode.
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +30,12 @@ const DIR = process.env.PI_MASCOT_DIR ??
 const ROWS = Number(process.env.PI_MASCOT_ROWS) || 6; // terminal rows the sprite stands in
 const SIDE = process.env.PI_MASCOT_SIDE === "right" ? "right" : "left"; // he faces right: on the left he looks in
 const MARGIN = 2; // columns between the sprite and its edge
+const BRIEF = process.env.PI_MASCOT_BRIEF ?? join(homedir(), "Projects/ascii-motion-projects/zero-brief/brief.json");
+const ARMOR = process.env.PI_MASCOT_ARMOR ?? "crimson";
+const BRIEF_MIN_WIDTH = 100; // narrower terminals keep the sprite: the portrait would crowd the text
+const BRIEF_TICK_MS = 110; // mouth frame time while talking
+const MOUTH_CYCLE = [1, 2, 1, 0];
+const BLINK_CYCLE = [1, 2, 1]; // eye frames of one blink, a tick each
 
 type Pose = { frames: string[]; fps: number; loop: boolean; width: number; height: number; durations?: number[] };
 type Frame = { data: string; widthPx: number; heightPx: number };
@@ -56,9 +69,38 @@ function load(): Map<string, { pose: Pose; frames: Frame[] }> | null {
 	}
 }
 
+type Brief = { cols: number; mouth: number; frames: string[][] }; // frames[eye * mouth + mouth]: ANSI lines
+
+// Each frame's rows of hex pixels become half-block lines once, at load: two pixel rows per cell.
+function loadBrief(): Brief | null {
+	try {
+		const data = JSON.parse(readFileSync(BRIEF, "utf8")) as { cols: number; mouth: number; palettes: Record<string, string[][]> };
+		const pixels = data.palettes[ARMOR] ?? Object.values(data.palettes)[0];
+		const rgb = (row: string, x: number) =>
+			[0, 2, 4].map((i) => Number.parseInt(row.slice(x * 6 + i, x * 6 + i + 2), 16)).join(";");
+		const frames = pixels.map((rows) => {
+			const lines: string[] = [];
+			for (let y = 0; y + 1 < rows.length; y += 2) {
+				let line = "";
+				for (let x = 0; x < data.cols; x++) line += `\x1b[38;2;${rgb(rows[y], x)}m\x1b[48;2;${rgb(rows[y + 1], x)}m▀`;
+				lines.push(line + "\x1b[0m");
+			}
+			return lines;
+		});
+		return { cols: data.cols, mouth: data.mouth, frames };
+	} catch {
+		return null; // no briefing frames: plan mode keeps the sprite
+	}
+}
+
 export default function mascot(pi: ExtensionAPI) {
 	const poses = load();
 	if (!poses) return;
+	const brief = loadBrief();
+	let previewBrief = false; // /mascot brief
+	let tick = 0; // briefing ticks so far
+	let blinkAt = 0; // tick the next blink starts on
+	let briefShown = false; // the last render drew the portrait (the sprite's image is gone)
 
 	let enabled = true;
 	let activity = "idle"; // looping pose for what the model is doing now
@@ -74,9 +116,32 @@ export default function mascot(pi: ExtensionAPI) {
 		return poses.get(name) ?? poses.get("idle")!;
 	};
 
+	const planning = () => {
+		const tools = pi.getActiveTools();
+		return previewBrief || (tools.length > 0 && !tools.includes("edit") && !tools.includes("write"));
+	};
+	const briefLines = (width: number): string[] | null => {
+		if (!brief || width < BRIEF_MIN_WIDTH || !planning()) return null;
+		const mouth = activity === "talk" ? MOUTH_CYCLE[tick % MOUTH_CYCLE.length] : 0;
+		const since = tick - blinkAt;
+		const eye = since >= 0 && since < BLINK_CYCLE.length ? BLINK_CYCLE[since] : 0;
+		const pad = " ".repeat(Math.max(0, width - brief.cols - MARGIN));
+		return brief.frames[eye * brief.mouth + mouth].map((line) => pad + line);
+	};
+
 	const schedule = () => {
 		clearTimeout(timer);
 		if (!enabled) return;
+		if (brief && planning()) {
+			moment = null; // the portrait has no one-shot poses: back on the sprite, the activity shows
+			timer = setTimeout(() => {
+				tick++;
+				if (tick >= blinkAt + BLINK_CYCLE.length) blinkAt = tick + 27 + Math.floor(Math.random() * 27); // next in 3-6 s
+				requestRender?.();
+				schedule();
+			}, BRIEF_TICK_MS);
+			return;
+		}
 		const { pose, frames } = current();
 		const last = frame >= frames.length - 1;
 		let delay = pose.durations?.[frame] ?? 1000 / Math.max(1, pose.fps);
@@ -117,6 +182,14 @@ export default function mascot(pi: ExtensionAPI) {
 			requestRender = () => tui.requestRender();
 			return {
 				render(width: number): string[] {
+					const portrait = briefLines(width);
+					if (portrait) {
+						// the sprite's image would stay on screen under the text lines: remove it
+						if (!briefShown && getCapabilities().images === "kitty") process.stdout.write(deleteKittyImage(imageId));
+						briefShown = true;
+						return [...portrait, ""];
+					}
+					briefShown = false;
 					const { frames } = current();
 					const f = frames[Math.min(frame, frames.length - 1)];
 					const img = renderImage(f.data, { widthPx: f.widthPx, heightPx: f.heightPx }, {
@@ -176,9 +249,17 @@ export default function mascot(pi: ExtensionAPI) {
 	});
 
 	pi.registerCommand("mascot", {
-		description: `Show or hide the mascot, or preview a pose: ${[...poses.keys()].join(", ")}`,
+		description: `Show or hide the mascot, or preview a pose: ${[...poses.keys()].join(", ")}, brief`,
 		handler: async (args, ctx) => {
 			const pose = String(args ?? "").trim();
+			if (pose === "brief") {
+				if (!brief) return ctx.ui.notify(`mascot: no briefing frames in ${BRIEF}`, "warning");
+				previewBrief = !previewBrief;
+				if (!enabled) { enabled = true; show(ctx); }
+				schedule();
+				requestRender?.();
+				return;
+			}
 			if (pose) {
 				if (!poses.has(pose)) return ctx.ui.notify(`mascot: no pose ${pose}`, "warning");
 				if (!enabled) { enabled = true; show(ctx); }
