@@ -47,7 +47,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
 | [niri](apps/niri.md) | The compositor and the session: greetd's ReGreet starts `niri-session`, and niri tiles the windows in scrolling columns | niri, xwayland-satellite |
 | [noctalia](apps/noctalia.md) | [Noctalia](https://github.com/noctalia-dev/noctalia) v5, the desktop shell: bar, launcher, notifications, OSD, session menu, polkit agent, tray, wallpaper, lock screen and idle in one native process | noctalia, librsvg |
-| [pi](apps/pi.md) | Pi, the coding agent (`pi`), with the LazyPi extension catalog and a theme for every palette | pi-coding-agent-bin, ripgrep, python-pillow, ffmpeg |
+| [pi](apps/pi.md) | Pi, the coding agent (`pi`), with the LazyPi extension catalog and a theme for every palette | pi-coding-agent-bin, ripgrep, python-pillow, ffmpeg, fluidsynth, soundfont-fluid, python-numpy, python-scipy |
 | [plymouth](apps/plymouth.md) | The boot and shutdown splash: Plymouth with the `i_use_arch_btw` theme (AUR) | plymouth, plymouth-i_use_arch_btw-git |
 | [podman](apps/podman.md) | Containers without a root daemon: rootless Podman behind the `docker` command (podman-docker), `docker compose` through podman-compose, and a Docker-compatible API socket for testcontainers and devcontainers | podman, podman-docker, podman-compose, podman-desktop |
 | [portals](apps/portals.md) | XDG desktop portals: gnome for screencast and portal screenshots, GTK for file choosers, gnome-keyring for secrets | xdg-desktop-portal, xdg-desktop-portal-gnome, xdg-desktop-portal-gtk, gnome-keyring |

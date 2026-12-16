@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """pi-mascot-import SHEET [DIR]: cut Zero's sprite sheet into the Pi mascot's pose frames.
 
-SHEET is the 735x638 Mega Man X4-style Zero sheet (white background) the mascot was laid out on;
-the rectangles below are its frames. The frames go to DIR (default ~/.local/share/pi-mascot/zero):
-frames/<pose>-<n>.png plus poses.json, which the mascot extension (~/.pi/agent/extensions/mascot)
-reads. The sprites are Capcom's, so they stay on this machine and never enter the repo.
-Keying: the white around each frame is flood-filled from its edges, so white inside the sprite
-(eyes, armor shine) stays; large enclosed near-white areas (the saber's trail) turn translucent.
-Each pose's frames share one canvas, feet aligned at the bottom.
-Upscaling is ffmpeg's xBR (xbr=4, a pixel-art scaler: smooth contours, crisp highlights), color and
-alpha mask separately, with edge colors bled into the transparent area first so edges take no
-fringe. Frames cut from the JPEG sheet are denoised with nlmeans before it, so xBR doesn't trace
-compression noise.
-Idle, talk and the moments the sheet lacks (beam-in, a real hit, anger, the giga attack) come from
-Fighters Generation's animated GIFs: X3-X5 era, lossless where the sheet is a JPEG, transparent,
-with their own frame timings; downloaded once into ~/.cache/pi-mascot.
+SHEET is The Spriters Resource's 1490x4504 "PlayStation - Mega Man X5 - Playable Characters - Zero"
+PNG; the rectangles below are its frame boxes. The frames go to DIR (default
+~/.local/share/pi-mascot/zero): frames/<pose>-<n>.png plus poses.json, which the mascot extension
+(~/.pi/agent/extensions/mascot) reads. The sprites are Capcom's, so they stay on this machine and
+never enter the repo.
+Every pose comes from this one lossless sheet, so Zero has one palette, one pixel size and one
+outline in all of them. The sheet is indexed color: its backdrop, frame boxes and "fixed segment"
+boxes are three exact colors, keyed out by palette index (no flood fill, no halo).
+Every frame lands on one shared canvas, so Zero never changes size or position between poses: his
+feet (the lowest red armor pixel) sit on one baseline, and each frame's armor is centered on one
+line, then nudged a few pixels to where it best overlaps the frame before it (the first frame of a
+pose overlaps idle), so slashes, dashes and effects move around a body that stays put. The sheet faces left; the frames are flipped
+to face right (into the editor from the left end).
+Upscaling is ffmpeg's xBR (xbr=4, a pixel-art scaler: smooth contours, crisp highlights), color
+and alpha mask separately, with edge colors bled into the transparent area first so edges take no
+fringe.
 Pi reads the frames when it starts: run /reload (or restart Pi) after an import.
 """
 import json
@@ -22,59 +24,98 @@ import os
 import subprocess
 import sys
 import tempfile
-import urllib.request
-from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageFilter, ImageSequence
+from PIL import Image, ImageChops, ImageFilter
 
-SIZE = (735, 638)
+SIZE = (1490, 4504)
+KEYS = {(27, 89, 153), (147, 187, 236), (58, 111, 51)}  # backdrop, frame box, fixed-segment box
 SCALE = 4  # xbr's largest factor
-DENOISE = "nlmeans=s=4:p=3:r=7"  # JPEG noise, on the sheet's frames only
-GIF_BASE = "https://www.fightersgeneration.com/np5/char/mega/"
-# pose: (GIF, loop, times to play its frames in a row, the frame where Zero stands whole). Each
-# GIF is cropped to Zero's height on that frame (bottom-anchored, effects above it cut), so he
-# keeps his size from pose to pose instead of shrinking under a tall beam.
-GIFS = {
-    "idle": ("zerobreath.gif", True, 1, 0),
-    "talk": ("zerochat.gif", True, 1, 0),
-    "teleport": ("zerotele2.gif", False, 1, -1),
-    "hurt": ("zerohurt.gif", False, 1, 0),
-    "mad": ("zeromad.gif", False, 4, 0),
-    "giga": ("zerofist.gif", False, 1, 0),
-}
-# pose: (frames per second, loop, [[x0, y0, x1, y1] inclusive, ...])
+CANVAS = (112, 64)  # sprite pixels every frame shares (Zero stands ~45 tall)
+BODY_X = 34  # where Zero's armor is centered, from the canvas's back edge (the sheet's right)
+BASELINE = 62  # canvas row his feet stand on
+SEARCH = 8  # widest sideways nudge from the armor's centroid when aligning a frame
+# pose: (frames per second, loop, [x0, y0, x1, y1) boxes on the sheet, ...], optional per-frame lift in
+# sprite pixels: the sheet's frames carry no position, so the jump's arc and the dive's ice spike
+# under his feet are added here
 POSES = {
-    "ready": (10, False, [[600, 7, 628, 41], [632, 8, 660, 41], [665, 8, 693, 42], [699, 7, 726, 42]]),
-    "think": (3, True, [[2, 477, 47, 550], [60, 478, 105, 552], [121, 477, 166, 550], [181, 476, 226, 549], [238, 478, 283, 551]]),
-    "run": (14, True, [[68, 120, 104, 151], [110, 120, 146, 153], [150, 120, 185, 153], [191, 119, 224, 153], [230, 118, 262, 152], [269, 118, 297, 152], [306, 120, 339, 154], [347, 121, 382, 153], [388, 121, 420, 154], [426, 121, 462, 154], [468, 120, 501, 154], [508, 119, 539, 154], [545, 119, 575, 154], [581, 120, 614, 154]]),
-    "dash": (12, True, [[396, 76, 446, 108], [454, 82, 531, 107], [537, 82, 632, 109]]),
-    "slash": (14, True, [[38, 215, 71, 251], [74, 207, 110, 253], [114, 207, 171, 253], [177, 207, 240, 250], [247, 216, 313, 250], [320, 215, 380, 250], [385, 218, 435, 250], [444, 218, 485, 250], [495, 217, 529, 250], [539, 217, 571, 250], [586, 216, 621, 248]]),
-    "combo": (14, True, [[6, 265, 53, 297], [61, 265, 121, 297], [126, 265, 201, 297], [210, 265, 259, 298], [265, 265, 310, 298], [315, 265, 353, 298], [360, 265, 395, 297], [412, 265, 443, 298], [448, 265, 477, 298], [484, 265, 515, 298]]),
-    "crescent": (12, True, [[3, 314, 35, 351], [43, 307, 82, 350], [98, 307, 167, 353], [178, 307, 253, 359], [263, 306, 338, 355], [346, 307, 422, 358], [431, 308, 483, 356]]),
-    "jump": (9, True, [[192, 61, 220, 99], [225, 61, 254, 101], [258, 61, 284, 107], [291, 55, 316, 110], [324, 52, 349, 110], [357, 65, 385, 108]]),
-    "dive": (10, True, [[496, 316, 538, 355], [544, 322, 582, 352], [592, 322, 629, 350], [640, 321, 676, 349], [680, 318, 709, 350]]),
-    "alert": (1, True, [[646, 66, 671, 104]]),
-    "win": (3, False, [[4, 558, 58, 633], [66, 557, 119, 632], [131, 566, 187, 633]]),
+    "idle": (8, True, [[1, 101, 57, 149], [58, 101, 114, 149], [115, 101, 171, 149], [172, 101, 228, 149], [229, 101, 285, 149], [286, 101, 342, 149]]),
+    "teleport": (20, False, [[1, 9, 17, 89], [35, 25, 67, 89], [68, 57, 100, 89], [101, 25, 165, 89], [166, 25, 230, 89], [231, 25, 295, 89], [296, 25, 360, 89], [361, 25, 425, 89], [426, 25, 474, 89], [475, 25, 523, 89], [524, 25, 572, 89], [573, 25, 621, 89], [622, 25, 670, 89], [671, 25, 719, 89]]),
+    "think": (6, True, [[343, 101, 399, 149], [400, 101, 456, 149], [457, 101, 513, 149], [514, 101, 570, 149], [571, 101, 627, 149], [628, 101, 684, 149]]),
+    "talk": (14, True, [[99, 177, 151, 225], [152, 177, 216, 225], [217, 177, 267, 225], [268, 177, 324, 225], [325, 161, 373, 225], [374, 161, 422, 225], [423, 177, 473, 225], [474, 177, 538, 225], [539, 177, 587, 225], [588, 177, 652, 225], [653, 177, 709, 225], [710, 161, 758, 225], [759, 161, 807, 225], [808, 177, 857, 225]]),
+    "ready": (12, False, [[893, 251, 957, 299], [958, 251, 1014, 299], [1015, 251, 1071, 299], [1072, 251, 1128, 299], [1129, 251, 1185, 299]]),
+    "run": (15, True, [[115, 711, 179, 763], [180, 711, 244, 763], [245, 711, 309, 763]]),
+    "slash": (20, True, [[1, 251, 49, 299], [50, 251, 98, 299], [99, 235, 163, 299], [164, 235, 252, 299], [253, 235, 357, 299], [358, 251, 462, 299], [463, 235, 551, 299], [552, 251, 632, 299], [633, 251, 713, 299], [714, 251, 778, 299], [779, 251, 843, 299], [844, 251, 892, 299]]),
+    "combo": (20, True, [[1, 251, 49, 299], [50, 251, 98, 299], [99, 235, 163, 299], [164, 235, 252, 299], [253, 235, 357, 299], [358, 251, 462, 299], [463, 235, 551, 299], [1, 385, 57, 433], [58, 385, 138, 433], [139, 385, 227, 433], [228, 385, 336, 433], [337, 385, 425, 433], [426, 385, 506, 433], [507, 385, 587, 433], [588, 385, 660, 433], [661, 385, 733, 433], [734, 385, 806, 433], [807, 385, 863, 433], [864, 385, 912, 433], [1, 503, 57, 567], [58, 503, 122, 567], [123, 503, 187, 567], [188, 503, 300, 567], [301, 503, 421, 583], [422, 503, 542, 575], [543, 503, 663, 575], [664, 503, 752, 575], [753, 519, 825, 575], [826, 519, 890, 575], [891, 519, 955, 575], [956, 519, 1020, 567], [1021, 519, 1085, 567], [1086, 519, 1150, 567], [1151, 519, 1199, 567]]),
+    "dash": (15, True, [[1, 3023, 65, 3071], [66, 3023, 130, 3071], [131, 3031, 227, 3079], [228, 3031, 348, 3083], [349, 3023, 460, 3079], [461, 3023, 541, 3071], [542, 3023, 606, 3071], [607, 3023, 671, 3071], [672, 3023, 736, 3071], [737, 3023, 793, 3071]]),
+    "jump": (14, True, [[506, 703, 562, 767], [563, 703, 618, 767], [619, 703, 674, 767], [675, 703, 731, 767], [732, 703, 788, 767], [789, 703, 837, 767], [838, 703, 886, 767], [887, 703, 935, 767], [936, 687, 984, 783], [985, 687, 1033, 783], [1034, 687, 1082, 783], [1083, 687, 1131, 783], [1132, 703, 1180, 767], [1181, 703, 1237, 767]],
+             [0, 4, 9, 13, 16, 18, 19, 19, 18, 15, 11, 6, 0, 0]),
+    "crescent": (15, True, [[1, 2831, 73, 2895], [74, 2807, 202, 2919], [203, 2807, 331, 2919], [332, 2807, 460, 2919], [461, 2807, 589, 2919], [590, 2807, 718, 2919], [719, 2807, 847, 2919], [848, 2807, 976, 2919], [977, 2807, 1105, 2919]]),
+    "dive": (12, True, [[1, 2579, 73, 2643], [74, 2579, 138, 2659], [139, 2563, 203, 2671], [204, 2563, 268, 2671], [269, 2563, 333, 2671], [334, 2563, 398, 2671], [399, 2579, 455, 2643], [456, 2595, 528, 2643], [529, 2595, 593, 2643], [594, 2595, 658, 2643], [659, 2595, 707, 2643], [708, 2595, 756, 2643]],
+             [0, 6, 16, 18, 18, 16, 6, 0, 0, 0, 0, 0]),
+    "alert": (12, True, [[1, 1276, 71, 1340], [72, 1276, 143, 1340], [144, 1276, 214, 1340], [215, 1276, 285, 1340], [286, 1276, 356, 1340]]),
+    "hurt": (12, False, [[1, 3231, 49, 3295], [50, 3231, 114, 3295], [115, 3231, 163, 3295], [164, 3231, 212, 3295]]),
+    "mad": (12, False, [[311, 3231, 367, 3295], [368, 3231, 432, 3295], [433, 3231, 489, 3295], [490, 3231, 546, 3295], [547, 3231, 603, 3295], [604, 3231, 668, 3295], [669, 3231, 733, 3295], [734, 3231, 798, 3295], [986, 3248, 1050, 3296], [1051, 3264, 1115, 3296], [1116, 3264, 1180, 3296]]),
+    "giga": (12, False, [[1, 1990, 57, 2038], [58, 1974, 114, 2038], [115, 1974, 163, 2038], [164, 1974, 228, 2038], [229, 1974, 293, 2038], [294, 1958, 358, 2038], [359, 1958, 423, 2038], [424, 1958, 488, 2038], [489, 1958, 553, 2038], [554, 1974, 618, 2038], [619, 1974, 683, 2038], [684, 1990, 748, 2038], [749, 1990, 797, 2038], [831, 1990, 895, 2038], [896, 1974, 976, 2038], [977, 1974, 1057, 2038], [1058, 1991, 1122, 2039]]),
+    "win": (8, False, [[1, 3341, 57, 3405], [58, 3341, 114, 3405], [115, 3341, 163, 3405], [164, 3341, 212, 3405], [213, 3341, 261, 3405], [262, 3341, 318, 3405], [319, 3341, 367, 3405], [368, 3341, 416, 3405]]),
 }
 
 
-def upscale(frames, names, out, denoise):
+def masks(sheet):
+    """Palette lookup tables: which indices are opaque, and which are Zero's red armor (the anchor:
+    his saber, hair and effects are green, yellow, white or blue)."""
+    pal = sheet.getpalette()
+    colors = [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)]
+    opaque = [0 if c in KEYS else 255 for c in colors]
+    armor = [255 if c not in KEYS and c[0] >= 96 and c[0] - max(c[1], c[2]) >= 64 else 0 for c in colors]
+    pad = [0] * (256 - len(colors))
+    return opaque + pad, armor + pad
+
+
+def overlap(a, b, dx):
+    """Pixels where mask b, shifted dx to the right, covers mask a (both the same size)."""
+    shifted = ImageChops.offset(b, dx, 0)
+    if dx > 0:
+        shifted.paste(0, (0, 0, dx, b.height))
+    elif dx < 0:
+        shifted.paste(0, (b.width + dx, 0, b.width, b.height))
+    return ImageChops.multiply(a, shifted).histogram()[255]
+
+
+def place(sprite, armor, lift, prev):
+    """Paste one frame's sprite onto a fresh canvas: feet on the baseline, sideways where its armor
+    best overlaps prev (the canvas-sized armor of the frame before it). Returns (frame, armor)."""
+    cx = CANVAS[0] - BODY_X  # the sheet faces left: his back is on the right until the flip
+    alpha = sprite.getchannel("A").getbbox()
+    body = armor.histogram()[255] >= 24  # else an effect alone (the beam, the dome): its box anchors
+    feet = (armor.getbbox() if body else alpha)[3]
+    y = max(BASELINE - feet - lift, min(BASELINE - feet, -alpha[1]))  # a lift stops at the top edge
+    if not body:
+        x = cx - (alpha[0] + alpha[2]) // 2
+    else:
+        cols = armor.resize((armor.width, 1), Image.Resampling.BOX).tobytes()
+        x = cx - round(sum(i * v for i, v in enumerate(cols)) / sum(cols))
+        trial = Image.new("L", CANVAS); trial.paste(armor, (x, y))
+        x += max(range(-SEARCH, SEARCH + 1), key=lambda dx: (overlap(prev, trial, dx), -abs(dx)))
+    frame = Image.new("RGBA", CANVAS, (0, 0, 0, 0)); frame.paste(sprite, (x, y), sprite)
+    placed = Image.new("L", CANVAS); placed.paste(armor, (x, y))
+    return frame, placed
+
+
+def upscale(frames, names, out):
     """Write frames (RGBA, one size) to out/names at SCALE with ffmpeg's xBR: colors with their edges
-    bled into the transparent area (and denoised if asked), the alpha mask scaled the same way."""
+    bled into the transparent area, the alpha mask scaled the same way."""
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         for n, f in enumerate(frames):
-            a = f.getchannel("A"); mask = a.point(lambda v: 255 if v else 0)
-            # transparent pixels keep a hidden color (a GIF's key, often green); black them out so
-            # the bleed spreads only the sprite's own colors
+            a = f.getchannel("A"); mask = a
             rgb = Image.composite(f.convert("RGB"), Image.new("RGB", f.size), mask)
             for _ in range(6):
                 rgb = Image.composite(rgb, rgb.filter(ImageFilter.MaxFilter(3)), mask)
                 mask = mask.filter(ImageFilter.MaxFilter(3))
             rgb.save(t / f"c{n:03d}.png"); Image.merge("RGB", (a, a, a)).save(t / f"a{n:03d}.png")
-        for x, vf in (("c", f"{denoise},xbr={SCALE}" if denoise else f"xbr={SCALE}"), ("a", f"xbr={SCALE}")):
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", t / f"{x}%03d.png", "-vf", vf,
+        for x in ("c", "a"):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", t / f"{x}%03d.png", "-vf", f"xbr={SCALE}",
                             "-start_number", "0", t / f"{x.upper()}%03d.png"], check=True)
         for n, name in enumerate(names):
             img = Image.open(t / f"C{n:03d}.png").convert("RGB")
@@ -82,94 +123,35 @@ def upscale(frames, names, out, denoise):
             img.save(out / name, optimize=True)
 
 
-def is_light(p, floor):
-    return min(p[:3]) >= floor
-
-
-def key(crop):
-    """RGBA copy of crop with the background (light pixels reachable from its edges) cleared."""
-    im = crop.convert("RGBA"); w, h = im.size; px = im.load()
-    bg = [[False] * w for _ in range(h)]
-    q = deque((x, y) for x in range(w) for y in (0, h - 1)) + deque((x, y) for y in range(h) for x in (0, w - 1))
-    while q:
-        x, y = q.popleft()
-        if not (0 <= x < w and 0 <= y < h) or bg[y][x] or not is_light(px[x, y], 200):
-            continue
-        bg[y][x] = True
-        q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
-    seen = [[False] * w for _ in range(h)]
-    for y in range(h):
-        for x in range(w):
-            r, g, b_, _ = px[x, y]
-            if bg[y][x]:
-                px[x, y] = (r, g, b_, 0)
-            elif not seen[y][x] and is_light(px[x, y], 215):
-                # an enclosed light area: the saber's trail if large, a highlight if small
-                comp, q2 = [], deque([(x, y)]); seen[y][x] = True
-                while q2:
-                    cx, cy = q2.popleft(); comp.append((cx, cy))
-                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-                        if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and not bg[ny][nx] and is_light(px[nx, ny], 215):
-                            seen[ny][nx] = True; q2.append((nx, ny))
-                if len(comp) > 40:
-                    for cx, cy in comp:
-                        r2, g2, b2, _ = px[cx, cy]; px[cx, cy] = (r2, g2, b2, 70)
-    # JPEG halo: light pixels touching the cleared background go too
-    for y in range(h):
-        for x in range(w):
-            if not bg[y][x] and is_light(px[x, y], 185) and any(
-                    0 <= x + dx < w and 0 <= y + dy < h and bg[y + dy][x + dx]
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                r, g, b_, _ = px[x, y]; px[x, y] = (r, g, b_, 0)
-    return im
-
-
 def main():
     if len(sys.argv) not in (2, 3) or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__.split("\n\n")[0])
-    sheet = Image.open(sys.argv[1]).convert("RGB")
-    if sheet.size != SIZE:
-        sys.exit(f"pi-mascot-import: {sys.argv[1]} is {sheet.size[0]}x{sheet.size[1]}, the layout is for {SIZE[0]}x{SIZE[1]}")
+    sheet = Image.open(sys.argv[1])
+    if sheet.size != SIZE or sheet.mode != "P":
+        sys.exit(f"pi-mascot-import: {sys.argv[1]} is a {sheet.size[0]}x{sheet.size[1]} {sheet.mode} image, "
+                 f"the layout is for the {SIZE[0]}x{SIZE[1]} indexed-color X5 Zero sheet")
     out = Path(sys.argv[2] if len(sys.argv) == 3 else
                Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "pi-mascot/zero")
     (out / "frames").mkdir(parents=True, exist_ok=True)
     for old in (out / "frames").glob("*.png"):
         old.unlink()
+    opaque, armor = masks(sheet)
     manifest = {"name": "Zero", "scale": SCALE, "poses": {}}
-    for pose, (fps, loop, rects) in POSES.items():
-        frames = [key(sheet.crop((x0, y0, x1 + 1, y1 + 1))) for x0, y0, x1, y1 in rects]
-        cw, ch = max(f.width for f in frames), max(f.height for f in frames)
-        canvases = []
-        for f in frames:
-            canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-            canvas.paste(f, ((cw - f.width) // 2, ch - f.height), f)
-            canvases.append(canvas)
+    idle = None  # idle's first frame's armor: where every other pose starts from
+    for pose, (fps, loop, rects, *lifts) in POSES.items():
+        lifts = lifts[0] if lifts else [0] * len(rects)
+        prev, frames = idle, []
+        for rect, lift in zip(rects, lifts):
+            cut = sheet.crop(rect)
+            sprite = cut.convert("RGBA"); sprite.putalpha(cut.point(opaque, "L"))
+            frame, placed = place(sprite, cut.point(armor, "L"), lift, prev or Image.new("L", CANVAS))
+            if placed.getbbox():  # an effect alone keeps the last body as the next frame's reference
+                prev = placed
+                idle = idle or placed
+            frames.append(frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
         names = [f"{pose}-{n}.png" for n in range(len(frames))]
-        upscale(canvases, names, out / "frames", DENOISE)
-        manifest["poses"][pose] = {"frames": names, "fps": fps, "loop": loop, "width": cw, "height": ch}
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "pi-mascot"
-    cache.mkdir(parents=True, exist_ok=True)
-    for pose, (gif, loop, repeat, ref) in GIFS.items():
-        path = cache / gif
-        if not path.exists():
-            req = urllib.request.Request(GIF_BASE + gif, headers={"User-Agent": "pi-mascot-import"})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                path.write_bytes(r.read())
-        im = Image.open(path)
-        frames = [(f.convert("RGBA"), f.info.get("duration") or 100) for f in ImageSequence.Iterator(im)]
-        boxes = [f.getchannel("A").getbbox() for f, _ in frames]
-        boxes = [b for b in boxes if b]
-        x0, x1 = min(b[0] for b in boxes), max(b[2] for b in boxes)
-        bottom = max(b[3] for b in boxes)
-        rb = frames[ref][0].getchannel("A").getbbox()
-        top = max(0, bottom - round((rb[3] - rb[1]) * 1.1))
-        frames = [(f.crop((x0, top, x1, bottom)), ms) for f, ms in frames] * repeat
-        names = [f"{pose}-{n}.png" for n in range(len(frames))]
-        durations = [ms for _, ms in frames]
-        upscale([f for f, _ in frames], names, out / "frames", None)
-        w, h = frames[0][0].size
-        manifest["poses"][pose] = {"frames": names, "fps": 10, "loop": loop, "width": w, "height": h,
-                                   "durations": durations}
+        upscale(frames, names, out / "frames")
+        manifest["poses"][pose] = {"frames": names, "fps": fps, "loop": loop, "width": CANVAS[0], "height": CANVAS[1]}
     (out / "poses.json").write_text(json.dumps(manifest, indent=1) + "\n")
     print(f"pi-mascot-import: {sum(len(p['frames']) for p in manifest['poses'].values())} frames, "
           f"{len(manifest['poses'])} poses -> {out}")

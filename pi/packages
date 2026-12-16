@@ -2,3 +2,7 @@ pi-coding-agent-bin   # Pi, the coding agent (AUR: the npm release as one binary
 ripgrep               # Pi's faster in-repository search (its optional dependency)
 python-pillow         # pi-mascot-import cuts the mascot's sprite sheet
 ffmpeg                # pi-mascot-import upscales the sprites with its xBR filter
+fluidsynth            # renders the mascot soundtrack stems (zero-score build)
+soundfont-fluid       # FluidR3 GM instruments for those stems (guitar, bass, drums)
+python-numpy          # pi-mascot-music mixes the soundtrack (and zero-score renders it)
+python-scipy          # zero-score renders the soundtrack (filters, reverb)
