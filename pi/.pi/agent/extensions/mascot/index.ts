@@ -96,6 +96,9 @@ export default function mascot(pi: ExtensionAPI) {
 	const setActivity = (name: string) => {
 		if (!poses.has(name) || name === activity) return;
 		activity = name;
+		// a moment that has played out and only holds its last frame gives way to new work at once
+		const held = moment && frame >= current().frames.length - 1 && !current().pose.loop;
+		if (held) moment = null;
 		if (!moment) frame = 0;
 		schedule();
 		requestRender?.();
