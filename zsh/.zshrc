@@ -171,3 +171,14 @@ if (( $+functions[mise] )) && [[ $functions[mise] != *_mise_orig* ]]; then
 	functions[_mise_orig]=$functions[mise]
 	function mise { MISE_VERBOSE=${MISE_VERBOSE:-1} _mise_orig "$@"; }
 fi
+
+# stepcode
+case ":$PATH:" in
+  *":$HOME/.stepcode/bin:"*) ;;
+  *) export PATH="$HOME/.stepcode/bin:$PATH" ;;
+esac
+case ":$PATH:" in
+  *":$HOME/.stepcode/agent/bin:"*) ;;
+  *) export PATH="$HOME/.stepcode/agent/bin:$PATH" ;;
+esac
+# stepcode end
