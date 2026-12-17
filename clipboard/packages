@@ -1,1 +1,2 @@
 wl-clipboard
+cliphist  # Wayland clipboard history daemon (cliphist.service)

@@ -1,0 +1,11 @@
+{
+  // CPU
+  "cpu": {
+    "interval": 5,
+    "format": "C {usage}%",
+    "format-alt": "C {avg_frequency}GHz",
+    "max-length": 10,
+    "on-click": "ghostty -e btop",
+    "tooltip": true
+  }
+}

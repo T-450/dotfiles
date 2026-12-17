@@ -1,0 +1,15 @@
+{
+  // Media player
+  "custom/player": {
+    "exec": "~/.config/waybar/scripts/mediaplayer.sh",
+    "return-type": "json",
+    "interval": 2,
+    "max-length": 52,
+    "escape": true,
+    "tooltip": true,
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next",
+    "on-scroll-up": "playerctl previous",
+    "on-scroll-down": "playerctl next"
+  }
+}

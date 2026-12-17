@@ -1,0 +1,4 @@
+swayidle                 # idle manager: lock at 5m, displays off at 10m, lock before suspend
+gtklock                  # Wayland lock screen (-d returns once locked so swayidle -w can sleep)
+gtklock-userinfo-module  # avatar and name on the lock card
+gtklock-powerbar-module  # reboot and power off from the lock screen

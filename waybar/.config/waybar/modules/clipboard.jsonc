@@ -1,0 +1,10 @@
+{
+  // Clipboard history
+  "custom/clipboard": {
+    "format": "󰅌",
+    "tooltip": true,
+    "tooltip-format": "Clipboard History",
+    "on-click": "~/.local/bin/clipboard-history",
+    "on-click-right": "~/.config/waybar/scripts/clipboard.sh --clear"
+  }
+}

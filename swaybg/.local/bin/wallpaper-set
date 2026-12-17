@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# wallpaper-set FILE: set the desktop wallpaper via ~/.local/state/wallpaper/current and restart swaybg.service. Usage: wallpaper-set FILE
+set -euo pipefail
+file=${1:-}
+[[ -f $file ]] || { echo "usage: wallpaper-set FILE ('$file' is not a file)" >&2; exit 1; }
+state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+mkdir -p "$state"
+# -s keeps a link's own path: choosing ~/.local/share/backgrounds/isoform.png follows `theme set`.
+ln -sfn -- "$(realpath -s -- "$file")" "$state/current"
+if systemctl --user -q is-active graphical-session.target 2>/dev/null; then
+	systemctl --user restart swaybg.service
+fi

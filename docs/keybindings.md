@@ -1,12 +1,12 @@
 # Keybindings
 
-The user session is niri with [Quickshell](apps/quickshell.md) (`dhrruvsharma/shell`). Binds live in `niri/.config/niri/keybinds.kdl`
+The user session is niri with [Waybar](apps/waybar.md), [Fuzzel](apps/fuzzel.md), [Mako](apps/mako.md), [swaybg](apps/swaybg.md) and [gtklock](apps/swayidle.md). Binds live in `niri/.config/niri/keybinds.kdl`
 (upstream niri, with this desktop's commands substituted).
 
 **The modifier names the group, the key the action** ([design](designs/keybindings.md)): Super goes
 and opens, Super+Shift carries the focused window or column, Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** (through `qs ipc call keybinds toggle`) and **Super+Shift+A** open niri's hotkey overlay. Every bind has a `hotkey-overlay-title`. One key per action: hardware keys (XF86, Print) and the mouse wheel are the only second ways in.
+**Super+/** opens niri's hotkey overlay. Every bind has a `hotkey-overlay-title`. One key per action: hardware keys (XF86, Print), Super+Space (Fuzzel alias) and the mouse wheel are the only second ways in.
 
 | Key | Command |
 |---|---|
@@ -16,25 +16,15 @@ and opens, Super+Shift carries the focused window or column, Super+Ctrl changes 
 | Super+E | Thunar: focus the open one, else start it |
 | Super+P | a new Thunar window |
 | **Shell** | |
-| Super+D | Quickshell launcher (wheel / trie / card catalogue; `Ctrl+Tab` cycles style) |
-| Super+Y | clipboard history (clipboard / emoji / kaomoji) |
-| Super+N | notifications (Edge Line notifications pane) |
-| Super+Shift+N | do not disturb on / off |
-| Super+A | control center |
-| Super+S | Customizer book (bar, themes, edge line, opening, companion) |
-| Super+T | Swatch Deck wallpaper picker |
-| Super+\ | Edge Line popout |
-| Super+Shift+\ | Minimal mode (hides bar/disc/widgets; Edge Line handles everything) |
-| Super+Space | Pet hub |
-| Super+Shift+Y | Notepad |
-| Super+Shift+D | Media panel |
-| Alt+Shift+N | Network and Bluetooth orbit panel |
-| Alt+Shift+W | Desktop themes and widgets |
-| Alt+Shift+H | Lock screen themes |
+| Super+D, Super+Space | [Fuzzel](apps/fuzzel.md) application launcher |
+| Super+Y | clipboard history (`clipboard-history`) |
+| Super+N | notification history and actions (`notification-control.sh`) |
+| Super+Shift+N | do not disturb on / off (`makoctl mode -t do-not-disturb`) |
+| Super+T | wallpaper picker (`wallpaper-picker`) |
 | **Session** | |
-| Super+X, XF86PowerOff | Quickshell power menu (lock, sleep, log out, reboot, power off) |
-| Super+Shift+Escape | Quickshell lock screen (`qs-lock`, the same lock idle and suspend use) |
-| XF86Suspend | lock and suspend (`qs-lock --suspend`) |
+| Super+X, XF86PowerOff | [Fuzzel power menu](apps/fuzzel.md) (`powermenu`: lock, suspend, log out, reboot, shutdown) |
+| Super+Shift+Escape | lock screen (`gtklock -d`, the same lock idle and suspend use) |
+| XF86Suspend | lock and suspend (`gtklock -d && systemctl suspend`) |
 | XF86Sleep | hibernate |
 | Super+Shift+E | quit niri (log out) without asking |
 | Super+Shift+P | monitors off (any input wakes them) |
@@ -84,13 +74,13 @@ and opens, Super+Shift carries the focused window or column, Super+Ctrl changes 
 | Super+Alt+H/J/K/L | focus the monitor in that direction |
 | Super+Shift+Ctrl+H/J/K/L | move the column to that monitor |
 | **Media** | |
-| XF86 audio | WirePlumber volume up, down (5%, capped at 100%), mute, mic mute; Quickshell shows its PipeWire OSD |
-| XF86 brightness | `brightnessctl` up / down (5%); Quickshell shows its backlight OSD |
+| XF86 audio | WirePlumber volume up, down (5%, capped at 100%), mute, mic mute |
+| XF86 brightness | `brightnessctl` up / down (5%) |
 | XF86 play, next, prev | playerctl |
 | **Mouse** | |
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
-The bar and edges ([quickshell](apps/quickshell.md)): drag an empty stretch of the bar to move it to another edge; drag widgets to reorder or group them; hover the left 2 px edge for the launcher, the right 2 px edge for GitHub contributions, or click the bottom center edge for the notes drawer; click or hover the workspace disc in the corner to switch workspaces.
+Waybar pills ([waybar](apps/waybar.md)): workspace pills switch workspaces; center player/clock pill toggles playback and shows a calendar; right-side pills open fuzzel controls for volume/sinks, WiFi, Bluetooth, clipboard history, notification history (middle-click toggles DND), and the power menu.
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.

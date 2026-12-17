@@ -26,7 +26,7 @@ archinstall's minimal profile is enough.
 	run's full log. If a phase fails, the run stops there and names the failing command, its line
 	and a likely fix.
 
-3. Reboot. ReGreet appears (`greetd`). Press Enter, type your password, and niri starts with Quickshell (`dhrruvsharma/shell`).
+3. Reboot. ReGreet appears (`greetd`). Press Enter, type your password, and niri starts with Waybar, Fuzzel, Mako and swaybg.
 
 ## Check that it matches the repo
 
@@ -81,7 +81,7 @@ Every later change uses these two checks, so run them once now.
 	```
 
 	You see the palette name and how many files it rendered. Window borders and GTK colors change at
-	once. Open a new terminal to see its new colors. Quickshell restarts with the new palette colors;
+	once. Open a new terminal to see its new colors. Waybar and Mako reload with the new palette colors;
 	your chosen wallpaper stays.
 
 3. Switch back with `theme set moonfly`, or pick a palette with `theme pick`.

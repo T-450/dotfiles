@@ -1,0 +1,13 @@
+[Unit]
+Description=Wallpaper (swaybg)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+EnvironmentFile=%h/.config/theme/colors.sh
+ExecStart=/usr/bin/swaybg -i %h/.local/state/wallpaper/current -m fill -c ${THEME_BG_DESKTOP}
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

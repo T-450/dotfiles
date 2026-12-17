@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# wallpaper-picker: preview and select wallpapers from ~/Pictures/wallpapers via fuzzel until Escape. Usage: wallpaper-picker
+set -euo pipefail
+if pgrep -x fuzzel >/dev/null 2>&1; then
+	exit 0
+fi
+
+walldir=${FUZZEL_WALLPAPER_DIR:-$HOME/Pictures/wallpapers}
+if [[ ! -d $walldir ]]; then
+	notify-send "Wallpaper" "Directory not found: $walldir"
+	exit 1
+fi
+
+while true; do
+	mapfile -t files < <(find "$walldir" -maxdepth 1 \( -type f -o -type l \) \
+		\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+		-printf '%f\n' | sort)
+	((${#files[@]})) || { notify-send "Wallpaper" "No wallpapers in $walldir"; exit 0; }
+	wall=$(printf '%s\n' "${files[@]}" | fuzzel --dmenu --prompt="Wallpaper (ESC to exit) > " --width=40 || true)
+	[[ -n $wall ]] || exit 0
+	"$HOME/.local/bin/wallpaper-set" "$walldir/$wall"
+done

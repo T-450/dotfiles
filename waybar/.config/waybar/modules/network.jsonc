@@ -1,0 +1,17 @@
+{
+  // Network
+  "network": {
+    "interval": 5,
+    "format-wifi": "󰤨 wifi",
+    "format-ethernet": "󰈀 wired",
+    "format-linked": "󰈀 {ifname}",
+    "format-disconnected": "󰤭 offline",
+    "format-disabled": "󰤭 off",
+    "tooltip-format": "{ifname}\n{ipaddr}/{cidr}\n{essid}\nSignal: {signalStrength}%\nFrequency: {frequency}MHz",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n󰈀 {ifname}\n󰩟 {ipaddr}/{cidr}\n󰞒 {bandwidthUpBytes}  {bandwidthDownBytes}\n󰖡 {frequency}MHz",
+    "tooltip-format-ethernet": "󰈀 {ifname}\n󰩟 {ipaddr}/{cidr}\n󰞒 {bandwidthUpBytes}  {bandwidthDownBytes}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "~/.config/waybar/scripts/network-control.sh",
+    "on-click-right": "ghostty -e nmtui"
+  }
+}

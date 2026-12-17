@@ -7,7 +7,7 @@ integrating anything is faster when we use the learnings to make
 everything repeatable.
 ## What this is
 
-Personal dotfiles for an Arch Linux desktop on niri (Wayland) and Quickshell (`dhrruvsharma/shell`) on a ThinkPad T14
+Personal dotfiles for an Arch Linux desktop on niri (Wayland) with Waybar, Fuzzel, Mako, swaybg and gtklock on a ThinkPad T14
 (single panel `eDP-1`, 1920x1080, scale 1). `docs/` is the reference: read `docs/README.md` (layout,
 app index), `docs/session.md`, `docs/theming.md`, `docs/testing.md` before changing things.
 
@@ -64,7 +64,7 @@ A new need either fits one of these or extends install.sh/theme for **every** ap
   it, review `git diff` and keep only changes the user decided on.
 - **Session daemons are user units** with `PartOf=`/`After=`/`Requisite=graphical-session.target`
   and `WantedBy=graphical-session.target`, in the app's `.config/systemd/user/`. No `exec_once`,
-  no `dbus-update-activation-environment`. Idle is `swayidle.service` (locking via `qs-lock`).
+  no `dbus-update-activation-environment`. Idle is `swayidle.service` (locking via `gtklock`).
   Never `systemctl --user disable`/`reenable` a repo unit: systemd deletes a linked unit file on
   disable (install.sh --link restores it).
 - Env vars: the `environment` block in `niri/.config/niri/config.kdl` for niri's children,

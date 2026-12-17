@@ -1,2 +1,3 @@
 niri
 xwayland-satellite  # X11 apps: niri talks to it, the package is not bundled
+polkit-gnome        # PolicyKit authentication agent (polkit-gnome.service)

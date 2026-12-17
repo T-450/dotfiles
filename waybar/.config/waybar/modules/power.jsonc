@@ -1,0 +1,10 @@
+{
+  // Power menu
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip": true,
+    "tooltip-format": "Power Options",
+    "on-click": "~/.local/bin/powermenu",
+    "on-click-right": "niri msg action quit --skip-confirmation"
+  }
+}

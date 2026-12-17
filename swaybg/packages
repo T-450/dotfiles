@@ -1,0 +1,2 @@
+swaybg   # Wayland wallpaper daemon (swaybg.service)
+librsvg  # rsvg-convert for render.sh (isoform.png)

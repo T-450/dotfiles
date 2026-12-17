@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# clipboard-history: pick an entry from cliphist with fuzzel and copy it to the clipboard. Usage: clipboard-history
+set -euo pipefail
+if pgrep -x fuzzel >/dev/null 2>&1; then
+	exit 0
+fi
+if ! command -v cliphist >/dev/null 2>&1; then
+	notify-send "Clipboard" "cliphist is not installed"
+	exit 1
+fi
+
+selection=$(cliphist list | fuzzel --dmenu --prompt="Clipboard: " --width=60 -l 12 || true)
+[[ -n $selection ]] || exit 0
+printf '%s\n' "$selection" | cliphist decode | wl-copy

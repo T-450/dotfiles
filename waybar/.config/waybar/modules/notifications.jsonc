@@ -1,0 +1,14 @@
+{
+  // Notifications (mako)
+  "custom/notifications": {
+    "tooltip": true,
+    "return-type": "json",
+    "exec-if": "which makoctl",
+    "exec": "~/.config/waybar/scripts/notifications.sh",
+    "interval": 2,
+    "on-click": "~/.config/waybar/scripts/notification-control.sh",
+    "on-click-right": "makoctl dismiss -a",
+    "on-click-middle": "makoctl mode -t do-not-disturb",
+    "escape": true
+  }
+}

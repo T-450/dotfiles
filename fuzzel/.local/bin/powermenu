@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# powermenu: fuzzel power menu for lock, suspend, logout, reboot, and shutdown. Usage: powermenu
+set -euo pipefail
+if pgrep -x fuzzel >/dev/null 2>&1; then
+	exit 0
+fi
+
+options=$(printf '%s\n' "⏻ Shutdown" "⏾ Reboot" "󰒲 Suspend" "󰍃 Logout" "󰷛 Lock")
+choice=$(printf '%s\n' "$options" | fuzzel --dmenu --prompt="Power Menu: " --width=20 || true)
+
+case "$choice" in
+*"Shutdown") systemctl poweroff ;;
+*"Reboot") systemctl reboot ;;
+*"Suspend") gtklock -d && systemctl suspend ;;
+*"Logout") niri msg action quit --skip-confirmation ;;
+*"Lock") gtklock -d ;;
+esac

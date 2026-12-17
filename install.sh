@@ -168,12 +168,37 @@ clear_conflicts() {
 
 # links into the repo that point at nothing (a file or an app that was removed)
 prune_dangling() {
-	local l
+	local l d dirs=()
+	for d in "$home/.config" "$home/.local/bin" "$home/.local/share" "$home/.claude" "$home/.pi"; do
+		[[ -d $d ]] && dirs+=("$d")
+	done
 	while IFS= read -r -d '' l; do
 		[[ $(realpath -m -- "$l") == "$repo"/* ]] || continue
 		rm -- "$l" && echo "prune   $l"
 	done < <(find "$home" -maxdepth 1 -xtype l -print0 2>/dev/null
-		find "$home/.config" "$home/.local" "$home/.claude" -xtype l -print0 2>/dev/null)
+		if ((${#dirs[@]})); then
+			find "${dirs[@]}" \
+				\( -path "$home/.local/share/containers" \
+				-o -path "$home/.local/share/flatpak" \
+				-o -path "$home/.local/share/mise" \
+				-o -path "$home/.local/share/pnpm" \
+				-o -path "$home/.local/share/uv" \
+				-o -path "$home/.local/share/waydroid" \
+				-o -path "$home/.local/share/sandboxes" \
+				-o -path "$home/.local/share/dotnet" \
+				-o -path "$home/.local/share/NuGet" \
+				-o -path "$home/.local/share/Trash" \
+				-o -path "$home/.local/share/Steam" \
+				-o -path "$home/.local/share/unityhub" \
+				-o -path "$home/.config/google-chrome" \
+				-o -path "$home/.config/chromium" \
+				-o -path "$home/.config/Claude" \
+				-o -name 'Cache' \
+				-o -name 'Code Cache' \
+				-o -name 'GPUCache' \
+				-o -name 'node_modules' \) -prune \
+				-o -xtype l -print0 2>/dev/null
+		fi)
 }
 
 link() {

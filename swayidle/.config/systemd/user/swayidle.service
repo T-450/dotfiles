@@ -1,0 +1,22 @@
+[Unit]
+Description=Idle manager (swayidle): lock 5m, displays off 10m, lock before suspend
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+# sleep holds a lid inhibitor, and only wake releases it; wake is idempotent.
+ExecStartPre=-%h/.local/bin/niri-idle wake
+ExecStart=/usr/bin/swayidle -w \
+  timeout 300 'exec gtklock -d' \
+  timeout 600 '%h/.local/bin/niri-idle sleep' \
+  resume '%h/.local/bin/niri-idle wake' \
+  before-sleep 'exec gtklock -d' \
+  lock 'exec gtklock -d'
+Restart=on-failure
+# gtklock -d forks and returns once locked, so swayidle -w can continue into sleep;
+# KillMode=process keeps that forked locker alive if swayidle restarts.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

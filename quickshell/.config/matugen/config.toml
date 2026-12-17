@@ -1,5 +1,0 @@
-# Minimal matugen config so dhrruvsharma/shell's Swatch Deck wallpaper picker
-# (`matugen image ... --dry-run`) works without overwriting repo-owned stowed files.
-# Colors for the shell and every app come from `theme` (theme/palettes/*.toml).
-[config]
-prefer = "darkness"
