@@ -1,0 +1,19 @@
+quickshell              # QtQuick Wayland desktop shell runtime (dhrruvsharma/shell runs on it)
+qt6-5compat             # Qt5 compatibility module used by dhrruvsharma/shell QML
+qt6-imageformats        # WebP and extra image formats for wallpapers and covers
+qt6-multimedia          # media and video wallpaper playback in QML
+qt6-multimedia-ffmpeg   # FFmpeg backend for qt6-multimedia
+cava                    # audio spectrum visualizer (bar and desktop widget)
+cliphist                # Wayland clipboard history daemon and lookup
+wf-recorder             # screen recorder for the shell's screen tools
+matugen                 # Material You color extractor for the Swatch Deck wallpaper picker
+pacman-contrib          # checkupdates for the bar's updates panel
+lm_sensors              # hardware temperatures for the bar and system panel
+python-gobject          # BlueZ pairing agent (scripts/bluetooth_agent.py)
+gammastep               # Wayland night light on niri
+swayidle                # idle manager: lock at 5m, displays off at 10m, lock before suspend
+polkit-gnome            # PolicyKit authentication agent (graphical sudo/pkexec prompts)
+librsvg                 # rsvg-convert for render.sh (isoform.png)
+ttf-iosevka-nerd        # narrow mono face for dhrruvsharma/shell themes
+ttf-cascadia-code-nerd  # mono face for dhrruvsharma/shell themes
+adwaita-fonts           # UI sans/mono fallback for dhrruvsharma/shell

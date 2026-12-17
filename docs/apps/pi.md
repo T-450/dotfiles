@@ -33,7 +33,6 @@ Key: Pi reads the Anthropic key from `$ANTHROPIC_API` (`auth.json`: `"key": "!pr
 
 **Linked into your home** (stow, `install.sh --link`):
 
-- `~/.local/bin/__pycache__/pi-mascot-musiccpython-314.pyc`
 - `~/.local/bin/pi-mascot-import`
 - `~/.local/bin/pi-mascot-music`
 - `~/.pi/agent/APPEND_SYSTEM.md`

@@ -1,0 +1,22 @@
+[Unit]
+Description=Idle manager (swayidle): lock 5m, displays off 10m, lock before suspend
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+# sleep holds a lid inhibitor, and only wake releases it; wake is idempotent, so a restart while
+# idle can't leave the lid inhibited
+ExecStartPre=-%h/.local/bin/niri-idle wake
+ExecStart=/usr/bin/swayidle -w \
+  timeout 300 '%h/.local/bin/qs-lock --bg' \
+  timeout 600 '%h/.local/bin/niri-idle sleep' \
+  resume '%h/.local/bin/niri-idle wake' \
+  before-sleep '%h/.local/bin/qs-lock --before-sleep' \
+  lock '%h/.local/bin/qs-lock --bg'
+Restart=on-failure
+# Keep Lock.qml alive if swayidle restarts or crashes, otherwise the session unlocks
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

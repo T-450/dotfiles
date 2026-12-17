@@ -1,10 +1,11 @@
 // The session: greetd starts niri-session (niri.service, `niri --session`), which imports the
 // display into the user manager and starts graphical-session.target. Every daemon, the shell
-// (noctalia.service) included, is a user unit wanted by that target, so nothing is spawned here.
-// Noctalia owns the wallpaper. Do not spawn swaybg.
+// (quickshell.service) included, is a user unit wanted by that target, so nothing is spawned here.
+// Quickshell (dhrruvsharma/shell) owns the wallpaper. Do not spawn swaybg.
 
 // Children of niri do not see environment.d. Same values live there for units.
 environment {
+    TERMINAL "ghostty"
     XCURSOR_THEME "Bibata-Modern-Classic"
     XCURSOR_SIZE "24"
     QT_QPA_PLATFORM "wayland;xcb"
@@ -42,7 +43,7 @@ prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 debug {
-    // Noctalia activates windows from notification actions with a serial niri would refuse.
+    // Quickshell activates windows from notification actions with a serial niri would refuse.
     honor-xdg-activation-with-invalid-serial
 }
 

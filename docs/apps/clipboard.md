@@ -11,9 +11,7 @@ in GUI apps, the terminal and the TUIs in it.
 - **Screenshots**: niri copies every screenshot (Print, Shift+Print, Alt+Print) to the clipboard
   as a PNG and saves it under `~/Pictures/Screenshots`, so it pastes straight into a chat, an
   image editor or Claude Code.
-- **History and persistence** ([Noctalia](noctalia.md)): Super+Y opens the clipboard history,
-  text and images; picking an entry pastes it into the focused app. A copy outlives the app it
-  came from (`clipboard_keep_from_closed_apps`, on by default).
+- **History and persistence** ([Quickshell](quickshell.md) + `cliphist.service`): Super+Y opens the clipboard manager (clipboard history, emoji, kaomoji); picking an entry copies it back to the clipboard. `wl-paste --watch cliphist store` keeps history across app exits.
 - **X11 apps** share the same clipboard through xwayland-satellite.
 - **Scripts**: `wl-copy` and `wl-paste` (`wl-paste --list-types` shows what is on it).
 

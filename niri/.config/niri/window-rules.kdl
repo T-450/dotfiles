@@ -29,16 +29,8 @@ window-rule {
 
 // Small utility windows float instead of taking a column.
 window-rule {
-    match app-id=r#"^(blueman-manager|nm-connection-editor|qalculate-.*|org\.gnome\.Calculator|xdg-desktop-portal-gtk)$"#
+    match app-id=r#"^(blueman-manager|nm-connection-editor|qalculate-.*|org\.gnome\.Calculator|xdg-desktop-portal-gtk|polkit-gnome-authentication-agent-1)$"#
     open-floating true
-}
-
-// Noctalia's settings window floats at the size upstream recommends.
-window-rule {
-    match app-id="dev.noctalia.Noctalia"
-    open-floating true
-    default-column-width { fixed 1080; }
-    default-window-height { fixed 920; }
 }
 
 // Picture-in-picture (Firefox and Chromium-based): floating, out of the way in the bottom right.
@@ -73,9 +65,9 @@ window-rule {
     // block-out-from "screencast"
 }
 
-// The Isoform floor runs under the overview and between workspaces, so zooming out shows the
-// slabs standing on it instead of a flat backdrop color.
+// Quickshell's wallpaper layer runs under the overview and between workspaces, so zooming out
+// shows the windows standing over the wallpaper instead of a flat backdrop color.
 layer-rule {
-    match namespace="^noctalia-wallpaper$"
+    match namespace="^quickshell:wallpaper$"
     place-within-backdrop true
 }

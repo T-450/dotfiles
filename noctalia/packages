@@ -1,2 +1,0 @@
-noctalia  # the shell: bar, launcher, notifications, OSD, polkit agent, session menu, lock, wallpaper
-librsvg   # rsvg-convert for render.sh (isoform.png)

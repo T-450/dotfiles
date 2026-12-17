@@ -1,5 +1,6 @@
-// Upstream niri binds with this desktop's commands: Ghostty, Noctalia's launcher, panels, session
-// menu, lock, volume and brightness (each with its OSD), niri's screenshot, gpurecord, playerctl.
+// Upstream niri binds with this desktop's commands: Ghostty, Quickshell (dhrruvsharma/shell)
+// launcher, panels, power menu, lock, volume and brightness (PipeWire/backlight with its OSD),
+// niri's screenshot, gpurecord, playerctl.
 // Paths under ~/.local/bin are absolute: niri's PATH has no home bin.
 //
 // The modifier names the group, the key the action (docs/designs/keybindings.md):
@@ -7,12 +8,12 @@
 //   Super+Shift    carry the focused window or column
 //   Super+Ctrl     layout and view: master-stack, widths, centering
 //   Super+Alt      monitors
-// A `// #"Group"` line starts a group of the cheatsheet; hotkey-overlay-title names a row.
+// A `// #"Group"` line starts a group; hotkey-overlay-title names a row in niri's hotkey overlay.
 binds {
     // #"Help"
-    // Super+/ is the cheatsheet this desktop always used: a searchable Noctalia panel of these
-    // groups (kenn/keybind-cheatsheet). Super+Shift+A is niri's own overlay.
-    Mod+Slash hotkey-overlay-title="Cheatsheet" { spawn "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet"; }
+    // Super+/ goes through Quickshell's keybinds IPC (which opens niri's hotkey overlay on niri);
+    // Super+Shift+A opens niri's overlay directly.
+    Mod+Slash hotkey-overlay-title="Cheatsheet" { spawn-sh "qs ipc call keybinds toggle"; }
     Mod+Shift+A hotkey-overlay-title="Cheatsheet (niri overlay)" { show-hotkey-overlay; }
 
     // #"Apps"
@@ -23,17 +24,27 @@ binds {
     Mod+P hotkey-overlay-title="Files (Thunar)" { spawn "thunar"; }
 
     // #"Shell"
-    Mod+D hotkey-overlay-title="Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
-    Mod+Y hotkey-overlay-title="Clipboard history" { spawn-sh "noctalia msg panel-toggle clipboard"; }
-    Mod+N hotkey-overlay-title="Notifications" { spawn-sh "noctalia msg panel-toggle control-center notifications"; }
-    Mod+Shift+N hotkey-overlay-title="Do not disturb" { spawn-sh "noctalia msg notification-dnd-toggle"; }
-    Mod+A hotkey-overlay-title="Control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+D repeat=false hotkey-overlay-title="Launcher" { spawn-sh "qs ipc call launcherWindow toggle"; }
+    Mod+Y repeat=false hotkey-overlay-title="Clipboard history" { spawn-sh "qs ipc call clipboardManager changeVisible"; }
+    Mod+N repeat=false hotkey-overlay-title="Notifications" { spawn-sh "qs ipc call edgeLine panel notifications"; }
+    Mod+Shift+N repeat=false hotkey-overlay-title="Do not disturb" { spawn-sh "qs ipc call notifications toggleDnd"; }
+    Mod+A repeat=false hotkey-overlay-title="Control center" { spawn-sh "qs ipc call controlCenter changeVisible"; }
+    Mod+S repeat=false hotkey-overlay-title="Customizer" { spawn-sh "qs ipc call customizer toggle"; }
+    Mod+T repeat=false hotkey-overlay-title="Wallpapers" { spawn-sh "qs ipc call wallpaper toggle"; }
+    Mod+Backslash repeat=false hotkey-overlay-title="Edge line" { spawn-sh "qs ipc call edgeLine toggle"; }
+    Mod+Shift+Backslash repeat=false hotkey-overlay-title="Minimal mode" { spawn-sh "qs ipc call edgeLine minimal"; }
+    Mod+Space repeat=false hotkey-overlay-title="Pet hub" { spawn-sh "qs ipc call pet toggle"; }
+    Mod+Shift+Y repeat=false hotkey-overlay-title="Notepad" { spawn-sh "qs ipc call notepad toggle"; }
+    Mod+Shift+D repeat=false hotkey-overlay-title="Media panel" { spawn-sh "qs ipc call mediaPanel toggle"; }
+    Alt+Shift+N repeat=false hotkey-overlay-title="Network / Bluetooth" { spawn-sh "qs ipc call networkPanel changeVisible"; }
+    Alt+Shift+W repeat=false hotkey-overlay-title="Desktop themes & widgets" { spawn-sh "qs ipc call widgets toggle"; }
+    Alt+Shift+H repeat=false hotkey-overlay-title="Lock screen themes" { spawn-sh "qs ipc call lockscreen toggle"; }
 
     // #"Session"
-    Mod+X hotkey-overlay-title="Session menu" { spawn-sh "noctalia msg panel-toggle session"; }
-    XF86PowerOff hotkey-overlay-title="Session menu" { spawn-sh "noctalia msg panel-toggle session"; }
-    Super+Shift+Escape hotkey-overlay-title="Lock screen" { spawn-sh "noctalia msg session lock"; }
-    XF86Suspend hotkey-overlay-title="Lock and suspend" { spawn-sh "noctalia msg session lock-and-suspend"; }
+    Mod+X repeat=false hotkey-overlay-title="Power menu" { spawn-sh "qs ipc call powerMenu toggle"; }
+    XF86PowerOff repeat=false hotkey-overlay-title="Power menu" { spawn-sh "qs ipc call powerMenu toggle"; }
+    Super+Shift+Escape repeat=false hotkey-overlay-title="Lock screen" { spawn-sh "$HOME/.local/bin/qs-lock"; }
+    XF86Suspend repeat=false hotkey-overlay-title="Lock and suspend" { spawn-sh "$HOME/.local/bin/qs-lock --suspend"; }
     XF86Sleep hotkey-overlay-title="Hibernate" { spawn-sh "systemctl hibernate"; }
     // Quitting ends niri.service, and graphical-session.target (bound to it) stops every unit.
     Mod+Shift+E hotkey-overlay-title="Quit session" { quit skip-confirmation=true; }
@@ -43,17 +54,17 @@ binds {
     Mod+Escape allow-inhibiting=false hotkey-overlay-title="Pass keys to the app" { toggle-keyboard-shortcuts-inhibit; }
 
     // #"Media"
-    // Volume through Noctalia: 5% steps, capped at 100%, with its OSD; they work while locked.
-    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "noctalia msg volume-up"; }
-    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "noctalia msg volume-down"; }
-    XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute" { spawn-sh "noctalia msg volume-mute"; }
-    XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Microphone mute" { spawn-sh "noctalia msg mic-mute"; }
+    // Volume through WirePlumber (5% steps, capped at 100%); Quickshell watches PipeWire for its OSD.
+    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Microphone mute" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
     XF86AudioPlay allow-when-locked=true hotkey-overlay-title="Play / pause" { spawn-sh "playerctl play-pause"; }
     XF86AudioNext allow-when-locked=true hotkey-overlay-title="Next track" { spawn-sh "playerctl next"; }
     XF86AudioPrev allow-when-locked=true hotkey-overlay-title="Previous track" { spawn-sh "playerctl previous"; }
-    // Brightness through Noctalia (backlight), with its OSD.
-    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn-sh "noctalia msg brightness-up"; }
-    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn-sh "noctalia msg brightness-down"; }
+    // Brightness through brightnessctl; Quickshell watches backlight actual_brightness for its OSD.
+    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "brightnessctl" "set" "+5%"; }
+    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "brightnessctl" "set" "5%-"; }
 
     // #"Capture"
     // niri's own screenshot UI; Super+Shift+S is the key most desktops use for it.

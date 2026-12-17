@@ -12,7 +12,7 @@ Known fault: the Thunderbolt controller (JHL6240, NVM 23.00, the latest on LVFS)
 
 CPU power: on a lap the firmware's lap sensor (`/sys/devices/platform/thinkpad_acpi/dytc_lapmode` = `1`) drops the sustained limit (PL1, `/sys/class/powercap/intel-rapl-mmio:0/constraint_0_power_limit_uw`) to 10 W, so all-core load runs near 1.9 GHz at about 65°C. That keeps the case cool on purpose and is left alone; on a desk the limit comes back. The MSR limit (`intel-rapl:0`, 51 W) is not the one that binds. Heat check: temperatures are in `/sys/class/hwmon/*/temp*_input`, the fan in `/proc/acpi/ibm/fan`, throttling in `/sys/devices/system/cpu/cpu0/thermal_throttle/` (the BIOS TCC offset makes it throttle at 97°C).
 
-Lid: logind is unchanged. A closed lid with an enabled external display is docked (ignored); with none, the laptop suspends. At idle every display is off, which logind would count as none, so `niri-idle sleep` holds a `handle-lid-switch` inhibitor while an external display is connected (see [Session](../session.md#idle)). logind is the one lid handler: Noctalia's lid lock (`switch-events`) is not used.
+Lid: logind is unchanged. A closed lid with an enabled external display is docked (ignored); with none, the laptop suspends. At idle every display is off, which logind would count as none, so `niri-idle sleep` holds a `handle-lid-switch` inhibitor while an external display is connected (see [Session](../session.md#idle)). logind is the one lid handler.
 
 smartmontools and nvme-cli are diagnostics only: `sudo smartctl -a /dev/nvme0`, `sudo nvme smart-log /dev/nvme0`.
 

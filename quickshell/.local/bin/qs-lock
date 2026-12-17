@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# qs-lock [--bg | --before-sleep | --suspend]: lock the Wayland session with dhrruvsharma/shell's
+# Lock.qml. Prevents duplicate lock instances. --bg forks and returns immediately (swayidle timeout
+# / lock); --before-sleep forks and waits briefly so the lock surface engages before suspend;
+# --suspend locks first and suspends once every screen is covered (QS_LOCK_THEN=suspend).
+set -euo pipefail
+
+lock_qml=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/Lock.qml
+
+# Already locked: nothing to do (Lock.qml stays alive until unlocked).
+if pgrep -u "$USER" -f 'quickshell -p .*Lock\.qml' >/dev/null 2>&1; then
+	exit 0
+fi
+
+case ${1:-} in
+--bg)
+	nohup /usr/bin/quickshell -p "$lock_qml" >/dev/null 2>&1 &
+	;;
+--before-sleep)
+	nohup /usr/bin/quickshell -p "$lock_qml" >/dev/null 2>&1 &
+	# Lock.qml caps its screen-capture wait at 450 ms; give it a beat to engage ext-session-lock
+	# before logind puts the machine to sleep.
+	sleep 0.8
+	;;
+--suspend)
+	exec env QS_LOCK_THEN=suspend /usr/bin/quickshell -p "$lock_qml"
+	;;
+'')
+	exec /usr/bin/quickshell -p "$lock_qml"
+	;;
+*)
+	echo "usage: qs-lock [--bg | --before-sleep | --suspend]" >&2
+	exit 2
+	;;
+esac

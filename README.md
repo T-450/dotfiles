@@ -1,6 +1,6 @@
-# dotfiles: Arch + niri + Noctalia (ThinkPad T14)
+# dotfiles: Arch + niri + Quickshell (ThinkPad T14)
 
-An Arch Linux desktop on niri and the Noctalia shell, login through greetd and ReGreet, themed from one switchable palette (default:
+An Arch Linux desktop on niri and [dhrruvsharma/shell](https://github.com/dhrruvsharma/shell) (Quickshell), login through greetd and ReGreet, themed from one switchable palette (default:
 **Gemini**, `nchhillar2004/gemini.nvim`, in the rounded-isometric Isoform look). Each app has its own folder; GNU stow links them into `~/.config` and `~/.local`.
 
 ```bash

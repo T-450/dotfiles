@@ -1,0 +1,15 @@
+[Unit]
+Description=Quickshell desktop shell (dhrruvsharma/shell): bar, launcher, notifications, OSD, wallpaper, power menu
+Documentation=https://github.com/dhrruvsharma/shell
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+# qs-nothp disables transparent huge pages for qs so per-thread malloc arenas don't bloat RSS
+ExecStart=/usr/bin/qs-nothp /usr/bin/qs
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=graphical-session.target

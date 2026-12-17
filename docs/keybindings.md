@@ -1,13 +1,12 @@
 # Keybindings
 
-The user session is niri with the Noctalia shell. Binds live in `niri/.config/niri/keybinds.kdl`
-(upstream niri, with this desktop's commands substituted), in groups the cheatsheet shows.
+The user session is niri with [Quickshell](apps/quickshell.md) (`dhrruvsharma/shell`). Binds live in `niri/.config/niri/keybinds.kdl`
+(upstream niri, with this desktop's commands substituted).
 
 **The modifier names the group, the key the action** ([design](designs/keybindings.md)): Super goes
 and opens, Super+Shift carries the focused window or column, Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** opens the cheatsheet: a searchable Noctalia panel of every bind in these groups (the community plugin `kenn/keybind-cheatsheet`, which reads `keybinds.kdl`'s `// #"Group"` lines and titles). Every bind has a `hotkey-overlay-title`: without one the cheatsheet guesses a label from the action ("Launch Miri"), and a run of number keys with matching titles folds into one row (Super 1-0: Focus workspace N). Super+Shift+A is niri's own overlay. One key per action: hardware keys (XF86, Print) and the
-mouse wheel are the only second ways in.
+**Super+/** (through `qs ipc call keybinds toggle`) and **Super+Shift+A** open niri's hotkey overlay. Every bind has a `hotkey-overlay-title`. One key per action: hardware keys (XF86, Print) and the mouse wheel are the only second ways in.
 
 | Key | Command |
 |---|---|
@@ -17,15 +16,25 @@ mouse wheel are the only second ways in.
 | Super+E | Thunar: focus the open one, else start it |
 | Super+P | a new Thunar window |
 | **Shell** | |
-| Super+D | Noctalia's launcher |
-| Super+Y | clipboard history |
-| Super+N | notifications (control center) |
+| Super+D | Quickshell launcher (wheel / trie / card catalogue; `Ctrl+Tab` cycles style) |
+| Super+Y | clipboard history (clipboard / emoji / kaomoji) |
+| Super+N | notifications (Edge Line notifications pane) |
 | Super+Shift+N | do not disturb on / off |
 | Super+A | control center |
+| Super+S | Customizer book (bar, themes, edge line, opening, companion) |
+| Super+T | Swatch Deck wallpaper picker |
+| Super+\ | Edge Line popout |
+| Super+Shift+\ | Minimal mode (hides bar/disc/widgets; Edge Line handles everything) |
+| Super+Space | Pet hub |
+| Super+Shift+Y | Notepad |
+| Super+Shift+D | Media panel |
+| Alt+Shift+N | Network and Bluetooth orbit panel |
+| Alt+Shift+W | Desktop themes and widgets |
+| Alt+Shift+H | Lock screen themes |
 | **Session** | |
-| Super+X, XF86PowerOff | Noctalia's session menu (lock, suspend, log out, reboot, power off) |
-| Super+Shift+Escape | Noctalia's lock screen, the same lock idle and suspend use |
-| XF86Suspend | lock and suspend |
+| Super+X, XF86PowerOff | Quickshell power menu (lock, sleep, log out, reboot, power off) |
+| Super+Shift+Escape | Quickshell lock screen (`qs-lock`, the same lock idle and suspend use) |
+| XF86Suspend | lock and suspend (`qs-lock --suspend`) |
 | XF86Sleep | hibernate |
 | Super+Shift+E | quit niri (log out) without asking |
 | Super+Shift+P | monitors off (any input wakes them) |
@@ -75,16 +84,13 @@ mouse wheel are the only second ways in.
 | Super+Alt+H/J/K/L | focus the monitor in that direction |
 | Super+Shift+Ctrl+H/J/K/L | move the column to that monitor |
 | **Media** | |
-| XF86 audio | Noctalia volume up, down (5%, capped at 100%), mute, mic mute, with its OSD |
-| XF86 brightness | Noctalia brightness up / down, with its OSD |
+| XF86 audio | WirePlumber volume up, down (5%, capped at 100%), mute, mic mute; Quickshell shows its PipeWire OSD |
+| XF86 brightness | `brightnessctl` up / down (5%); Quickshell shows its backlight OSD |
 | XF86 play, next, prev | playerctl |
 | **Mouse** | |
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
-The bar ([noctalia](apps/noctalia.md#bar)): click the Arch A for the launcher, right-click it for
-the session menu; click a workspace slot to go there, or scroll over
-the slots; click the clock to fold its modules for 6 s, middle-click it for the control center,
-right-click it for the launcher.
+The bar and edges ([quickshell](apps/quickshell.md)): drag an empty stretch of the bar to move it to another edge; drag widgets to reorder or group them; hover the left 2 px edge for the launcher, the right 2 px edge for GitHub contributions, or click the bottom center edge for the notes drawer; click or hover the workspace disc in the corner to switch workspaces.
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.
