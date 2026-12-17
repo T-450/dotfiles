@@ -17,7 +17,7 @@
 //
 // Briefing: while Pi plans (its active tools have neither edit nor write: pi-plan's read-only mode),
 // a darkened close-up portrait cuts in at the right end (it slides in from the edge as it brightens,
-// and slides out the same way), drawn in truecolor half-blocks (plain text: no image protocol). Its
+// and slides out the same way), an image like the sprite, its edges faded into the background. Its
 // mouth moves while the model writes and it blinks every 3-6 s; in between its timer sleeps. Short
 // or narrow terminals keep the sprite. Frames: PI_MASCOT_BRIEF (default
 // ~/Projects/ascii-motion-projects/zero-brief/brief.json, made by that project's build.py);
@@ -56,7 +56,6 @@ const ARMOR = process.env.PI_MASCOT_ARMOR ?? "crimson";
 const BRIEF_MIN_WIDTH = 100; // narrower terminals keep the sprite: the portrait would crowd the text
 const BRIEF_ROOM = 20; // terminal rows left for the chat and editor under the portrait
 const BRIEF_TICK_MS = 110; // mouth frame time while talking
-const CUT_STEPS = 6; // frames of the cut-in and cut-out
 const CUT_MS = 40;
 const FIDGETS = ["jump", "crescent", "dash", "alert"]; // loop poses played once while idle
 const MOUTH_CYCLE = [1, 2, 1, 0];
@@ -197,28 +196,22 @@ function load(): Map<string, { pose: Pose; frames: Frame[] }> | null {
 	}
 }
 
-// frames[eye * mouth + mouth]: ANSI lines. cut[step - 1]: the rest frame's cells at that cut step's
-// brightness, sliced to the visible columns while the portrait slides.
-type Brief = { cols: number; rows: number; mouth: number; frames: string[][]; cut: string[][][] };
+// frames[eye * mouth + mouth]; cut[step - 1]: the rest frame's left part at that cut step's
+// brightness (the last step is the full portrait: frames[0]).
+type Brief = { rows: number; mouth: number; frames: Frame[]; cut: Frame[] };
 
-// Each frame's rows of hex pixels become half-block cells once, at load: two pixel rows per cell.
 function loadBrief(): Brief | null {
 	try {
-		const data = JSON.parse(readFileSync(BRIEF, "utf8")) as { cols: number; mouth: number; palettes: Record<string, string[][]> };
-		const pixels = data.palettes[ARMOR] ?? Object.values(data.palettes)[0];
-		const rgb = (row: string, x: number, k: number) =>
-			[0, 2, 4].map((i) => Math.round(Number.parseInt(row.slice(x * 6 + i, x * 6 + i + 2), 16) * k)).join(";");
-		const cells = (rows: string[], k = 1) => {
-			const lines: string[][] = [];
-			for (let y = 0; y + 1 < rows.length; y += 2) {
-				lines.push(Array.from({ length: data.cols }, (_, x) =>
-					`\x1b[38;2;${rgb(rows[y], x, k)}m\x1b[48;2;${rgb(rows[y + 1], x, k)}m▀`));
-			}
-			return lines;
+		const data = JSON.parse(readFileSync(BRIEF, "utf8")) as {
+			rows: number; mouth: number; palettes: Record<string, { frames: string[]; cut: string[] }>;
 		};
-		const frames = pixels.map((rows) => cells(rows).map((line) => line.join("") + "\x1b[0m"));
-		const cut = Array.from({ length: CUT_STEPS - 1 }, (_, i) => cells(pixels[0], (i + 1) / CUT_STEPS));
-		return { cols: data.cols, rows: frames[0].length, mouth: data.mouth, frames, cut };
+		const files = data.palettes[ARMOR] ?? Object.values(data.palettes)[0];
+		const frame = (file: string): Frame => {
+			const png = readFileSync(join(dirname(BRIEF), "frames", file));
+			// the PNG's own size (IHDR width and height): the cut frames are narrower
+			return { data: png.toString("base64"), widthPx: png.readUInt32BE(16), heightPx: png.readUInt32BE(20) };
+		};
+		return { rows: data.rows, mouth: data.mouth, frames: files.frames.map(frame), cut: files.cut.map(frame) };
 	} catch {
 		return null; // no briefing frames: plan mode keeps the sprite
 	}
@@ -228,6 +221,7 @@ export default function mascot(pi: ExtensionAPI) {
 	const poses = load();
 	if (!poses) return;
 	const brief = loadBrief();
+	const CUT_STEPS = brief ? brief.cut.length + 1 : 1; // frames of the cut-in and cut-out
 	let previewBrief = false; // /mascot brief
 	let tick = 0; // briefing ticks so far
 	let blinkAt = 0; // tick the next blink starts on
@@ -248,14 +242,12 @@ export default function mascot(pi: ExtensionAPI) {
 	// renderImage hands it a new transmission, so a reused result is placed from the terminal's cache
 	const ids = new Map<string, number>();
 	const images = new Map<string, ReturnType<typeof renderImage>>();
-	const image = (name: string, i: number, maxWidth: number) => {
-		const key = `${name}/${i}`;
+	const image = (key: string, f: Frame, rows: number, maxWidth: number) => {
 		const sized = `${key}/${maxWidth}`;
 		if (!images.has(sized)) {
 			if (!ids.has(key)) ids.set(key, allocateImageId());
-			const f = poses.get(name)!.frames[i];
 			images.set(sized, renderImage(f.data, { widthPx: f.widthPx, heightPx: f.heightPx }, {
-				maxHeightCells: ROWS, maxWidthCells: maxWidth, imageId: ids.get(key), moveCursor: false,
+				maxHeightCells: rows, maxWidthCells: maxWidth, imageId: ids.get(key), moveCursor: false,
 			}));
 		}
 		return images.get(sized);
@@ -319,21 +311,21 @@ export default function mascot(pi: ExtensionAPI) {
 		(process.stdout.rows ?? 0) >= brief.rows + BRIEF_ROOM && planning();
 	const blinking = () => tick >= blinkAt && tick < blinkAt + BLINK_CYCLE.length;
 	const portrait = (b: Brief, width: number): string[] => {
-		if (cut < CUT_STEPS) {
-			// slides in from the right edge: its left columns show first, brightening as they come
-			const shown = Math.round(b.cols * (1 - (1 - cut / CUT_STEPS) ** 2));
-			const pad = " ".repeat(Math.max(0, width - shown - MARGIN));
-			return b.cut[cut - 1].map((line) => pad + line.slice(0, shown).join("") + "\x1b[0m");
-		}
 		const mouth = activity === "talk" ? MOUTH_CYCLE[tick % MOUTH_CYCLE.length] : 0;
 		const eye = blinking() ? BLINK_CYCLE[tick - blinkAt] : 0;
-		const pad = " ".repeat(Math.max(0, width - b.cols - MARGIN));
-		return b.frames[eye * b.mouth + mouth].map((line) => pad + line);
+		// while it slides in, the cut frames: its left part, brightening, right-aligned so it comes from the edge
+		const key = cut < CUT_STEPS ? `cut/${cut - 1}` : `brief/${eye * b.mouth + mouth}`;
+		const f = cut < CUT_STEPS ? b.cut[cut - 1] : b.frames[eye * b.mouth + mouth];
+		const img = image(key, f, b.rows, width - MARGIN);
+		if (!img) return [];
+		const pad = " ".repeat(Math.max(0, width - img.columns - MARGIN));
+		return [pad + img.sequence, ...Array.from({ length: img.rows - 1 }, () => "")];
 	};
 	const sprite = (width: number): string[] => {
 		const name = poses.has(moment ?? activity) ? (moment ?? activity) : "idle";
 		// he is about 4 columns per row wide: past that the width changes nothing, so it adds no cache entry
-		const img = image(name, Math.min(frame, current().frames.length - 1), Math.max(1, Math.min(width - MARGIN, ROWS * 8)));
+		const i = Math.min(frame, current().frames.length - 1);
+		const img = image(`${name}/${i}`, poses.get(name)!.frames[i], ROWS, Math.max(1, Math.min(width - MARGIN, ROWS * 8)));
 		if (!img) return [];
 		const pad = " ".repeat(SIDE === "left" ? MARGIN : Math.max(0, width - img.columns - MARGIN));
 		// one empty row under him, so his feet (and the dash's dust) clear the editor's border
