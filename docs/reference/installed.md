@@ -138,6 +138,7 @@ written by `tools/docs --snapshot`. For reference only; install.sh installs the 
 | screenshot | `grim` | 1.5.0-2 |
 | screenshot | `slurp` | 1.5.0-2 |
 | screenshot | `wl-clipboard` | 1:2.3.0-1 |
+| tailscale | `tailscale` | not installed |
 | tealdeer | `tealdeer` | 1.9.1-1 |
 | theme | `python` | 3.14.10-1 |
 | theme | `jq` | 1.8.2-1 |
