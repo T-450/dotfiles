@@ -2,17 +2,20 @@
   "layer": "top",
   "position": "top",
   "height": 0,
-  "margin-top": 0,
-  "margin-left": 0,
-  "margin-right": 0,
+  "margin-top": 4,
+  "margin-left": 8,
+  "margin-right": 8,
   "spacing": 0,
   "reload_style_on_change": true,
   "fixed-center": true,
 
   "include": [
+    "~/.config/waybar/modules/logo.jsonc",
     "~/.config/waybar/modules/workspaces.jsonc",
     "~/.config/waybar/modules/clock.jsonc",
     "~/.config/waybar/modules/player.jsonc",
+    "~/.config/waybar/modules/tray.jsonc",
+    "~/.config/waybar/modules/backlight.jsonc",
     "~/.config/waybar/modules/pulseaudio.jsonc",
     "~/.config/waybar/modules/network.jsonc",
     "~/.config/waybar/modules/bluetooth.jsonc",
@@ -25,6 +28,7 @@
   ],
 
   "modules-left": [
+    "image#arch",
     "niri/workspaces"
   ],
 
@@ -34,12 +38,14 @@
   ],
 
   "modules-right": [
+    "tray",
     "cpu",
     "memory",
-    "battery",
+    "backlight",
     "pulseaudio",
     "network",
     "bluetooth",
+    "battery",
     "custom/clipboard",
     "custom/notifications",
     "custom/power"

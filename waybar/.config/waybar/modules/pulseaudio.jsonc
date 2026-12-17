@@ -17,9 +17,9 @@
     },
     "scroll-step": 5,
     "on-click": "~/.config/waybar/scripts/volume-control.sh",
-    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "on-click-right": "~/.local/bin/osd-notify volume-mute",
+    "on-scroll-up": "~/.local/bin/osd-notify volume-up",
+    "on-scroll-down": "~/.local/bin/osd-notify volume-down",
     "tooltip-format": "Volume: {volume}%\n{desc}",
     "smooth-scrolling-threshold": 1
   }

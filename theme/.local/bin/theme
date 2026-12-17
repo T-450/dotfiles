@@ -42,7 +42,7 @@ PALETTES = REPO / "theme" / "palettes"
 CURRENT = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "theme" / "current"
 # not apps: never searched for templates or hooks
 NOT_APPS = {".git", ".github", "plans", "tests", "tools", "docs", "__pycache__"}
-DEFAULT = "gemini"
+DEFAULT = "moonfly"
 
 ROLES = [
     "bg_desktop", "bg_surface", "bg_widget", "bg_hover", "border_hairline", "border_inactive",

@@ -2,7 +2,7 @@
 
 BlueZ and the Blueman applet.
 
-`blueman-applet.service` runs without its tray icon: `setup.sh` sets blueman's `plugin-list` to `!StatusNotifierItem`, so the applet falls back to a GtkStatusIcon that Wayland never shows. The bar's own bluetooth button opens blueman-manager, and the bar's right half has no room for a second icon. The applet stays for pairing prompts and connection notifications. Blueman's file transfers go to `~/Downloads` (`base` runs `xdg-user-dirs-update`).
+`blueman-applet.service` runs without its tray icon: `setup.sh` sets blueman's `plugin-list` to `!StatusNotifierItem`, so the applet falls back to a GtkStatusIcon that Wayland never shows. `~/.config/autostart/blueman.desktop` (`Hidden=true`) suppresses the XDG autostart copy so only `blueman-applet.service` runs under `graphical-session.target`. The bar's own bluetooth button opens the fuzzel picker, while the applet stays for pairing prompts and connection notifications. Blueman's file transfers go to `~/Downloads` (`base` runs `xdg-user-dirs-update`).
 
 ## Reference
 
@@ -11,6 +11,7 @@ BlueZ and the Blueman applet.
 
 **Linked into your home** (stow, `install.sh --link`):
 
+- `~/.config/autostart/blueman.desktop`
 - `~/.config/systemd/user/blueman-applet.service`
 
 **User units** (enabled by `install.sh --units`): `blueman-applet.service`

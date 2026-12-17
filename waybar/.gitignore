@@ -1,3 +1,5 @@
 # rendered by theme/.local/bin/theme from the matching .tmpl; never edit
 /.config/waybar/style.css
 /.config/waybar/modules/clock.jsonc
+/.config/waybar/modules/logo.jsonc
+/.config/waybar/icons/arch-logo.svg

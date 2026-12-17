@@ -5,22 +5,22 @@ sort=-time
 layer=overlay
 anchor=top-right
 
-width=280
-height=100
-margin=14
-padding=10
+width=340
+height=120
+margin=16
+padding=12,14
 
-background-color={{bg_widget|hex:ee}}
-text-color={{fg_text|legible:bg_widget}}
+background-color={{bg_widget|hex:f2}}
+text-color={{fg_bright|legible:bg_widget}}
 border-size=2
 border-color={{accent|hex:cc}}
 border-radius={{shape_corner_small}}
 progress-color=over {{accent|hex:44}}
 
 icons=1
-max-icon-size=44
+max-icon-size=48
 
-font=JetBrainsMono Nerd Font 9
+font=Inter 12
 markup=1
 actions=1
 history=1
@@ -50,3 +50,15 @@ default-timeout=0
 
 [mode=do-not-disturb]
 invisible=1
+
+[app-name=osd]
+anchor=bottom-center
+width=280
+height=62
+margin=28
+padding=12,16
+font=Inter 13
+border-radius={{shape_corner_medium}}
+default-timeout=1500
+history=0
+format=<b>%s</b>  %b

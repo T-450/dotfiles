@@ -136,24 +136,24 @@ Which apps use each role (generated from the templates):
 | `badge` | helix, lazygit, mousepad, mpv, niri, theme, waybar |
 | `bg_desktop` | firefox, greeter, gtk, helix, imv, mousepad, mpv, niri, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `bg_hover` | firefox, greeter, helix, lazygit, mousepad, swayidle, theme, vim, waybar |
-| `bg_surface` | firefox, greeter, gtk, helix, mousepad, qt, qutebrowser, swayidle, theme, vim |
-| `bg_widget` | btop, firefox, fuzzel, greeter, gtk, helix, imv, mako, mpv, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
+| `bg_surface` | firefox, greeter, gtk, helix, mousepad, niri, qt, qutebrowser, swayidle, theme, vim |
+| `bg_widget` | btop, firefox, fuzzel, greeter, gtk, helix, imv, mako, mpv, niri, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `border_hairline` | firefox, greeter, gtk, helix, niri, pi, qutebrowser, swayidle, theme |
-| `border_inactive` | fastfetch, firefox, fuzzel, ghostty, greeter, gtk, helix, lazygit, mako, mousepad, niri, pi, swayidle, theme, vim, waybar |
+| `border_inactive` | fastfetch, firefox, ghostty, greeter, gtk, helix, lazygit, mako, mousepad, niri, pi, swayidle, theme, vim, waybar |
 | `dark` | greeter |
 | `diff_add` | git, helix, mousepad, pi, vim |
 | `diff_change` | helix, mousepad, vim |
 | `diff_remove` | git, helix, mousepad, pi, vim |
 | `error` | btop, fastfetch, greeter, gtk, helix, lazygit, mako, mousepad, mpv, pi, qutebrowser, swayidle, theme, vim, waybar |
-| `fg_bright` | btop, fastfetch, firefox, helix, mousepad, pi, qutebrowser, swayidle, theme, vim |
+| `fg_bright` | btop, fastfetch, firefox, fuzzel, helix, mako, mousepad, niri, pi, qutebrowser, swayidle, theme, vim, waybar |
 | `fg_disabled` | btop, gtk, helix, mousepad, qutebrowser, theme, vim |
 | `fg_editor` | gtk, helix, mousepad, pi, qt, theme, vim |
-| `fg_muted` | btop, helix, mako, mousepad, pi, qutebrowser, theme, vim, waybar |
-| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, pi, qutebrowser, swayidle, theme, vim |
-| `fg_text` | btop, fastfetch, firefox, fuzzel, greeter, gtk, helix, imv, mako, mousepad, mpv, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
+| `fg_muted` | btop, helix, mako, mousepad, niri, pi, qutebrowser, theme, vim, waybar |
+| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, niri, pi, qutebrowser, swayidle, theme, vim |
+| `fg_text` | btop, fastfetch, firefox, greeter, gtk, helix, imv, mousepad, mpv, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `git_email` | git |
 | `git_name` | git |
-| `home` | helix, runner-up, swayidle |
+| `home` | helix, runner-up, swayidle, waybar |
 | `info` | btop, helix |
 | `key_accent` | theme |
 | `key_cap` | theme |
@@ -168,11 +168,12 @@ Which apps use each role (generated from the templates):
 | `selection_fg` | btop, firefox, fuzzel, ghostty, gtk, helix, mousepad, qt, qutebrowser, theme, vim |
 | `shadow` | greeter, swayidle, theme |
 | `shape_corner_extra_large` | greeter, swayidle |
+| `shape_corner_extra_small` | niri |
 | `shape_corner_full` | greeter, gtk, swayidle |
 | `shape_corner_large` | greeter, gtk |
-| `shape_corner_medium` | fuzzel, gtk |
+| `shape_corner_medium` | fuzzel, gtk, mako, niri |
 | `shape_corner_none` | niri |
-| `shape_corner_small` | mako |
+| `shape_corner_small` | mako, niri |
 | `signal` | niri, theme, waybar |
 | `slug` | fastfetch, firefox, fuzzel, ghostty, greeter, gtk, helix, mako, mousepad, mpv, niri, pi, qt, swayidle, theme, waybar |
 | `success` | btop, fastfetch, gtk, mpv, pi, qutebrowser, theme, vim, waybar |
@@ -272,12 +273,12 @@ Missing tiers are derived with `mix`. Or copy `moonfly.toml` and edit by hand.
   THEME_SLUG THEME_VARIANT THEME_ROOT`; a failure shows a critical notification.
 - `~/.config/theme/colors.sh` is the palette as `THEME_*` shell variables, for scripts
   (`. ~/.config/theme/colors.sh`) and units (`EnvironmentFile=%h/.config/theme/colors.sh`).
-- The active palette's name is in `~/.local/state/theme/current` (default `gemini`).
+- The active palette's name is in `~/.local/state/theme/current` (default `moonfly`).
 
 | app | how it gets colors | applies |
 |---|---|---|
-| niri | `visual.kdl` rendered from the palette | niri reads the kdl (`niri/reload.sh`) |
-| Waybar | `~/.config/waybar/style.css` and `modules/clock.jsonc` | reloads in place (`waybar/reload.sh`, SIGUSR2) |
+| niri | `visual.kdl` and `keys.css` rendered from the palette | niri reads `visual.kdl` (`niri/reload.sh`); `niri-keys` reads `keys.css` on next open |
+| Waybar | `~/.config/waybar/style.css`, `icons/arch-logo.svg`, `modules/{clock,logo}.jsonc` | reloads in place (`waybar/reload.sh`, SIGUSR2) |
 | Fuzzel | `~/.config/fuzzel/fuzzel.ini` | next open |
 | Mako | `~/.config/mako/config` | reloads in place (`mako/reload.sh`) |
 | swaybg | `THEME_BG_DESKTOP` and `isoform.png` (`swaybg/render.sh`) | restarts if running (`swaybg/reload.sh`) |

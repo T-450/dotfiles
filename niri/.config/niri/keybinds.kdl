@@ -10,7 +10,8 @@
 // A `// #"Group"` line starts a group; hotkey-overlay-title names a row in niri's hotkey overlay.
 binds {
     // #"Help"
-    Mod+Slash hotkey-overlay-title="Cheatsheet" { show-hotkey-overlay; }
+    Mod+Slash repeat=false hotkey-overlay-title="Cheatsheet" { spawn-sh "$HOME/.local/bin/niri-keys"; }
+    Mod+Shift+A hotkey-overlay-title="Cheatsheet (niri overlay)" { show-hotkey-overlay; }
 
     // #"Apps"
     Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty"; }
@@ -41,17 +42,17 @@ binds {
     Mod+Escape allow-inhibiting=false hotkey-overlay-title="Pass keys to the app" { toggle-keyboard-shortcuts-inhibit; }
 
     // #"Media"
-    // Volume through WirePlumber (5% steps, capped at 100%).
-    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
-    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
-    XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-    XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Microphone mute" { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    // Volume through WirePlumber (5% steps, capped at 100%) with synchronous mako OSD.
+    XF86AudioRaiseVolume allow-when-locked=true hotkey-overlay-title="Volume up" { spawn-sh "$HOME/.local/bin/osd-notify volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true hotkey-overlay-title="Volume down" { spawn-sh "$HOME/.local/bin/osd-notify volume-down"; }
+    XF86AudioMute        allow-when-locked=true hotkey-overlay-title="Mute" { spawn-sh "$HOME/.local/bin/osd-notify volume-mute"; }
+    XF86AudioMicMute     allow-when-locked=true hotkey-overlay-title="Microphone mute" { spawn-sh "$HOME/.local/bin/osd-notify mic-mute"; }
     XF86AudioPlay allow-when-locked=true hotkey-overlay-title="Play / pause" { spawn-sh "playerctl play-pause"; }
     XF86AudioNext allow-when-locked=true hotkey-overlay-title="Next track" { spawn-sh "playerctl next"; }
     XF86AudioPrev allow-when-locked=true hotkey-overlay-title="Previous track" { spawn-sh "playerctl previous"; }
-    // Display brightness through brightnessctl (5% steps).
-    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn "brightnessctl" "set" "+5%"; }
-    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn "brightnessctl" "set" "5%-"; }
+    // Display brightness through brightnessctl (5% steps) with synchronous mako OSD.
+    XF86MonBrightnessUp allow-when-locked=true hotkey-overlay-title="Brightness up" { spawn-sh "$HOME/.local/bin/osd-notify brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true hotkey-overlay-title="Brightness down" { spawn-sh "$HOME/.local/bin/osd-notify brightness-down"; }
 
     // #"Capture"
     // niri's own screenshot UI; Super+Shift+S is the key most desktops use for it.

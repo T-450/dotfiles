@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# osd-notify VERB: adjust volume or backlight and show a synchronous mako OSD notification.
+# Usage: osd-notify {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down}
+set -euo pipefail
+
+verb=${1:-}
+osd() {
+	local title=$1 body=$2 pct=$3
+	command -v notify-send >/dev/null 2>&1 || return 0
+	notify-send -a osd -t 1500 \
+		-h string:x-canonical-private-synchronous:osd \
+		-h "int:value:$pct" \
+		"$title" "$body" >/dev/null 2>&1 || true
+}
+
+volume_pct() {
+	local info pct
+	info=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || echo "Volume: 0.00")
+	pct=$(awk '{printf "%d", $2 * 100}' <<<"$info")
+	if grep -q "MUTED" <<<"$info"; then
+		osd "󰝟 Muted" "${pct}%" "$pct"
+	else
+		osd "󰕾 Volume" "${pct}%" "$pct"
+	fi
+}
+
+case "$verb" in
+volume-up)
+	wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+	volume_pct
+	;;
+volume-down)
+	wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+	volume_pct
+	;;
+volume-mute)
+	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+	volume_pct
+	;;
+mic-mute)
+	wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+	info=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || echo "Volume: 0.00")
+	pct=$(awk '{printf "%d", $2 * 100}' <<<"$info")
+	if grep -q "MUTED" <<<"$info"; then
+		osd "󰍭 Mic Muted" "${pct}%" "$pct"
+	else
+		osd "󰍬 Mic Active" "${pct}%" "$pct"
+	fi
+	;;
+brightness-up)
+	brightnessctl set +5% >/dev/null
+	pct=$(brightnessctl -m | awk -F, '{sub(/%/, "", $4); print $4}')
+	osd "󰃠 Brightness" "${pct}%" "$pct"
+	;;
+brightness-down)
+	brightnessctl set 5%- >/dev/null
+	pct=$(brightnessctl -m | awk -F, '{sub(/%/, "", $4); print $4}')
+	osd "󰃟 Brightness" "${pct}%" "$pct"
+	;;
+*)
+	echo "usage: osd-notify {volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down}" >&2
+	exit 2
+	;;
+esac

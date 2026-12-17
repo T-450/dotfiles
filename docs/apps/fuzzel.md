@@ -18,5 +18,5 @@ Also backs the shell's dmenu helpers in `~/.local/bin/`: `powermenu` (`Mod+X`, `
 
 **Rendered from the palette** (`theme`):
 
-- `fuzzel/.config/fuzzel/fuzzel.ini.tmpl` → `fuzzel/.config/fuzzel/fuzzel.ini`: `accent`, `bg_widget`, `border_inactive`, `fg_text`, `name`, `selection_bg`, `selection_fg`, `shape_corner_medium`, `slug`
+- `fuzzel/.config/fuzzel/fuzzel.ini.tmpl` → `fuzzel/.config/fuzzel/fuzzel.ini`: `accent`, `bg_widget`, `fg_bright`, `name`, `selection_bg`, `selection_fg`, `shape_corner_medium`, `slug`
 <!-- end generated -->

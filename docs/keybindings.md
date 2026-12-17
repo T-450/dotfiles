@@ -6,7 +6,7 @@ The user session is niri with [Waybar](apps/waybar.md), [Fuzzel](apps/fuzzel.md)
 **The modifier names the group, the key the action** ([design](designs/keybindings.md)): Super goes
 and opens, Super+Shift carries the focused window or column, Super+Ctrl changes layout and view, Super+Alt moves between monitors.
 
-**Super+/** opens niri's hotkey overlay. Every bind has a `hotkey-overlay-title`. One key per action: hardware keys (XF86, Print), Super+Space (Fuzzel alias) and the mouse wheel are the only second ways in.
+**Super+/** opens `niri-keys`, a wide 5-column searchable GTK3 layer-shell cheatsheet (pressing `Super+/` again or `Esc` closes it); **Super+Shift+A** opens niri's built-in hotkey overlay. Every bind has a `hotkey-overlay-title`. One key per action: hardware keys (XF86, Print), Super+Space (Fuzzel alias) and the mouse wheel are the only second ways in.
 
 | Key | Command |
 |---|---|
@@ -74,13 +74,13 @@ and opens, Super+Shift carries the focused window or column, Super+Ctrl changes 
 | Super+Alt+H/J/K/L | focus the monitor in that direction |
 | Super+Shift+Ctrl+H/J/K/L | move the column to that monitor |
 | **Media** | |
-| XF86 audio | WirePlumber volume up, down (5%, capped at 100%), mute, mic mute |
-| XF86 brightness | `brightnessctl` up / down (5%) |
+| XF86 audio | WirePlumber volume up, down (5%, capped at 100%), mute, mic mute with synchronous Mako OSD (`osd-notify`) |
+| XF86 brightness | `brightnessctl` up / down (5%) with synchronous Mako OSD (`osd-notify`) |
 | XF86 play, next, prev | playerctl |
 | **Mouse** | |
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
-Waybar pills ([waybar](apps/waybar.md)): workspace pills switch workspaces; center player/clock pill toggles playback and shows a calendar; right-side pills open fuzzel controls for volume/sinks, WiFi, Bluetooth, clipboard history, notification history (middle-click toggles DND), and the power menu.
+Waybar pills ([waybar](apps/waybar.md)): the Arch logo pill opens Fuzzel (right-click: `niri-keys`), workspace pills switch workspaces, center player/clock pill toggles playback and shows a calendar, and right-side pills handle tray icons, CPU/memory (`btop`), backlight, audio/sinks, WiFi, Bluetooth, battery, clipboard history, notification history (middle-click toggles DND), and the power menu.
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.

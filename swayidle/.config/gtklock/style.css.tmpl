@@ -18,14 +18,14 @@ window {
 
 #clock-label {
 	font-family: "Inter";
-	font-size: 64pt;
+	font-size: 68pt;
 	font-weight: 300;
 	color: {{fg_bright|legible:bg_widget}};
 }
 
 #date-label {
 	font-family: "Inter";
-	font-size: 13pt;
+	font-size: 15pt;
 	color: {{fg_secondary|legible:bg_widget}};
 }
 
@@ -35,19 +35,22 @@ window {
 
 #user-name {
 	font-family: "Inter";
+	font-size: 14pt;
 	font-weight: 600;
 	color: {{fg_text|legible:bg_widget}};
 }
 
 #input-label {
+	font-size: 12pt;
 	color: {{fg_secondary|legible:bg_widget}};
 }
 
 #input-field {
-	min-height: 40px;
-	padding: 0 16px;
+	min-height: 44px;
+	padding: 0 18px;
+	font-size: 13pt;
 	background: {{bg_surface}};
-	color: {{fg_text|legible:bg_surface}};
+	color: {{fg_bright|legible:bg_surface}};
 	border: 1px solid {{border_inactive}};
 	border-radius: {{shape_corner_full}}px;
 	box-shadow: none;
@@ -61,12 +64,13 @@ window {
 #unlock-button,
 #reboot-button,
 #poweroff-button {
-	min-height: 40px;
-	padding: 0 18px;
+	min-height: 44px;
+	padding: 0 20px;
+	font-size: 13pt;
 	border: none;
 	border-radius: {{shape_corner_full}}px;
 	background: {{bg_hover}};
-	color: {{fg_text|legible:bg_hover}};
+	color: {{fg_bright|legible:bg_hover}};
 	box-shadow: none;
 }
 

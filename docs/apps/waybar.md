@@ -1,8 +1,8 @@
 # waybar
 
-Top status bar on niri (`waybar.service`): modular frosted pills for workspaces, media playback, clock/calendar, CPU, memory, battery, audio, network, Bluetooth, clipboard history, notification history, and power menu.
+Top status bar on niri (`waybar.service`): floating dark pills starting with a custom themed Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`), followed by workspaces on the left, media playback and clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu on the right.
 
-Styled in `style.css.tmpl` and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors), using `JetBrainsMono Nerd Font` and `Symbols Nerd Font`. Clicking status pills opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network). `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
+Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `logo.jsonc.tmpl`, and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors), using crisp readable `JetBrainsMono Nerd Font` and `Symbols Nerd Font` typography (`13px`). Clicking status pills opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network); scrolling audio and backlight pills goes through `osd-notify` for synchronous Mako OSDs. `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
 
 ## Reference
 
@@ -13,17 +13,21 @@ Styled in `style.css.tmpl` and `clock.jsonc.tmpl` from the active palette's role
 
 - `~/.config/systemd/user/waybar.service`
 - `~/.config/waybar/config.jsonc`
+- `~/.config/waybar/icons/arch-logo.svg`
+- `~/.config/waybar/modules/backlight.jsonc`
 - `~/.config/waybar/modules/battery.jsonc`
 - `~/.config/waybar/modules/bluetooth.jsonc`
 - `~/.config/waybar/modules/clipboard.jsonc`
 - `~/.config/waybar/modules/clock.jsonc`
 - `~/.config/waybar/modules/cpu.jsonc`
+- `~/.config/waybar/modules/logo.jsonc`
 - `~/.config/waybar/modules/memory.jsonc`
 - `~/.config/waybar/modules/network.jsonc`
 - `~/.config/waybar/modules/notifications.jsonc`
 - `~/.config/waybar/modules/player.jsonc`
 - `~/.config/waybar/modules/power.jsonc`
 - `~/.config/waybar/modules/pulseaudio.jsonc`
+- `~/.config/waybar/modules/tray.jsonc`
 - `~/.config/waybar/modules/workspaces.jsonc`
 - `~/.config/waybar/scripts/bluetooth-control.sh`
 - `~/.config/waybar/scripts/clipboard.sh`
@@ -37,8 +41,10 @@ Styled in `style.css.tmpl` and `clock.jsonc.tmpl` from the active palette's role
 
 **Rendered from the palette** (`theme`):
 
+- `waybar/.config/waybar/icons/arch-logo.svg.tmpl` → `waybar/.config/waybar/icons/arch-logo.svg`: `accent`, `badge`
 - `waybar/.config/waybar/modules/clock.jsonc.tmpl` → `waybar/.config/waybar/modules/clock.jsonc`: `accent`, `error`, `fg_muted`, `fg_text`, `slug`, `warning`
-- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `badge`, `bg_desktop`, `bg_hover`, `bg_widget`, `border_inactive`, `error`, `fg_muted`, `fg_text`, `name`, `signal`, `slug`, `success`, `warning`
+- `waybar/.config/waybar/modules/logo.jsonc.tmpl` → `waybar/.config/waybar/modules/logo.jsonc`: `home`
+- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `badge`, `bg_desktop`, `bg_hover`, `bg_widget`, `border_inactive`, `error`, `fg_bright`, `fg_muted`, `name`, `signal`, `slug`, `success`, `warning`
 
 **User units** (enabled by `install.sh --units`): `waybar.service`
 

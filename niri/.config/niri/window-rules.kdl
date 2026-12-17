@@ -63,3 +63,10 @@ layer-rule {
         blur true
     }
 }
+
+layer-rule {
+    match namespace="^niri-keys$"
+    background-effect {
+        blur true
+    }
+}

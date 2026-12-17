@@ -3,7 +3,7 @@
   "custom/notifications": {
     "tooltip": true,
     "return-type": "json",
-    "exec-if": "which makoctl",
+    "exec-if": "command -v makoctl >/dev/null 2>&1",
     "exec": "~/.config/waybar/scripts/notifications.sh",
     "interval": 2,
     "on-click": "~/.config/waybar/scripts/notification-control.sh",

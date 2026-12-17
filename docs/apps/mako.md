@@ -1,6 +1,6 @@
 # mako
 
-Wayland notification daemon (`mako.service`, D-Bus activated for `org.freedesktop.Notifications`), configured by `config.tmpl` from the active palette with urgency styling, action support, and Do Not Disturb mode (`Mod+Shift+N`).
+Wayland notification daemon (`mako.service`, D-Bus activated for `org.freedesktop.Notifications`), configured by `config.tmpl` from the active palette (`Inter 12`) with urgency styling, action support, Do Not Disturb mode (`Mod+Shift+N`), and a compact bottom-center `[app-name=osd]` progress-bar section driven by `osd-notify` for volume and backlight changes.
 
 Notification history and dismissal (`Mod+N` or Waybar notification pill) use `~/.config/waybar/scripts/notification-control.sh` with `fuzzel`. `reload.sh` runs `makoctl reload` via `systemctl --user reload mako.service` after `theme set`.
 
@@ -16,7 +16,7 @@ Notification history and dismissal (`Mod+N` or Waybar notification pill) use `~/
 
 **Rendered from the palette** (`theme`):
 
-- `mako/.config/mako/config.tmpl` → `mako/.config/mako/config`: `accent`, `bg_widget`, `border_inactive`, `error`, `fg_muted`, `fg_text`, `name`, `shape_corner_small`, `slug`
+- `mako/.config/mako/config.tmpl` → `mako/.config/mako/config`: `accent`, `bg_widget`, `border_inactive`, `error`, `fg_bright`, `fg_muted`, `name`, `shape_corner_medium`, `shape_corner_small`, `slug`
 
 **User units** (enabled by `install.sh --units`): `mako.service`
 

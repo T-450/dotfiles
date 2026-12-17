@@ -26,6 +26,8 @@ each built from a pinned, SHA-256-checked source in `pkg/`:
 
 `niri-idle` (`sleep`, `wake`) powers the monitors off and on for `swayidle`, and while an external display is connected holds a logind lid inhibitor, so closing the lid with every display asleep does not suspend a docked laptop ([session](../session.md#idle)).
 
+`niri-keys` (`Super+/`) shows a wide 5-column searchable GTK3 layer-shell keybindings overlay parsed from `keybinds.kdl` and styled by `keys.css.tmpl` (pressing `Super+/` again or `Esc` closes it; `Super+Shift+A` still opens niri's built-in hotkey overlay). `osd-notify` backs the audio and brightness keys (and Waybar scroll actions) with synchronous [Mako](mako.md) progress notifications (`[app-name=osd]`).
+
 `reload.sh` re-reads the config after `theme set`; niri also reloads on its own when a config file changes. Check a change with `niri validate -c ~/.config/niri/config.kdl`.
 
 ## Reference
@@ -42,6 +44,7 @@ each built from a pinned, SHA-256-checked source in `pkg/`:
 - `~/.config/niri/config.kdl`
 - `~/.config/niri/input.kdl`
 - `~/.config/niri/keybinds.kdl`
+- `~/.config/niri/keys.css`
 - `~/.config/niri/outputs.kdl`
 - `~/.config/niri/visual.kdl`
 - `~/.config/niri/window-rules.kdl`
@@ -49,9 +52,12 @@ each built from a pinned, SHA-256-checked source in `pkg/`:
 - `~/.config/systemd/user/niriusd.service`
 - `~/.config/systemd/user/polkit-gnome.service`
 - `~/.local/bin/niri-idle`
+- `~/.local/bin/niri-keys`
+- `~/.local/bin/osd-notify`
 
 **Rendered from the palette** (`theme`):
 
+- `niri/.config/niri/keys.css.tmpl` → `niri/.config/niri/keys.css`: `accent`, `bg_surface`, `bg_widget`, `border_hairline`, `border_inactive`, `fg_bright`, `fg_muted`, `fg_secondary`, `name`, `shape_corner_extra_small`, `shape_corner_medium`, `shape_corner_small`, `slug`
 - `niri/.config/niri/visual.kdl.tmpl` → `niri/.config/niri/visual.kdl`: `accent`, `badge`, `bg_desktop`, `border_hairline`, `border_inactive`, `name`, `selection_bg`, `shape_corner_none`, `signal`, `slug`
 
 **User units** (enabled by `install.sh --units`): `miri.service`, `niriusd.service`, `polkit-gnome.service`

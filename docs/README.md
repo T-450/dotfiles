@@ -1,7 +1,7 @@
 # dotfiles: Arch + niri (ThinkPad T14)
 
 An Arch Linux desktop on [niri](https://github.com/YaLTeR/niri) with [Waybar](apps/waybar.md), [Fuzzel](apps/fuzzel.md), [Mako](apps/mako.md), [swaybg](apps/swaybg.md) and [gtklock](apps/swayidle.md), login through greetd and ReGreet, themed
-from one switchable palette (default: **Gemini**, `nchhillar2004/gemini.nvim`, in the Isoform look: rounded isometric shapes, see [Theming](theming.md#isoform); companion light palette **Solarized Light**). Every app has its own folder in this
+from one switchable palette (default: **Moonfly**, `bluz71/vim-moonfly-colors`, in the Isoform look: rounded isometric shapes, see [Theming](theming.md#isoform); companion light palette **Solarized Light**). Every app has its own folder in this
 repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your home.
 
 - [Get started](onboarding.md): install, check, change the colors, and add a program, step by step
@@ -45,7 +45,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [ladder](apps/ladder.md) | Ladder ([everywall/ladder](https://github.com/everywall/ladder)), a self-hosted HTTP proxy that strips paywall, CORS and CSP headers and applies a community ruleset, served from this laptop to the home network and the tailnet behind a login | - |
 | [lazygit](apps/lazygit.md) | lazygit, a terminal UI for git (stage hunks, review diffs, rebase, commit), in the palette's colors with delta for diffs | lazygit |
 | [llama-cpp](apps/llama-cpp.md) | Local LLM inference via `llama-cli` (and `llama-server`, `llama-bench`) and `ollama` with Vulkan offload on the ThinkPad T14's Intel UHD 620 (`ggml-vulkan` + `vulkan-intel`) | llama-cpp, ggml-vulkan, ollama, python-huggingface-hub |
-| [mako](apps/mako.md) | Wayland notification daemon (`mako.service`, D-Bus activated for `org.freedesktop.Notifications`), configured by `config.tmpl` from the active palette with urgency styling, action support, and Do Not Disturb mode (`Mod+Shift+N`) | mako |
+| [mako](apps/mako.md) | Wayland notification daemon (`mako.service`, D-Bus activated for `org.freedesktop.Notifications`), configured by `config.tmpl` from the active palette (`Inter 12`) with urgency styling, action support, Do Not Disturb mode (`Mod+Shift+N`), and a compact bottom-center `[app-name=osd]` progress-bar section driven by `osd-notify` for volume and backlight changes | mako |
 | [mise](apps/mise.md) | Language toolchains, build systems and editor tooling, pinned by a committed lockfile | mise |
 | [mousepad](apps/mousepad.md) | Mousepad, the plain-text editor text files open with | mousepad, gspell |
 | [mpv](apps/mpv.md) | mpv, the video and audio player, with the uosc on-screen interface in the palette's colors | mpv, mpv-mpris, yt-dlp, mpv-uosc, mpv-thumbfast-git, libva-utils |
@@ -68,7 +68,7 @@ repo; GNU stow links each folder's `.config/`, `.local/` and dotfiles into your 
 | [thinkpad](apps/thinkpad.md) | ThinkPad T14 hardware: microcode, audio DSP firmware, Intel video drivers, fingerprint reader, firmware updates and TLP power management | intel-ucode, sof-firmware, intel-media-driver, vulkan-intel, fprintd, fwupd, bolt, tlp, powertop, smartmontools, nvme-cli, brightnessctl |
 | [thunar](apps/thunar.md) | Thunar, the file manager (`Super+P`), with thumbnails, archives, network places and automounting | thunar, thunar-archive-plugin, thunar-media-tags-plugin, thunar-volman, tumbler, ffmpegthumbnailer, poppler-glib, libgsf, libgepub, libopenraw, libheif, gvfs, gvfs-mtp, gvfs-gphoto2, gvfs-afc, gvfs-smb, gvfs-nfs, udisks2, xarchiver, 7zip, unrar |
 | [vim](apps/vim.md) | Vim, the fallback editor for quick edits and jumping between a project's files, in the active palette's colors, formatting and linting with mise's tools (helix is the full editor; no LSP or tree-sitter here) | vim, yamllint |
-| [waybar](apps/waybar.md) | Top status bar on niri (`waybar.service`): modular frosted pills for workspaces, media playback, clock/calendar, CPU, memory, battery, audio, network, Bluetooth, clipboard history, notification history, and power menu | waybar |
+| [waybar](apps/waybar.md) | Top status bar on niri (`waybar.service`): floating dark pills starting with a custom themed Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`), followed by workspaces on the left, media playback and clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu on the right | waybar |
 | [waydroid](apps/waydroid.md) | Android container on Wayland (`waydroid`), with host clipboard sharing (`python-pyclip`) and Intel ARM translation (`waydroid-script-git` / `libhoudini`) | waydroid, python-pyclip, waydroid-script-git |
 | [zsh](apps/zsh.md) | The shell: zsh with oh-my-zsh (cdimascio's lambda prompt; git, mise, node and docker plugins), fzf completion, autosuggestions, syntax highlighting and zoxide | zsh, oh-my-zsh-git, zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, fzf, fzf-tab, zoxide, eza, bat, fd, ripgrep |
 <!-- end generated -->

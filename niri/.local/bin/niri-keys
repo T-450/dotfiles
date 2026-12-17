@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""niri-keys: wide multi-column searchable keybindings overlay (Super+/)."""
+import atexit
+import os
+import re
+import signal
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+KEY_ALIASES = {
+    "Mod": "Super",
+    "Return": "Enter",
+    "Slash": "/",
+    "Backslash": "\\",
+    "Escape": "Esc",
+    "BracketLeft": "[",
+    "BracketRight": "]",
+    "Comma": ",",
+    "Period": ".",
+    "Minus": "-",
+    "Equal": "=",
+    "Print": "PrtSc",
+    "XF86AudioRaiseVolume": "Vol+",
+    "XF86AudioLowerVolume": "Vol-",
+    "XF86AudioMute": "Mute",
+    "XF86AudioMicMute": "MicMute",
+    "XF86AudioPlay": "Play",
+    "XF86AudioNext": "Next",
+    "XF86AudioPrev": "Prev",
+    "XF86MonBrightnessUp": "Bri+",
+    "XF86MonBrightnessDown": "Bri-",
+    "XF86PowerOff": "Power",
+    "XF86Suspend": "Suspend",
+    "XF86Sleep": "Sleep",
+}
+
+
+def format_key(raw: str) -> str:
+    parts = [KEY_ALIASES.get(p, p) for p in raw.split("+")]
+    return "+".join(parts).replace("WheelScroll", "Wheel ")
+
+
+def fold_rows(rows):
+    seen_digit = set()
+    stage1 = []
+    for k, t in rows:
+        dm = re.match(r"^(.+\+)([0-9])$", k)
+        if dm and re.search(r"\b[1-9]\b", t):
+            pref = dm.group(1)
+            nt = re.sub(r"\b[1-9]\b", "N", t)
+            if (pref, nt) not in seen_digit:
+                seen_digit.add((pref, nt))
+                stage1.append((pref + "1…9,0", nt))
+        else:
+            stage1.append((k, t))
+
+    by_quad = {}
+    for idx, (k, t) in enumerate(stage1):
+        m = re.match(r"^(.+\+)([HJKL])$", k)
+        if m:
+            by_quad.setdefault(m.group(1), []).append((idx, m.group(2), t))
+    skip1, rep1 = set(), {}
+    for pref, items in by_quad.items():
+        if {d for _, d, _ in items} == {"H", "J", "K", "L"}:
+            base = re.sub(r"\s+(left|down|up|right)$", "", items[0][2], flags=re.I)
+            rep1[items[0][0]] = (pref + "H/J/K/L", f"{base} (←/↓/↑/→)")
+            skip1.update(i for i, _, _ in items[1:])
+    stage2 = [rep1.get(i, p) for i, p in enumerate(stage1) if i not in skip1]
+
+    by_wheel = {}
+    for idx, (k, t) in enumerate(stage2):
+        m = re.match(r"^(.+\+WheelScroll)(Down|Up|Left|Right)$", k)
+        if m:
+            axis = "UD" if m.group(2) in ("Down", "Up") else "LR"
+            by_wheel.setdefault((m.group(1), axis), []).append((idx, m.group(2), t))
+    skip2, rep2 = set(), {}
+    for (pref, axis), items in by_wheel.items():
+        if len(items) == 2:
+            sym = "↓/↑" if axis == "UD" else "←/→"
+            base = re.sub(r"\b(Next|Previous)\b", "Next/prev", items[0][2])
+            base = re.sub(r"\b(right|left)\b", "←/→", base, flags=re.I)
+            rep2[items[0][0]] = (pref + sym, base)
+            skip2.add(items[1][0])
+    stage3 = [rep2.get(i, p) for i, p in enumerate(stage2) if i not in skip2]
+
+    by_step = {}
+    for idx, (k, t) in enumerate(stage3):
+        m = re.match(r"^(.+\+)(Minus|Equal)$", k)
+        if m:
+            by_step.setdefault(m.group(1), []).append((idx, m.group(2), t))
+    skip3, rep3 = set(), {}
+    for pref, items in by_step.items():
+        if {s for _, s, _ in items} == {"Minus", "Equal"}:
+            base = re.sub(r"\s*[+-]\d+%$", "", items[0][2])
+            rep3[items[0][0]] = (pref + "-/=", f"{base} (-/+10%)")
+            skip3.add(items[1][0])
+    return [(format_key(k), t) for i, (k, t) in enumerate(stage3) if i not in skip3]
+
+
+def parse_keybinds(path: Path):
+    groups = OrderedDict()
+    cur = "General"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        gm = re.match(r'^//\s*#"([^"]+)"', s)
+        if gm:
+            cur = gm.group(1)
+            groups.setdefault(cur, [])
+            continue
+        bm = re.match(r'^([A-Za-z0-9_+]+)\b.*hotkey-overlay-title="([^"]+)"', s)
+        if bm:
+            groups.setdefault(cur, []).append((bm.group(1), bm.group(2)))
+    return OrderedDict((g, fold_rows(r)) for g, r in groups.items() if r)
+
+
+def pack_columns(groups: OrderedDict, ncols: int):
+    cols = [[] for _ in range(ncols)]
+    heights = [0] * ncols
+    for g, rows in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        i = min(range(ncols), key=lambda c: heights[c])
+        cols[i].append((g, rows))
+        heights[i] += 2 + len(rows)
+    return cols
+
+
+def dump(conf: Path):
+    groups = parse_keybinds(conf)
+    cols = pack_columns(groups, 5)
+    total = sum(len(r) for r in groups.values())
+    print(f"groups={len(groups)} rows={total} cols={len(cols)}")
+    for idx, col in enumerate(cols, 1):
+        names = ", ".join(f"{g}({len(r)})" for g, r in col)
+        print(f"col{idx}: {names}")
+
+
+def toggle_existing(pid_file: Path) -> bool:
+    if not pid_file.exists():
+        return False
+    try:
+        pid = int(pid_file.read_text().strip())
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+        if b"niri-keys" in cmdline:
+            os.kill(pid, signal.SIGTERM)
+            return True
+    except (OSError, ValueError):
+        pass
+    try:
+        pid_file.unlink()
+    except OSError:
+        pass
+    return False
+
+
+def main():
+    xdg_cfg = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    conf = Path(os.environ.get("NIRI_KEYS_CONF") or xdg_cfg / "niri" / "keybinds.kdl")
+    if len(sys.argv) > 1 and sys.argv[1] == "--dump":
+        dump(conf)
+        return
+
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
+    pid_file = runtime / "niri-keys.pid"
+    if toggle_existing(pid_file):
+        return
+
+    import gi
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("GtkLayerShell", "0.1")
+    from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+
+    pid_file.write_text(str(os.getpid()))
+
+    def cleanup():
+        try:
+            if pid_file.exists() and pid_file.read_text().strip() == str(os.getpid()):
+                pid_file.unlink()
+        except OSError:
+            pass
+
+    atexit.register(cleanup)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda *_: (Gtk.main_quit(), False)[1])
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda *_: (Gtk.main_quit(), False)[1])
+
+    css_path = xdg_cfg / "niri" / "keys.css"
+    if css_path.exists():
+        provider = Gtk.CssProvider()
+        provider.load_from_path(str(css_path))
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+    win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+    visual = win.get_screen().get_rgba_visual()
+    if visual is not None:
+        win.set_visual(visual)
+    win.set_app_paintable(True)
+
+    GtkLayerShell.init_for_window(win)
+    GtkLayerShell.set_namespace(win, "niri-keys")
+    GtkLayerShell.set_layer(win, GtkLayerShell.Layer.OVERLAY)
+    GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+
+    display = Gdk.Display.get_default()
+    mon = display.get_primary_monitor() or (display.get_monitor(0) if display.get_n_monitors() else None)
+    geo = mon.get_geometry() if mon else None
+    mon_w, mon_h = (geo.width, geo.height) if geo else (1920, 1080)
+
+    groups = parse_keybinds(conf)
+    ncols = max(2, min(5, (mon_w - 60) // 350))
+    width = min(mon_w - 60, ncols * 360 + 40)
+    max_h = int(mon_h * 0.78)
+    win.set_default_size(width, -1)
+
+    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    root.set_name("keys-root")
+    root.set_size_request(width, -1)
+    win.add(root)
+
+    header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+    title = Gtk.Label(label="Keybindings")
+    title.set_name("keys-title")
+    legend = Gtk.Label(label="Super go/open · +Shift carry · +Ctrl layout · +Alt monitors")
+    legend.set_name("keys-legend")
+    legend.set_hexpand(True)
+    legend.set_halign(Gtk.Align.START)
+
+    search = Gtk.SearchEntry()
+    search.set_name("keys-search")
+    search.set_placeholder_text("Filter keys or actions…")
+    search.set_width_chars(26)
+
+    hint = Gtk.Label(label="Esc close")
+    hint.set_name("keys-hint")
+
+    header.pack_start(title, False, False, 0)
+    header.pack_start(legend, True, True, 0)
+    header.pack_start(search, False, False, 0)
+    header.pack_start(hint, False, False, 0)
+    root.pack_start(header, False, False, 0)
+
+    scroll = Gtk.ScrolledWindow()
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.set_propagate_natural_height(True)
+    scroll.set_max_content_height(max_h)
+    root.pack_start(scroll, True, True, 0)
+
+    grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+    grid.set_homogeneous(True)
+    scroll.add(grid)
+
+    col_widgets = []
+    cols = pack_columns(groups, ncols)
+    for col_items in cols:
+        col_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        col_box.set_valign(Gtk.Align.START)
+        grp_widgets = []
+        for gname, rows in col_items:
+            gbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            gtitle = Gtk.Label(label=gname.upper())
+            gtitle.set_halign(Gtk.Align.START)
+            gtitle.get_style_context().add_class("group-title")
+            gbox.pack_start(gtitle, False, False, 0)
+
+            row_widgets = []
+            for key, action in rows:
+                rbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                rbox.get_style_context().add_class("key-row")
+                k_lbl = Gtk.Label(label=key)
+                k_lbl.get_style_context().add_class("keycap")
+                k_lbl.set_halign(Gtk.Align.START)
+                k_lbl.set_valign(Gtk.Align.CENTER)
+                a_lbl = Gtk.Label(label=action)
+                a_lbl.get_style_context().add_class("action-label")
+                a_lbl.set_halign(Gtk.Align.START)
+                a_lbl.set_xalign(0.0)
+                a_lbl.set_ellipsize(3)  # Pango.EllipsizeMode.END
+                a_lbl.set_hexpand(True)
+                rbox.pack_start(k_lbl, False, False, 0)
+                rbox.pack_start(a_lbl, True, True, 0)
+                gbox.pack_start(rbox, False, False, 0)
+                row_widgets.append((rbox, f"{gname} {key} {action}".lower()))
+            col_box.pack_start(gbox, False, False, 0)
+            grp_widgets.append((gbox, row_widgets))
+        grid.pack_start(col_box, True, True, 0)
+        col_widgets.append((col_box, grp_widgets))
+
+    def on_search_changed(_entry):
+        q = search.get_text().strip().lower()
+        for col_box, grp_widgets in col_widgets:
+            col_vis = False
+            for gbox, row_widgets in grp_widgets:
+                grp_vis = False
+                for rbox, hay in row_widgets:
+                    show = not q or q in hay
+                    rbox.set_visible(show)
+                    if show:
+                        grp_vis = True
+                gbox.set_visible(grp_vis)
+                if grp_vis:
+                    col_vis = True
+            col_box.set_visible(col_vis)
+
+    def on_key_press(_win, event):
+        if event.keyval == Gdk.KEY_Escape:
+            if search.get_text():
+                search.set_text("")
+                return True
+            Gtk.main_quit()
+            return True
+        if (event.state & Gdk.ModifierType.CONTROL_MASK) and event.keyval in (Gdk.KEY_q, Gdk.KEY_Q):
+            Gtk.main_quit()
+            return True
+        return False
+
+    search.connect("search-changed", on_search_changed)
+    win.connect("key-press-event", on_key_press)
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    search.grab_focus()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

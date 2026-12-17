@@ -6,7 +6,7 @@ player=$(playerctl -l 2>/dev/null | head -n1 || true)
 
 if [[ -z $status || $status == Stopped ]]; then
 	jq -nc --arg text "" --arg class "stopped" --arg tooltip "No media playing" \
-		'{text: $text, class: $class, tooltip: $tooltip}'
+		'{text: $text, class: $class, tooltip: $tooltip}' 2>/dev/null || true
 	exit 0
 fi
 
@@ -28,4 +28,4 @@ else
 	cls="paused"
 fi
 jq -nc --arg text "$icon $text" --arg class "$cls" --arg tooltip "$player: $status" \
-	'{text: $text, class: $class, tooltip: $tooltip}'
+	'{text: $text, class: $class, tooltip: $tooltip}' 2>/dev/null || true
