@@ -72,6 +72,12 @@ ufw_rule() {
 	echo "ufw     $*"
 }
 
+# git has no stall timeout (pacman has one): a fetch whose server stops sending hangs forever
+# instead of failing into retry (a helix grammar fetch from codeberg hung a build for an hour).
+# Exported, so it reaches the git that makepkg, yay and cargo build scripts run.
+export GIT_HTTP_LOW_SPEED_LIMIT=${GIT_HTTP_LOW_SPEED_LIMIT:-1000}
+export GIT_HTTP_LOW_SPEED_TIME=${GIT_HTTP_LOW_SPEED_TIME:-60}
+
 retry() { # retry CMD...: up to 3 attempts; a mirror that stalls on one file must not fail the run
 	local i
 	for i in 1 2 3; do
