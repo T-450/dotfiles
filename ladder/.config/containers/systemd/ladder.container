@@ -1,0 +1,38 @@
+# Ladder (github.com/everywall/ladder), an HTTP proxy that strips paywall and CORS headers, for
+# this laptop's home network and tailnet. Quadlet turns this file into ladder.service, a user unit
+# that starts at boot (linger is on) with no login. ladder/setup.sh writes the login to
+# ladder.env and opens port 8080 in ufw to 192.168.100.0/24 and tailscale0 only.
+[Unit]
+Description=Ladder web proxy (home network and tailnet, basic auth)
+
+[Container]
+ContainerName=ladder
+# v0.0.23, pinned by digest: upgrading means pulling the new tag and replacing the digest
+Image=ghcr.io/everywall/ladder@sha256:cf30c32ac046a5554a4e829f46546d68ed6056986ba5ba83c65a5a705828d5fe
+PublishPort=8080:8080
+# USERPASS=user:password, written by ladder/setup.sh (0600, never in the repo)
+EnvironmentFile=%h/.config/ladder/ladder.env
+Environment=LOG_URLS=false EXPOSE_RULESET=false
+Environment=RULESET=https://raw.githubusercontent.com/everywall/ladder-rules/main/ruleset.yaml
+ReadOnly=true
+NoNewPrivileges=true
+# Ladder logs everything to stderr, which podman's journald driver files at priority err;
+# passthrough hands it to the unit's journal at info, so `journalctl -p err` stays for real errors
+LogDriver=passthrough
+DropCapability=ALL
+
+[Quadlet]
+# Quadlet's default waits for the system's network-online.target, which nothing on this machine
+# pulls in, so podman-user-wait-network-online.service times out and fails at every boot.
+DefaultDependencies=false
+
+[Service]
+# Ladder fetches RULESET once at start and runs without it if that fails, so wait (up to 2 min,
+# then start anyway) until DNS answers: at boot, Wi-Fi often isn't up yet.
+ExecStartPre=-/usr/bin/timeout 120 /usr/bin/sh -c 'until getent hosts raw.githubusercontent.com >/dev/null; do sleep 2; done'
+# the first start also pulls the image
+TimeoutStartSec=300
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # tools/setup-lib.sh: helpers for <app>/setup.sh and install.sh (sourced): enable_system,
-# user_bus, default_app, retry, when_changed. A helper that changes state checks it first and acts
-# (and prints) only on a difference, so a second run is silent.
+# user_bus, default_app, ufw_rule, retry, when_changed. A helper that changes state checks it first
+# and acts (and prints) only on a difference, so a second run is silent.
 # Usage in a setup.sh:  . "$(dirname -- "${BASH_SOURCE[0]}")/../tools/setup-lib.sh"
 set -euo pipefail
 # Ctrl+C ends the run. yay and pacman catch SIGINT and exit 1, so without this bash can't tell an
@@ -52,6 +52,31 @@ default_app() {
 	done
 	((n == 0)) || echo "default $desktop for $n type(s)"
 }
+
+# ufw_rule TUPLE ARGS...: add a ufw rule (`sudo ufw ARGS...`) unless /etc/ufw/user.rules already
+# holds TUPLE, the "### tuple ###" line ufw writes for it. base/root/etc/ufw/ufw.conf enables ufw
+# with default-drop on input and forward, so an app that serves other machines opens its port here.
+ufw_rule() {
+	local tuple=$1
+	shift
+	grep -qxF "$tuple" /etc/ufw/user.rules 2>/dev/null && return 0
+	if [[ ! -d /usr/lib/modules/$(uname -r) ]] && ! systemctl is-active -q ufw.service; then
+		# Fresh install whose pacman -Syu upgraded the running kernel away: ufw aborts in initcaps
+		# when ENABLED=yes and netfilter modules are gone. Write the rule offline; next boot loads it.
+		sudo sed -i 's/^ENABLED=yes$/ENABLED=no/' /etc/ufw/ufw.conf
+		sudo ufw "$@" >/dev/null || { sudo sed -i 's/^ENABLED=no$/ENABLED=yes/' /etc/ufw/ufw.conf; return 1; }
+		sudo sed -i 's/^ENABLED=no$/ENABLED=yes/' /etc/ufw/ufw.conf
+	else
+		sudo ufw "$@" >/dev/null
+	fi
+	echo "ufw     $*"
+}
+
+# git has no stall timeout (pacman has one): a fetch whose server stops sending hangs forever
+# instead of failing into retry (a helix grammar fetch from codeberg hung a build for an hour).
+# Exported, so it reaches the git that makepkg, yay and cargo build scripts run.
+export GIT_HTTP_LOW_SPEED_LIMIT=${GIT_HTTP_LOW_SPEED_LIMIT:-1000}
+export GIT_HTTP_LOW_SPEED_TIME=${GIT_HTTP_LOW_SPEED_TIME:-60}
 
 retry() { # retry CMD...: up to 3 attempts; a mirror that stalls on one file must not fail the run
 	local i
