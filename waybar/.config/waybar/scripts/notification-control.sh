@@ -29,22 +29,24 @@ def run(args, stdin_text=None):
 def get_history():
     if not shutil.which("makoctl"):
         return []
-    res = run(["makoctl", "history"])
+    res = run(["makoctl", "history", "-j"])
     try:
-        data = json.loads(res.stdout or "{}")
+        data = json.loads(res.stdout or "[]")
     except json.JSONDecodeError:
         return []
+    if isinstance(data, list):
+        return [x for x in data if isinstance(x, dict)]
     out = []
     for item in data.get("data", []):
         if isinstance(item, list):
-            out.extend(item)
+            out.extend(x for x in item if isinstance(x, dict))
         elif isinstance(item, dict):
             out.append(item)
     return out
 
 
 def format_entry(n):
-    app = field(n, "app-name", "Unknown")
+    app = field(n, "app-name") or field(n, "app_name", "Unknown")
     summary = field(n, "summary").replace("\n", " ").strip()
     body = field(n, "body").replace("\n", " ").strip()
     detail = f"{summary} — {body}" if summary and body else (summary or body)

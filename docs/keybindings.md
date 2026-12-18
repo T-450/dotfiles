@@ -20,7 +20,7 @@ and opens, Super+Shift carries the focused window or column, Super+Ctrl changes 
 | Super+Y | clipboard history (`clipboard-history`) |
 | Super+N | notification history and actions (`notification-control.sh`) |
 | Super+Shift+N | do not disturb on / off (`makoctl mode -t do-not-disturb`) |
-| Super+T | wallpaper picker (`wallpaper-picker`) |
+| Super+T | wallpaper TUI with live preview (`wallpaper-tui`) |
 | **Session** | |
 | Super+X, XF86PowerOff | [Fuzzel power menu](apps/fuzzel.md) (`powermenu`: lock, suspend, log out, reboot, shutdown) |
 | Super+Shift+Escape | lock screen (`gtklock -d`, the same lock idle and suspend use) |

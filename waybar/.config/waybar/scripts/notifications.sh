@@ -2,7 +2,7 @@
 # notifications.sh: emit Waybar custom/notifications JSON from makoctl mode and active count. Usage: notifications.sh
 set -euo pipefail
 modes=$(makoctl mode 2>/dev/null || true)
-count=$(makoctl list 2>/dev/null | jq -r '.data[0] | length' 2>/dev/null || echo 0)
+count=$(makoctl list -j 2>/dev/null | jq -r 'if type == "array" then length else (.data[0] | length) end' 2>/dev/null || echo 0)
 [[ $count =~ ^[0-9]+$ ]] || count=0
 
 if grep -qx 'do-not-disturb' <<<"$modes"; then

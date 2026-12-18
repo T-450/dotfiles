@@ -1,8 +1,8 @@
 # waybar
 
-Top status bar on niri (`waybar.service`): floating dark pills starting with a custom themed Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`), followed by workspaces on the left, media playback and clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu on the right.
+Top status bar on niri (`waybar.service`): a full-width, flush `40px` dark taskbar starting with a custom themed Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`) and workspaces on the left, media playback and clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu on the right.
 
-Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `logo.jsonc.tmpl`, and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors), using crisp readable `JetBrainsMono Nerd Font` and `Symbols Nerd Font` typography (`13px`). Clicking status pills opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network); scrolling audio and backlight pills goes through `osd-notify` for synchronous Mako OSDs. `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
+Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `logo.jsonc.tmpl`, and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors), using crisp bold `JetBrainsMono Nerd Font` and `Symbols Nerd Font` typography (`13.5px`/`14px`) with colorful palette-accented modules and `2px` bottom indicator underlines. Clicking modules opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network); scrolling audio and backlight goes through `osd-notify` for synchronous Mako OSDs. `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
 
 ## Reference
 
@@ -44,7 +44,7 @@ Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `logo.jsonc.tmpl`, and `clock.
 - `waybar/.config/waybar/icons/arch-logo.svg.tmpl` → `waybar/.config/waybar/icons/arch-logo.svg`: `accent`, `badge`
 - `waybar/.config/waybar/modules/clock.jsonc.tmpl` → `waybar/.config/waybar/modules/clock.jsonc`: `accent`, `error`, `fg_muted`, `fg_text`, `slug`, `warning`
 - `waybar/.config/waybar/modules/logo.jsonc.tmpl` → `waybar/.config/waybar/modules/logo.jsonc`: `home`
-- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `badge`, `bg_desktop`, `bg_hover`, `bg_widget`, `border_inactive`, `error`, `fg_bright`, `fg_muted`, `name`, `signal`, `slug`, `success`, `warning`
+- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `badge`, `bg_desktop`, `bg_hover`, `bg_surface`, `bg_widget`, `border_hairline`, `border_inactive`, `error`, `fg_bright`, `fg_muted`, `fg_secondary`, `name`, `signal`, `slug`, `success`, `vp_cyan`, `vp_green`, `vp_magenta`, `vp_orange`, `warning`
 
 **User units** (enabled by `install.sh --units`): `waybar.service`
 

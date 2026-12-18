@@ -1,0 +1,263 @@
+#!/usr/bin/env bash
+# wallpaper-tui [DIR|FILE...]: fzf wallpaper picker with live terminal image preview and swaybg apply. Usage: wallpaper-tui [DIR|FILE...]
+set -euo pipefail
+
+SELF=$(realpath -s -- "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "$0")
+export FZF_DEFAULT_OPTS=""
+
+preview_image() {
+	local file=$1
+	[[ -f $file ]] || {
+		printf 'Not a readable image: %s\n' "$file"
+		return 0
+	}
+	local proto=ansi
+	if [[ -n ${GHOSTTY_RESOURCES_DIR:-} || -n ${KITTY_WINDOW_ID:-} || ${TERM_PROGRAM:-} == ghostty ]]; then
+		proto=kitty
+	fi
+	python3 - "$file" "$proto" <<'PY'
+import base64
+import io
+import os
+import signal
+import sys
+from pathlib import Path
+
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+
+path = Path(sys.argv[1])
+proto = sys.argv[2]
+cols_avail = max(16, int(os.environ.get("FZF_PREVIEW_COLUMNS") or 60))
+rows_avail = max(6, int(os.environ.get("FZF_PREVIEW_LINES") or 26) - 2)
+
+try:
+    size_bytes = path.stat().st_size
+except OSError:
+    size_bytes = 0
+
+if size_bytes >= 1024 * 1024:
+    size_str = f"{size_bytes / (1024 * 1024):.1f} MB"
+else:
+    size_str = f"{max(1, size_bytes // 1024)} KB"
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    print(f"{path.name}  ·  {size_str}")
+    sys.exit(0)
+
+try:
+    with Image.open(path) as raw:
+        img = ImageOps.exif_transpose(raw)
+        w, h = img.size
+        hdr = f"{path.name}  ·  {w}x{h}  ·  {size_str}"
+        if len(hdr) > cols_avail:
+            hdr = hdr[: max(1, cols_avail - 1)] + "…"
+        print(hdr)
+        print()
+
+        # Terminal cells are roughly 1:2 (width:height).
+        t_cols = cols_avail
+        t_rows = max(1, round(t_cols * (h / w) * 0.5))
+        if t_rows > rows_avail:
+            t_rows = rows_avail
+            t_cols = max(1, round(t_rows * (w / h) * 2.0))
+        t_cols = max(1, min(cols_avail, t_cols))
+        t_rows = max(1, min(rows_avail, t_rows))
+
+        if proto == "kitty":
+            px_w = min(1000, t_cols * 14)
+            px_h = max(1, round(px_w * (h / w)))
+            thumb = img.convert("RGBA") if img.mode not in ("RGB", "RGBA") else img.copy()
+            thumb.thumbnail((px_w, px_h), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            thumb.save(buf, format="PNG", compress_level=1)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+            out = sys.stdout
+            out.write("\x1b_Ga=d,d=A,q=2\x1b\\")
+            chunk = 4096
+            for idx in range(0, len(b64), chunk):
+                part = b64[idx : idx + chunk]
+                more = 1 if idx + chunk < len(b64) else 0
+                if idx == 0:
+                    out.write(f"\x1b_Ga=T,f=100,c={t_cols},r={t_rows},q=2,m={more};{part}\x1b\\")
+                else:
+                    out.write(f"\x1b_Gm={more};{part}\x1b\\")
+            out.write("\n")
+            out.flush()
+        else:
+            px_w = t_cols
+            px_h = t_rows * 2
+            thumb = img.convert("RGB").resize((px_w, px_h), Image.Resampling.LANCZOS)
+            px = thumb.load()
+            lines = []
+            for y in range(0, px_h, 2):
+                row = []
+                for x in range(px_w):
+                    r1, g1, b1 = px[x, y]
+                    r2, g2, b2 = px[x, y + 1] if y + 1 < px_h else (r1, g1, b1)
+                    row.append(f"\x1b[38;2;{r1};{g1};{b1};48;2;{r2};{g2};{b2}m▀")
+                lines.append("".join(row) + "\x1b[0m")
+            sys.stdout.write("\n".join(lines) + "\n")
+            sys.stdout.flush()
+except Exception as exc:
+    print(f"{path.name}  ·  preview error: {exc}")
+PY
+}
+
+list_wallpapers() {
+	python3 - "$@" <<'PY'
+import os
+import signal
+import sys
+from pathlib import Path
+
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+
+EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+SKIP_DIRS = {".git", ".github", "node_modules", "__pycache__"}
+
+state_cur = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper" / "current"
+try:
+    cur_real = os.path.realpath(state_cur) if state_cur.exists() else ""
+except OSError:
+    cur_real = ""
+
+args = sys.argv[1:]
+if args:
+    roots = [Path(a).expanduser() for a in args]
+elif os.environ.get("WALLPAPER_DIRS"):
+    roots = [Path(p).expanduser() for p in os.environ["WALLPAPER_DIRS"].split(":") if p]
+else:
+    home = Path.home()
+    roots = [
+        home / "Pictures" / "wallpapers",
+        home / "Pictures" / "Wallpapers",
+        home / "Pictures" / "walls",
+        home / ".local" / "share" / "backgrounds",
+    ]
+
+seen_real = set()
+entries = []
+
+for root in roots:
+    if not root.exists():
+        continue
+    if root.is_file():
+        if root.suffix.lower() in EXTS:
+            real = os.path.realpath(root)
+            if real not in seen_real:
+                seen_real.add(real)
+                entries.append((root.name, str(root), real == cur_real))
+        continue
+
+    found = []
+    for dp, dns, fns in os.walk(root, followlinks=True):
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        for fn in sorted(fns):
+            p = Path(dp) / fn
+            if p.suffix.lower() not in EXTS:
+                continue
+            real = os.path.realpath(p)
+            if real in seen_real or not os.path.isfile(real):
+                continue
+            seen_real.add(real)
+            rel = p.relative_to(root).as_posix()
+            found.append((f"{root.name}/{rel}", str(p), real == cur_real))
+    entries.extend(found)
+
+for label, path, active in entries:
+    prefix = "★ " if active else "  "
+    print(f"{prefix}{label}\t{path}")
+PY
+}
+
+case "${1:-}" in
+--preview)
+	shift
+	preview_image "${1:-}"
+	exit 0
+	;;
+--list)
+	shift
+	list_wallpapers "$@"
+	exit 0
+	;;
+esac
+
+if [[ ! -t 0 || ! -t 1 ]]; then
+	exec ghostty \
+		--class=com.mitchellh.ghostty-float \
+		--title="Wallpaper Picker" \
+		--window-width=132 \
+		--window-height=36 \
+		-e "$SELF" "$@"
+fi
+
+colors_sh=${XDG_CONFIG_HOME:-$HOME/.config}/theme/colors.sh
+if [[ -f $colors_sh ]]; then
+	# shellcheck source=/dev/null
+	. "$colors_sh"
+fi
+
+if [[ -n ${THEME_BG_DESKTOP:-} ]]; then
+	spinner=${THEME_VP_CYAN:-$THEME_ACCENT}
+	color_arg=$(
+		IFS=,
+		items=(
+			"bg:${THEME_BG_DESKTOP}"
+			"fg:${THEME_FG_TEXT}"
+			"hl:${THEME_ACCENT}"
+			"bg+:${THEME_BG_SURFACE}"
+			"fg+:${THEME_FG_BRIGHT}"
+			"hl+:${THEME_BADGE}"
+			"info:${THEME_WARNING}"
+			"prompt:${THEME_ACCENT}"
+			"pointer:${THEME_ACCENT}"
+			"marker:${THEME_SUCCESS}"
+			"spinner:${spinner}"
+			"header:${THEME_FG_SECONDARY}"
+			"border:${THEME_ACCENT}"
+			"label:${THEME_ACCENT}"
+			"query:${THEME_FG_BRIGHT}"
+			"gutter:${THEME_BG_DESKTOP}"
+			"preview-bg:${THEME_BG_DESKTOP}"
+			"preview-border:${THEME_BORDER_INACTIVE}"
+		)
+		printf '%s' "${items[*]}"
+	)
+else
+	color_arg="dark"
+fi
+
+printf -v preview_cmd '%q --preview {2}' "$SELF"
+printf -v set_bin '%q' "$HOME/.local/bin/wallpaper-set"
+
+choice=$(
+	list_wallpapers "$@" | fzf \
+		--color="$color_arg" \
+		--delimiter=$'\t' \
+		--with-nth=1 \
+		--layout=reverse \
+		--height=100% \
+		--border=sharp \
+		--padding=0,1 \
+		--border-label=" 󰸉 Wallpapers " \
+		--prompt="❯ " \
+		--pointer="▶" \
+		--marker="★" \
+		--header="Enter: set & quit │ Space: live apply │ Ctrl-O: open in imv │ Ctrl-P: toggle layout │ Esc: quit" \
+		--preview="$preview_cmd" \
+		--preview-window="right:62%:border-left" \
+		--bind="space:execute-silent($set_bin {2})" \
+		--bind="ctrl-a:execute-silent($set_bin {2})" \
+		--bind="ctrl-o:execute-silent(setsid -f imv {2} >/dev/null 2>&1)" \
+		--bind="ctrl-p:change-preview-window(up:65%:border-bottom|right:62%:border-left)" || true
+)
+
+[[ -n $choice ]] || exit 0
+wall=${choice#*$'\t'}
+"$HOME/.local/bin/wallpaper-set" "$wall"
+if command -v notify-send >/dev/null 2>&1; then
+	notify-send "Wallpaper" "$(basename -- "$wall")" >/dev/null 2>&1 || true
+fi

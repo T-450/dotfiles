@@ -2,7 +2,7 @@
 
 Wayland application launcher and dmenu picker (`Mod+D`, `Mod+Space`), themed from `fuzzel.ini.tmpl` with `Tela-mango` icons and `ghostty -e` for terminal entries.
 
-Also backs the shell's dmenu helpers in `~/.local/bin/`: `powermenu` (`Mod+X`, `XF86PowerOff`, or Waybar power pill), `clipboard-history` (`Mod+Y`, or Waybar clipboard pill), and `wallpaper-picker` (`Mod+T`), each guarded against duplicate `fuzzel` instances.
+Also backs the shell's dmenu helpers in `~/.local/bin/`: `powermenu` (`Mod+X`, `XF86PowerOff`, or Waybar power module), `clipboard-history` (`Mod+Y`, or Waybar clipboard module), and `wallpaper-picker` (lightweight dmenu fallback alongside `wallpaper-tui` on `Mod+T`), each guarded against duplicate `fuzzel` instances.
 
 ## Reference
 

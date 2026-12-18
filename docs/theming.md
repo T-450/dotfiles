@@ -136,9 +136,9 @@ Which apps use each role (generated from the templates):
 | `badge` | helix, lazygit, mousepad, mpv, niri, theme, waybar |
 | `bg_desktop` | firefox, greeter, gtk, helix, imv, mousepad, mpv, niri, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `bg_hover` | firefox, greeter, helix, lazygit, mousepad, swayidle, theme, vim, waybar |
-| `bg_surface` | firefox, greeter, gtk, helix, mousepad, niri, qt, qutebrowser, swayidle, theme, vim |
+| `bg_surface` | firefox, greeter, gtk, helix, mousepad, niri, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `bg_widget` | btop, firefox, fuzzel, greeter, gtk, helix, imv, mako, mpv, niri, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
-| `border_hairline` | firefox, greeter, gtk, helix, niri, pi, qutebrowser, swayidle, theme |
+| `border_hairline` | firefox, greeter, gtk, helix, niri, pi, qutebrowser, swayidle, theme, waybar |
 | `border_inactive` | fastfetch, firefox, ghostty, greeter, gtk, helix, lazygit, mako, mousepad, niri, pi, swayidle, theme, vim, waybar |
 | `dark` | greeter |
 | `diff_add` | git, helix, mousepad, pi, vim |
@@ -149,7 +149,7 @@ Which apps use each role (generated from the templates):
 | `fg_disabled` | btop, gtk, helix, mousepad, qutebrowser, theme, vim |
 | `fg_editor` | gtk, helix, mousepad, pi, qt, theme, vim |
 | `fg_muted` | btop, helix, mako, mousepad, niri, pi, qutebrowser, theme, vim, waybar |
-| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, niri, pi, qutebrowser, swayidle, theme, vim |
+| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, niri, pi, qutebrowser, swayidle, theme, vim, waybar |
 | `fg_text` | btop, fastfetch, firefox, greeter, gtk, helix, imv, mousepad, mpv, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `git_email` | git |
 | `git_name` | git |
@@ -211,12 +211,12 @@ Which apps use each role (generated from the templates):
 | `vp_clut8` | theme |
 | `vp_clut9` | theme |
 | `vp_crit` | theme |
-| `vp_cyan` | ghostty, theme |
+| `vp_cyan` | ghostty, theme, waybar |
 | `vp_dim` | ghostty, theme |
-| `vp_green` | theme |
+| `vp_green` | theme, waybar |
 | `vp_grid` | theme |
-| `vp_magenta` | theme |
-| `vp_orange` | theme |
+| `vp_magenta` | theme, waybar |
+| `vp_orange` | theme, waybar |
 | `vp_signal` | ghostty, theme |
 | `vp_text` | ghostty, theme |
 | `vp_warn` | theme |

@@ -26,7 +26,7 @@ binds {
     Mod+Y repeat=false hotkey-overlay-title="Clipboard history" { spawn-sh "$HOME/.local/bin/clipboard-history"; }
     Mod+N repeat=false hotkey-overlay-title="Notifications" { spawn-sh "$HOME/.config/waybar/scripts/notification-control.sh"; }
     Mod+Shift+N repeat=false hotkey-overlay-title="Do not disturb" { spawn-sh "makoctl mode -t do-not-disturb"; }
-    Mod+T repeat=false hotkey-overlay-title="Wallpapers" { spawn-sh "$HOME/.local/bin/wallpaper-picker"; }
+    Mod+T repeat=false hotkey-overlay-title="Wallpapers" { spawn-sh "$HOME/.local/bin/wallpaper-tui"; }
 
     // #"Session"
     Mod+X repeat=false hotkey-overlay-title="Power menu" { spawn-sh "$HOME/.local/bin/powermenu"; }

@@ -8,7 +8,7 @@
 - Wayland is the session. GTK, SDL, Firefox and Electron pick Wayland on their own. X11 programs need `xwayland-satellite` (niri talks to it; the package is not bundled).
 - Logout is Log out in `powermenu` (Super+X), right-clicking the power pill, or Mod+Shift+E: niri quits, `niri.service` ends, and `graphical-session.target`, bound to it, stops every unit. Linger keeps the user manager up for the next login.
 - The repo's units are links in `~/.config/systemd/user/`. systemd treats a linked unit file as "linked", and `systemctl --user disable` (or `reenable`) **deletes that link**. Stop units with `systemctl --user stop`; to change which units run, change the repo and run `./install.sh`. It restarts a running unit whose file changed, so the change applies at once. If a link went missing, `./install.sh --check` reports it and `./install.sh --link` restores it.
-- `swaybg.service` owns the desktop wallpaper (`~/.local/state/wallpaper/current`, changed with `wallpaper-set` / `wallpaper-picker`). Nothing else paints the background.
+- `swaybg.service` owns the desktop wallpaper (`~/.local/state/wallpaper/current`, changed with `wallpaper-set` / `wallpaper-tui`). Nothing else paints the background.
 
 ## Idle
 
