@@ -3,8 +3,8 @@
   "custom/power": {
     "format": "󰐥",
     "tooltip": true,
-    "tooltip-format": "Power Options",
+    "tooltip-format": "Power menu (click) · Lock screen (right-click)",
     "on-click": "~/.local/bin/powermenu",
-    "on-click-right": "niri msg action quit --skip-confirmation"
+    "on-click-right": "gtklock -d"
   }
 }

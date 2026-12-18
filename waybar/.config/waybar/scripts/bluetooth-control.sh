@@ -23,7 +23,7 @@ selected=$(printf '%s\n' "$full_list" | "$fuzzel_menu" --dmenu --prompt="Bluetoo
 
 if [[ $selected == "$opt_scan" ]]; then
 	notify-send "Bluetooth" "Scanning for 10 seconds..."
-	timeout 10s bluetoothctl scan on >/dev/null 2>&1 || true
+	bluetoothctl --timeout 10 scan on >/dev/null 2>&1 || true
 	exec "$0"
 fi
 

@@ -16,7 +16,7 @@ osd() {
 volume_pct() {
 	local info pct
 	info=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || echo "Volume: 0.00")
-	pct=$(awk '{printf "%d", $2 * 100}' <<<"$info")
+	pct=$(awk '{printf "%.0f", $2 * 100}' <<<"$info")
 	if grep -q "MUTED" <<<"$info"; then
 		osd "󰝟 Muted" "${pct}%" "$pct"
 	else
@@ -40,7 +40,7 @@ volume-mute)
 mic-mute)
 	wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 	info=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>/dev/null || echo "Volume: 0.00")
-	pct=$(awk '{printf "%d", $2 * 100}' <<<"$info")
+	pct=$(awk '{printf "%.0f", $2 * 100}' <<<"$info")
 	if grep -q "MUTED" <<<"$info"; then
 		osd "󰍭 Mic Muted" "${pct}%" "$pct"
 	else
@@ -48,13 +48,13 @@ mic-mute)
 	fi
 	;;
 brightness-up)
-	brightnessctl set +5% >/dev/null
-	pct=$(brightnessctl -m | awk -F, '{sub(/%/, "", $4); print $4}')
+	brightnessctl -c backlight set +5% >/dev/null
+	pct=$(brightnessctl -c backlight -m | awk -F, '{sub(/%/, "", $4); print $4}')
 	osd "󰃠 Brightness" "${pct}%" "$pct"
 	;;
 brightness-down)
-	brightnessctl set 5%- >/dev/null
-	pct=$(brightnessctl -m | awk -F, '{sub(/%/, "", $4); print $4}')
+	brightnessctl -c backlight set 5%- >/dev/null
+	pct=$(brightnessctl -c backlight -m | awk -F, '{sub(/%/, "", $4); print $4}')
 	osd "󰃟 Brightness" "${pct}%" "$pct"
 	;;
 *)

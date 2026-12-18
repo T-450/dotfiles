@@ -4,7 +4,7 @@ set -euo pipefail
 fuzzel_menu=$HOME/.config/waybar/scripts/fuzzel-menu.sh
 
 vol_info=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)
-vol_level=$(awk '{printf "%d", $2 * 100}' <<<"$vol_info")
+vol_level=$(awk '{printf "%.0f", $2 * 100}' <<<"$vol_info")
 if grep -q "MUTED" <<<"$vol_info"; then
 	status="Muted"
 else

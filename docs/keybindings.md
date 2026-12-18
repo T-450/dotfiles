@@ -80,7 +80,7 @@ and opens, Super+Shift carries the focused window or column, Super+Ctrl changes 
 | **Mouse** | |
 | Super+wheel | workspaces (Super+Ctrl: carry the column); sideways or Super+Shift+wheel: columns |
 
-Waybar pills ([waybar](apps/waybar.md)): the Arch logo pill opens Fuzzel (right-click: `niri-keys`), workspace pills switch workspaces, center player/clock pill toggles playback and shows a calendar, and right-side pills handle tray icons, CPU/memory (`btop`), backlight, audio/sinks, WiFi, Bluetooth, battery, clipboard history, notification history (middle-click toggles DND), and the power menu.
+Waybar pills ([waybar](apps/waybar.md)): the Arch logo pill opens Fuzzel (right-click: `niri-keys`), workspace pills switch workspaces, center player/clock pill toggles playback and shows a calendar, and right-side pills handle tray icons, CPU/memory (`btop`), backlight, audio/sinks, WiFi, Bluetooth, battery, clipboard history, notification history (middle-click toggles DND), and the power menu (right-click locks the screen).
 
 Pointer: hovering a window focuses it without scrolling the view, keyboard focus moves the pointer
 along, and the pointer hides while typing and after 3 s still.

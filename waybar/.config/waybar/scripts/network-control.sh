@@ -32,7 +32,7 @@ scan_menu() {
 		sec=$(grep -o '([^)]*)$' <<<"$sel" || true)
 		if [[ $sec == *--* || $sec == "()" ]]; then
 			notify_status "Connecting to open network: $ssid"
-			nmcli dev wifi connect "$ssid"
+			nmcli dev wifi connect "$ssid" && notify_status "Connected to $ssid" || notify_status "Failed to connect to $ssid"
 		else
 			pass=$(printf '' | "$fuzzel_menu" --dmenu --prompt="Password for $ssid: " --password --width 40 || true)
 			[[ -n $pass ]] || return 0

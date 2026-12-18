@@ -2,7 +2,17 @@
 """notification-control.sh: fuzzel menu for mako notification history and DND actions."""
 import json
 import os
+import shutil
 import subprocess
+
+
+def field(n, key, default=""):
+    val = n.get(key)
+    if isinstance(val, dict) and "data" in val:
+        val = val["data"]
+    if val is None or val == "":
+        return default
+    return str(val)
 
 
 def run(args, stdin_text=None):
@@ -17,6 +27,8 @@ def run(args, stdin_text=None):
 
 
 def get_history():
+    if not shutil.which("makoctl"):
+        return []
     res = run(["makoctl", "history"])
     try:
         data = json.loads(res.stdout or "{}")
@@ -32,10 +44,11 @@ def get_history():
 
 
 def format_entry(n):
-    app = n.get("app-name", "Unknown")
-    summary = str(n.get("summary", "")).replace("\n", " ")
-    body = str(n.get("body", "")).replace("\n", " ")
-    line = f"{app}: {summary} - {body}"
+    app = field(n, "app-name", "Unknown")
+    summary = field(n, "summary").replace("\n", " ").strip()
+    body = field(n, "body").replace("\n", " ").strip()
+    detail = f"{summary} — {body}" if summary and body else (summary or body)
+    line = f"{app}: {detail}".strip() if detail else app
     return line[:87] + "..." if len(line) > 90 else line
 
 
@@ -57,21 +70,24 @@ def main():
     if not sel or sel in (sep, "(No recent notifications)"):
         return
 
-    if sel == opt_clear:
-        run(["makoctl", "dismiss", "-a"])
-    elif sel == opt_dismiss:
-        run(["makoctl", "dismiss"])
-    elif sel == opt_restore:
-        run(["makoctl", "restore"])
-    elif sel == opt_dnd:
-        run(["makoctl", "mode", "-t", "do-not-disturb"])
+    if sel in (opt_clear, opt_dismiss, opt_restore, opt_dnd):
+        if not shutil.which("makoctl"):
+            return
+        if sel == opt_clear:
+            run(["makoctl", "dismiss", "-a"])
+        elif sel == opt_dismiss:
+            run(["makoctl", "dismiss"])
+        elif sel == opt_restore:
+            run(["makoctl", "restore"])
+        else:
+            run(["makoctl", "mode", "-t", "do-not-disturb"])
     else:
         try:
             idx = rendered.index(sel)
         except ValueError:
             return
         n = history[idx]
-        text = f"{n.get('summary', '')}\n{n.get('body', '')}".strip()
+        text = f"{field(n, 'summary')}\n{field(n, 'body')}".strip()
         run(["wl-copy"], text)
         run(["notify-send", "Copied", "Notification content copied to clipboard."])
 

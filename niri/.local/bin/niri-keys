@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """niri-keys: wide multi-column searchable keybindings overlay (Super+/)."""
 import atexit
+import json
 import os
 import re
 import signal
+import subprocess
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -135,6 +137,31 @@ def dump(conf: Path):
         print(f"col{idx}: {names}")
 
 
+def focused_monitor_size(display):
+    try:
+        res = subprocess.run(
+            ["niri", "msg", "-j", "focused-output"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=1,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout:
+            logical = json.loads(res.stdout).get("logical") or {}
+            w, h = int(logical.get("width", 0)), int(logical.get("height", 0))
+            if w > 0 and h > 0:
+                return w, h
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    if display is not None:
+        mon = display.get_primary_monitor() or (display.get_monitor(0) if display.get_n_monitors() else None)
+        if mon is not None:
+            geo = mon.get_geometry()
+            return geo.width, geo.height
+    return 1920, 1080
+
+
 def toggle_existing(pid_file: Path) -> bool:
     if not pid_file.exists():
         return False
@@ -210,13 +237,11 @@ def main():
     GtkLayerShell.set_keyboard_mode(win, GtkLayerShell.KeyboardMode.EXCLUSIVE)
 
     display = Gdk.Display.get_default()
-    mon = display.get_primary_monitor() or (display.get_monitor(0) if display.get_n_monitors() else None)
-    geo = mon.get_geometry() if mon else None
-    mon_w, mon_h = (geo.width, geo.height) if geo else (1920, 1080)
+    mon_w, mon_h = focused_monitor_size(display)
 
     groups = parse_keybinds(conf)
-    ncols = max(2, min(5, (mon_w - 40) // 350))
-    width = min(mon_w - 40, ncols * 368 + 36)
+    ncols = max(2, min(5, (mon_w - 32) // 350))
+    width = min(mon_w - 32, ncols * 372 + 36)
     max_h = int(mon_h * 0.78)
     win.set_default_size(width, -1)
 
