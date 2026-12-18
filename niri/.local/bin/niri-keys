@@ -180,8 +180,14 @@ def main():
             pass
 
     atexit.register(cleanup)
-    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda *_: (Gtk.main_quit(), False)[1])
-    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda *_: (Gtk.main_quit(), False)[1])
+    try:
+        gi.require_version("GLibUnix", "2.0")
+        from gi.repository import GLibUnix
+        sig_add = GLibUnix.signal_add
+    except (ValueError, ImportError):
+        sig_add = GLib.unix_signal_add
+    sig_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, lambda *_: (Gtk.main_quit(), False)[1])
+    sig_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda *_: (Gtk.main_quit(), False)[1])
 
     css_path = xdg_cfg / "niri" / "keys.css"
     if css_path.exists():
@@ -241,12 +247,11 @@ def main():
     root.pack_start(header, False, False, 0)
 
     scroll = Gtk.ScrolledWindow()
-    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
     scroll.set_propagate_natural_height(True)
     scroll.set_max_content_height(max_h)
     root.pack_start(scroll, True, True, 0)
 
-    grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+    grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
     grid.set_homogeneous(True)
     scroll.add(grid)
 
@@ -285,6 +290,15 @@ def main():
             grp_widgets.append((gbox, row_widgets))
         grid.pack_start(col_box, True, True, 0)
         col_widgets.append((col_box, grp_widgets))
+
+    grid.show_all()
+    _, nat_h = grid.get_preferred_height_for_width(width - 44)
+    view_h = min(max_h, max(120, nat_h + 6))
+    scroll.set_min_content_height(view_h)
+    scroll.set_policy(
+        Gtk.PolicyType.NEVER,
+        Gtk.PolicyType.NEVER if nat_h + 6 <= max_h else Gtk.PolicyType.AUTOMATIC,
+    )
 
     def on_search_changed(_entry):
         q = search.get_text().strip().lower()
