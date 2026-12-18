@@ -64,7 +64,7 @@ def fold_rows(rows):
     for pref, items in by_quad.items():
         if {d for _, d, _ in items} == {"H", "J", "K", "L"}:
             base = re.sub(r"\s+(left|down|up|right)$", "", items[0][2], flags=re.I)
-            rep1[items[0][0]] = (pref + "H/J/K/L", f"{base} (←/↓/↑/→)")
+            rep1[items[0][0]] = (pref + "H/J/K/L", f"{base} ←/↓/↑/→")
             skip1.update(i for i, _, _ in items[1:])
     stage2 = [rep1.get(i, p) for i, p in enumerate(stage1) if i not in skip1]
 
@@ -93,9 +93,10 @@ def fold_rows(rows):
     for pref, items in by_step.items():
         if {s for _, s, _ in items} == {"Minus", "Equal"}:
             base = re.sub(r"\s*[+-]\d+%$", "", items[0][2])
-            rep3[items[0][0]] = (pref + "-/=", f"{base} (-/+10%)")
+            rep3[items[0][0]] = (pref + "-/=", f"{base} -/+10%")
             skip3.add(items[1][0])
-    return [(format_key(k), t) for i, (k, t) in enumerate(stage3) if i not in skip3]
+    stage4 = [rep3.get(i, (k, t)) for i, (k, t) in enumerate(stage3) if i not in skip3]
+    return [(format_key(k), t) for k, t in stage4]
 
 
 def parse_keybinds(path: Path):
@@ -214,8 +215,8 @@ def main():
     mon_w, mon_h = (geo.width, geo.height) if geo else (1920, 1080)
 
     groups = parse_keybinds(conf)
-    ncols = max(2, min(5, (mon_w - 60) // 350))
-    width = min(mon_w - 60, ncols * 360 + 40)
+    ncols = max(2, min(5, (mon_w - 40) // 350))
+    width = min(mon_w - 40, ncols * 368 + 36)
     max_h = int(mon_h * 0.78)
     win.set_default_size(width, -1)
 
@@ -251,8 +252,8 @@ def main():
     scroll.set_max_content_height(max_h)
     root.pack_start(scroll, True, True, 0)
 
-    grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
-    grid.set_homogeneous(True)
+    grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+    grid.set_homogeneous(False)
     scroll.add(grid)
 
     col_widgets = []
@@ -260,6 +261,7 @@ def main():
     for col_items in cols:
         col_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         col_box.set_valign(Gtk.Align.START)
+        col_box.set_hexpand(True)
         grp_widgets = []
         for gname, rows in col_items:
             gbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
