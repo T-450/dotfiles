@@ -125,7 +125,7 @@ Which apps use each role (generated from the templates):
 | `ansi13` | ghostty, helix, mousepad, pi |
 | `ansi14` | ghostty, helix, mousepad |
 | `ansi15` | ghostty |
-| `ansi2` | ghostty, helix, vim |
+| `ansi2` | ghostty, helix, vim, waybar |
 | `ansi3` | ghostty, helix |
 | `ansi4` | ghostty, helix, vim |
 | `ansi5` | ghostty, helix, qt, vim |

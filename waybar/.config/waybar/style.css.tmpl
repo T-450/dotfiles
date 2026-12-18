@@ -44,8 +44,8 @@ tooltip label {
 #image.arch {
     padding: 0 16px;
     margin: 0;
-    background: {{accent|rgba:0.14}};
-    border-bottom: 2px solid {{accent}};
+    background: {{ansi2|rgba:0.14}};
+    border-bottom: 2px solid {{ansi2}};
     border-right: 1px solid {{border_hairline}};
     transition: background 0.15s ease;
 }
@@ -61,7 +61,7 @@ tooltip label {
 }
 
 #image.arch:hover {
-    background: {{accent|rgba:0.26}};
+    background: {{ansi2|rgba:0.26}};
 }
 
 #workspaces {
@@ -74,12 +74,17 @@ tooltip label {
     background: transparent;
     border-bottom: 2px solid transparent;
     border-right: 1px solid {{border_hairline|rgba:0.5}};
-    padding: 0 13px;
+    padding: 0 16px;
     margin: 0;
-    min-width: 24px;
+    min-width: 0;
     font-size: 13.5px;
     font-weight: 700;
     transition: all 0.15s ease;
+}
+
+#workspaces button label {
+    padding: 0;
+    margin: 0;
 }
 
 #workspaces button:hover {
@@ -103,15 +108,38 @@ tooltip label {
     font-weight: 800;
 }
 
+#image.swiss-clock {
+    padding: 0 4px 0 14px;
+    margin: 0;
+    background: {{bg_surface|rgba:0.55}};
+    border-left: 1px solid {{border_hairline|rgba:0.55}};
+    border-bottom: 2px solid {{accent}};
+    transition: all 0.15s ease;
+}
+
+#image.swiss-clock button {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    border: none;
+    min-height: 0;
+    min-width: 0;
+    box-shadow: none;
+}
+
+#image.swiss-clock:hover {
+    background: {{bg_surface}};
+}
+
 #clock {
     font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.4px;
-    padding: 0 18px;
+    padding: 0 16px 0 6px;
     margin: 0;
     color: {{fg_bright|legible:bg_desktop}};
     background: {{bg_surface|rgba:0.55}};
-    border-left: 1px solid {{border_hairline|rgba:0.55}};
+    border-left: none;
     border-right: 1px solid {{border_hairline|rgba:0.55}};
     border-bottom: 2px solid {{accent}};
     transition: all 0.15s ease;

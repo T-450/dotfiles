@@ -12,6 +12,7 @@
   "include": [
     "~/.config/waybar/modules/logo.jsonc",
     "~/.config/waybar/modules/workspaces.jsonc",
+    "~/.config/waybar/modules/swiss-clock.jsonc",
     "~/.config/waybar/modules/clock.jsonc",
     "~/.config/waybar/modules/player.jsonc",
     "~/.config/waybar/modules/tray.jsonc",
@@ -34,6 +35,7 @@
 
   "modules-center": [
     "custom/player",
+    "image#swiss-clock",
     "clock"
   ],
 

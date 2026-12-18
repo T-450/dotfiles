@@ -2,7 +2,7 @@
 
 Wayland wallpaper daemon (`swaybg.service`), painting `~/.local/state/wallpaper/current` over `THEME_BG_DESKTOP` across outputs and placed in niri's overview backdrop (`place-within-backdrop true`).
 
-Ships six 1920×1080 Nano Banana 3 military/cyberwarfare metal wallpapers (`reign-of-telemetry.jpg`, `agent-orange-citadel.jpg`, `peace-sells-citadel.jpg`, `black-metal-sigint.jpg`, `state-of-psychosis.jpg`, `biomech-war-machine.jpg`) plus `render.sh`'s palette-matched `isoform.png`, all exposed in `~/Pictures/wallpapers/` by `setup.sh`. `reign-of-telemetry.jpg` is symlinked into `swaybg/root/usr/share/backgrounds/reign-of-telemetry.jpg` (zero duplicate bytes in the repo) for [greeter](greeter.md) and is set as the default wallpaper on first install.
+Ships seven curated metal/cyberwarfare wallpapers (`reign-of-telemetry.jpg`, `agent-orange-citadel.jpg`, `peace-sells-citadel.jpg`, `black-metal-sigint.jpg`, `state-of-psychosis.jpg`, `biomech-war-machine.jpg`, `mutually-assured-indigestion.jpg`) plus `render.sh`'s palette-matched `isoform.png`, all exposed in `~/Pictures/wallpapers/` by `setup.sh`. `reign-of-telemetry.jpg` is symlinked into `swaybg/root/usr/share/backgrounds/reign-of-telemetry.jpg` (zero duplicate bytes in the repo) for [greeter](greeter.md) and is set as the default wallpaper on first install.
 
 Change wallpapers interactively with **`wallpaper-tui`** (`Mod+T`, an `fzf` TUI over `~/Pictures/wallpapers`, `~/Pictures/Wallpapers`, and `~/Pictures/walls` featuring live Kitty-graphics image preview inside a floating [Ghostty](ghostty.md) window, instant `Space` apply, and `Ctrl+O` to open in [imv](imv.md)), or via `wallpaper-set FILE` (`wallpaper-set` updates `~/.local/state/wallpaper/current` and restarts `swaybg.service`).
 
@@ -19,6 +19,7 @@ Change wallpapers interactively with **`wallpaper-tui`** (`Mod+T`, an `fzf` TUI 
 - `~/.local/share/backgrounds/agent-orange-citadel.jpg`
 - `~/.local/share/backgrounds/biomech-war-machine.jpg`
 - `~/.local/share/backgrounds/black-metal-sigint.jpg`
+- `~/.local/share/backgrounds/mutually-assured-indigestion.jpg`
 - `~/.local/share/backgrounds/peace-sells-citadel.jpg`
 - `~/.local/share/backgrounds/reign-of-telemetry.jpg`
 - `~/.local/share/backgrounds/state-of-psychosis.jpg`
