@@ -2,6 +2,4 @@
 /.config/waybar/style.css
 /.config/waybar/modules/clock.jsonc
 /.config/waybar/modules/logo.jsonc
-/.config/waybar/modules/swiss-clock.jsonc
 /.config/waybar/icons/arch-logo.svg
-/.config/waybar/icons/swiss-clock.svg

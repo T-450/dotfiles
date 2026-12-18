@@ -1,8 +1,8 @@
 # waybar
 
-Top status bar on niri (`waybar.service`): a full-width, flush `40px` dark taskbar starting with a custom Moonfly-green Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`) and centered workspace tabs on the left, media playback and a custom Swiss railway clock SVG (`icons/swiss-clock.svg.tmpl`) + clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu on the right.
+Top status bar on niri (`waybar.service`): a compact `28px`, full-width squared dark taskbar starting with a custom Moonfly-green Arch SVG logo (`icons/arch-logo.svg.tmpl`: click for `fuzzel`, right-click for `niri-keys`) and centered workspace tabs on the left, media playback and plain-text clock/calendar in the center, and tray, CPU, memory, backlight, audio, network, Bluetooth, battery, clipboard history, notification history, and power menu as solid vibrant opaque color blocks on the right.
 
-Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `swiss-clock.svg.tmpl`, `logo.jsonc.tmpl`, `swiss-clock.jsonc.tmpl`, and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors), using crisp bold `JetBrainsMono Nerd Font` and `Symbols Nerd Font` typography (`13.5px`/`14px`) with colorful palette-accented modules and `2px` bottom indicator underlines. Clicking modules opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network); scrolling audio and backlight goes through `osd-notify` for synchronous Mako OSDs. `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
+Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `logo.jsonc.tmpl`, and `clock.jsonc.tmpl` from the active palette's roles (zero hardcoded colors, zero transparency), using crisp bold `JetBrainsMono Nerd Font` and `Symbols Nerd Font` typography (`13px`/`13.5px`). Clicking modules opens fuzzel menus (`volume-control.sh`, `network-control.sh`, `bluetooth-control.sh`, `notification-control.sh`, `clipboard-history`, `powermenu`), `ghostty -e btop` (CPU/memory), or `ghostty -e nmtui` (right-click network); scrolling audio and backlight goes through `osd-notify` for synchronous Mako OSDs. `reload.sh` sends `SIGUSR2` through systemd on `theme set` so palette changes apply live.
 
 ## Reference
 
@@ -14,7 +14,6 @@ Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `swiss-clock.svg.tmpl`, `logo.
 - `~/.config/systemd/user/waybar.service`
 - `~/.config/waybar/config.jsonc`
 - `~/.config/waybar/icons/arch-logo.svg`
-- `~/.config/waybar/icons/swiss-clock.svg`
 - `~/.config/waybar/modules/backlight.jsonc`
 - `~/.config/waybar/modules/battery.jsonc`
 - `~/.config/waybar/modules/bluetooth.jsonc`
@@ -28,7 +27,6 @@ Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `swiss-clock.svg.tmpl`, `logo.
 - `~/.config/waybar/modules/player.jsonc`
 - `~/.config/waybar/modules/power.jsonc`
 - `~/.config/waybar/modules/pulseaudio.jsonc`
-- `~/.config/waybar/modules/swiss-clock.jsonc`
 - `~/.config/waybar/modules/tray.jsonc`
 - `~/.config/waybar/modules/workspaces.jsonc`
 - `~/.config/waybar/scripts/bluetooth-control.sh`
@@ -44,11 +42,9 @@ Styled in `style.css.tmpl`, `arch-logo.svg.tmpl`, `swiss-clock.svg.tmpl`, `logo.
 **Rendered from the palette** (`theme`):
 
 - `waybar/.config/waybar/icons/arch-logo.svg.tmpl` → `waybar/.config/waybar/icons/arch-logo.svg`: `ansi2`, `success`
-- `waybar/.config/waybar/icons/swiss-clock.svg.tmpl` → `waybar/.config/waybar/icons/swiss-clock.svg`: `bg_desktop`, `fg_bright`, `fg_muted`, `signal`
 - `waybar/.config/waybar/modules/clock.jsonc.tmpl` → `waybar/.config/waybar/modules/clock.jsonc`: `accent`, `error`, `fg_muted`, `fg_text`, `slug`, `warning`
 - `waybar/.config/waybar/modules/logo.jsonc.tmpl` → `waybar/.config/waybar/modules/logo.jsonc`: `home`
-- `waybar/.config/waybar/modules/swiss-clock.jsonc.tmpl` → `waybar/.config/waybar/modules/swiss-clock.jsonc`: `home`
-- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `ansi2`, `badge`, `bg_desktop`, `bg_hover`, `bg_surface`, `bg_widget`, `border_hairline`, `border_inactive`, `error`, `fg_bright`, `fg_muted`, `fg_secondary`, `name`, `signal`, `slug`, `success`, `vp_cyan`, `vp_green`, `vp_magenta`, `vp_orange`, `warning`
+- `waybar/.config/waybar/style.css.tmpl` → `waybar/.config/waybar/style.css`: `accent`, `ansi2`, `badge`, `bg_desktop`, `bg_hover`, `bg_surface`, `bg_widget`, `border_hairline`, `error`, `fg_bright`, `fg_muted`, `name`, `signal`, `slug`, `success`, `vp_cyan`, `vp_green`, `vp_magenta`, `vp_orange`, `warning`
 
 **User units** (enabled by `install.sh --units`): `waybar.service`
 

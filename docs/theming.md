@@ -139,7 +139,7 @@ Which apps use each role (generated from the templates):
 | `bg_surface` | firefox, greeter, gtk, helix, mousepad, niri, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `bg_widget` | btop, firefox, fuzzel, greeter, gtk, helix, imv, mako, mpv, niri, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `border_hairline` | firefox, greeter, gtk, helix, niri, pi, qutebrowser, swayidle, theme, waybar |
-| `border_inactive` | fastfetch, firefox, ghostty, greeter, gtk, helix, lazygit, mako, mousepad, niri, pi, swayidle, theme, vim, waybar |
+| `border_inactive` | fastfetch, firefox, ghostty, greeter, gtk, helix, lazygit, mako, mousepad, niri, pi, swayidle, theme, vim |
 | `dark` | greeter |
 | `diff_add` | git, helix, mousepad, pi, vim |
 | `diff_change` | helix, mousepad, vim |
@@ -149,7 +149,7 @@ Which apps use each role (generated from the templates):
 | `fg_disabled` | btop, gtk, helix, mousepad, qutebrowser, theme, vim |
 | `fg_editor` | gtk, helix, mousepad, pi, qt, theme, vim |
 | `fg_muted` | btop, helix, mako, mousepad, niri, pi, qutebrowser, theme, vim, waybar |
-| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, niri, pi, qutebrowser, swayidle, theme, vim, waybar |
+| `fg_secondary` | btop, firefox, greeter, gtk, helix, lazygit, mousepad, niri, pi, qutebrowser, swayidle, theme, vim |
 | `fg_text` | btop, fastfetch, firefox, greeter, gtk, helix, imv, mousepad, mpv, pi, qt, qutebrowser, swayidle, theme, vim, waybar |
 | `git_email` | git |
 | `git_name` | git |
